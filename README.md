@@ -1,9 +1,10 @@
 # izzuddin-portfolio
 
 Portfolio website of Mohamad Izzuddin, mobile app developer. One static page, built with
-[Astro](https://astro.build). The whole site is one crossing: as the visitor scrolls, a traveler walks
-across a Saigon street and the motorbikes steer around them. That takes about 4 KB of JavaScript
-and no library. Everything can be read and used without it.
+[Astro](https://astro.build). The idea: everything goes around you. Giant words run across the screen in
+lanes and steer around a dot, the way Saigon's traffic steers around someone crossing. That advice is
+also what SoloSimple teaches. It takes about 5 KB of JavaScript and no library. Everything can be read
+and used without it.
 
 ## Run it
 
@@ -25,12 +26,12 @@ so an older Node on the computer still works.
 
 ## Change the content
 
-- **Name, email, links and skills:** `src/data/profile.ts`
-- **Projects and SoloSimple's screens:** `src/data/projects.ts`
+- **Name, email, links and the questions with answers:** `src/data/profile.ts`
+- **Projects, SoloSimple's screens and facts:** `src/data/projects.ts`
 - **Work apps, shops, jobs and education:** `src/data/work.ts`
 - **Everything else on the page:** `src/pages/index.astro`
-- **The street:** `src/scripts/street.ts` moves the traffic and the traveler. The road itself is
-  `src/components/Road.astro`, where `traffic` sets how busy it is, from 0 to 1
+- **The lanes of giant words:** `src/components/Lanes.astro` holds the words, and `src/scripts/lanes.ts`
+  moves them. A link or button placed inside becomes the dot they go around
 - **Page not found:** `src/pages/404.astro`
 - **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value
 

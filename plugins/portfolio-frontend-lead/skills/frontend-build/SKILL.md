@@ -12,7 +12,7 @@ From `${CLAUDE_PLUGIN_ROOT}/references/` (or two folders above this file), read 
 `engineering-bar.md`. Read the code you will touch and follow its style.
 
 ## 2. Decide before coding
-State in a few lines: what the visitor does and sees, how it serves the crossing idea, the simplest
+State in a few lines: what the visitor does and sees, how it serves the idea in `code-map.md`, the simplest
 technique that achieves it, its size, and what happens without JavaScript, with reduced motion, on a
 phone and on a slow device. If a library is needed, name what it saves and its compressed size.
 

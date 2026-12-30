@@ -1,0 +1,30 @@
+---
+/**
+ * Lanes of giant words, for decoration. `lanes.ts` sets them moving and bends them around a dot.
+ * Without the script the words stand still. A button or link in the slot becomes the dot.
+ */
+interface Props {
+  /** The words in each lane, from top to bottom. A pill separates them. */
+  lanes: string[][];
+}
+const { lanes } = Astro.props;
+---
+
+<div class="lanes" style={`--lanes: ${lanes.length}`}>
+  <div class="words" aria-hidden="true">
+    {
+      lanes.map((words) => (
+        <p class="lane">
+          {[...words, ...words, ...words].map((word) => (
+            <Fragment>
+              {word}
+              <i />
+            </Fragment>
+          ))}
+        </p>
+      ))
+    }
+    <canvas></canvas>
+  </div>
+  <slot />
+</div>

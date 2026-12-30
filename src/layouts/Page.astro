@@ -1,7 +1,6 @@
 ---
-import '@fontsource/barlow-condensed/latin-700.css';
-import '@fontsource-variable/onest/wght.css';
-import headingFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
+import '@fontsource/dm-serif-display/latin-400.css';
+import mainFont from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
 import '../styles/site.css';
 
 interface Props {
@@ -16,7 +15,7 @@ const { title, description, unlisted = false, structuredData } = Astro.props;
 const site = unlisted ? undefined : Astro.site;
 const preview = site && new URL('/preview.png', site).href;
 const previewAlt =
-  'The words “I build apps that get people across” above a street where motorbikes steer around a walking traveler.';
+  'The words “I build apps that get people across” under his name in giant letters, which bend around a dot marked “You”.';
 ---
 
 <!doctype html>
@@ -26,8 +25,7 @@ const previewAlt =
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#170b12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#16382d" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -42,7 +40,7 @@ const previewAlt =
         <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />
       )
     }
-    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

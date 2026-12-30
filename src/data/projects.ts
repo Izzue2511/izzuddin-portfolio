@@ -14,7 +14,7 @@ export interface Moment {
 }
 
 /**
- * The SoloSimple screens. Crossing the street comes first because the visitor has just done it;
+ * The SoloSimple screens. Crossing the street comes first because the page has just explained it;
  * the rest follow a traveler's first day.
  */
 export const moments: Moment[] = [
@@ -56,10 +56,35 @@ export const moments: Moment[] = [
   },
 ];
 
+/** What holds SoloSimple up. The figure and the title read as one line. */
+export const facts = [
+  {
+    figure: '0',
+    title: 'bars of signal needed',
+    text: 'Guides, prices and phrases ship inside the app as a content pack. The server can publish a newer pack without an app release.',
+  },
+  {
+    figure: '0',
+    title: 'keys on my server',
+    text: 'Trips are encrypted on the phone with a key made from the traveler’s restore code. There’s no account, and the server only stores sealed bytes.',
+  },
+  {
+    figure: '1,500+',
+    title: 'tests on every pull request',
+    text: 'One of them checks the architecture itself, so a layer can’t import what it shouldn’t.',
+  },
+  {
+    figure: '2',
+    title: 'languages',
+    text: 'English and Bahasa Melayu, with halal food, mosques and prayer times for travelers who want them.',
+  },
+];
+
 export interface Project {
   name: string;
   year: number;
   text: string;
+  award?: string;
   stack: string;
   url?: string;
 }
@@ -69,8 +94,9 @@ export const projects: Project[] = [
   {
     name: 'MechanicPro',
     year: 2023,
-    text: 'Fair prices and honest advice for car repairs. Our university team’s design won a Gold Medal and third prize at the Virtual Asia Innovation Show 2023.',
-    stack: 'Team project, Figma prototype',
+    text: 'Fair prices and honest advice for car repairs, designed with my university team.',
+    award: 'Gold Medal and third prize, Virtual Asia Innovation Show 2023',
+    stack: 'Figma prototype',
   },
   {
     name: 'HomeCampus',

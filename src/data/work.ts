@@ -8,7 +8,9 @@ const play = (id: string) => `https://play.google.com/store/apps/details?id=${id
 
 export interface Shop {
   name: string;
-  /** The largest words under the shopfront: a result, or what changed. */
+  /** The number to show large, if there is one. It reads as one line with the result. */
+  figure?: string;
+  /** A result, or what changed. */
   result: string;
   text: string;
   image: ImageMetadata;
@@ -25,7 +27,8 @@ export interface Shop {
 export const shops: Shop[] = [
   {
     name: 'Petsmore',
-    result: '18% more renewals',
+    figure: '18%',
+    result: 'more renewals',
     text: 'I built the membership system, which upgrades and renews by itself, and the QR codes members redeem in store.',
     image: petsmore,
     alt: 'A Petsmore membership card with a QR code and barcode to scan in store.',
@@ -36,7 +39,8 @@ export const shops: Shop[] = [
   },
   {
     name: 'Hup Soon',
-    result: '25% more daily users',
+    figure: '25%',
+    result: 'more daily users',
     text: 'I built daily check-in coins and a place to spend them, then bulk-buy offers, live delivery tracking and e‑wallet payment.',
     image: hupSoon,
     alt: 'A list of Hup Soon vouchers, each with a button to claim it.',
@@ -45,7 +49,8 @@ export const shops: Shop[] = [
   },
   {
     name: 'Maju Home',
-    result: '40% fewer data errors',
+    figure: '40%',
+    result: 'fewer data errors',
     text: 'I fixed how the app saves customer details, connected it to e‑invoicing, and built a search for finding the right tradesperson.',
     image: maju,
     alt: 'A Maju Home Improvement purchase history with an e-invoice button on every receipt.',
@@ -71,43 +76,51 @@ export interface WorkApp {
   name: string;
   text: string;
   employer: string;
+  year: string;
   url?: string;
 }
 
 export const workApps: WorkApp[] = [
   {
     name: 'Zetrix Wallet+',
-    text: 'My current work: a crypto wallet for the Zetrix, Ethereum and Astron blockchains.',
-    employer: 'ZETRIX, since 2026',
+    text: 'A crypto wallet for the Zetrix, Ethereum and Astron blockchains.',
+    employer: 'ZETRIX',
+    year: 'Now',
   },
   {
     name: 'XiClock',
     text: 'Staff attendance. I designed and built sign-in, the monthly record each person sees, and the admin side for phone and web.',
     employer: 'Xeersoft',
+    year: '2024–25',
   },
   {
     name: 'XiMobile',
     text: 'Sales reports for managers. I built the reporting, then fixed sessions and loading so it crashed 20% less.',
     employer: 'Xeersoft',
+    year: '2023–24',
     url: play('com.xeersoft.ximobile'),
   },
   {
     name: 'Stock Operation',
     text: 'Receiving and moving stock by scanning codes. I built the transfer and receiving steps, and improved scanning on iPhones.',
     employer: 'Xeersoft',
+    year: '2023–24',
     url: play('com.xeersoft.stocktake'),
   },
   {
     name: 'E-Leave',
     text: 'Leave requests. I fixed half-day leave and an approval page that opened blank.',
     employer: 'Xeersoft',
+    year: '2023–24',
     url: play('com.xeersoft.leavesystem'),
   },
 ];
 
 export const history = [
-  { what: 'ZETRIX', when: 'Mobile app developer, February 2026 to now' },
-  { what: 'Xeersoft', when: 'Mobile app developer, April 2024 to November 2025. Intern, September 2023 to February 2024' },
-  { what: 'Universiti Teknologi MARA', when: 'Degree in information systems engineering, 2024. Diploma in mechanical engineering, 2020' },
-  { what: 'Courses', when: '18 certificates from Meta, Google and MyDIGITAL, in Kotlin, Android, UX design and project management' },
+  { year: 'Now', what: 'ZETRIX', detail: 'Mobile app developer, since February 2026' },
+  { year: '2024–25', what: 'Xeersoft', detail: 'Mobile app developer, April 2024 to November 2025' },
+  { year: '2023–24', what: 'Xeersoft', detail: 'Intern, September 2023 to February 2024' },
+  { year: '2024', what: 'Universiti Teknologi MARA', detail: 'Degree in information systems engineering' },
+  { year: '2020', what: 'Universiti Teknologi MARA', detail: 'Diploma in mechanical engineering' },
+  { year: '2023–26', what: '18 certificates', detail: 'Meta, Google and MyDIGITAL: Kotlin, Android, UX design and project management' },
 ];
