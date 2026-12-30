@@ -5,10 +5,8 @@ import { Image } from 'astro:assets';
 interface Props {
   image: ImageMetadata;
   alt: string;
-  /** Load straight away: for phones on the first screen. */
-  eager?: boolean;
 }
-const { image, alt, eager = false } = Astro.props;
+const { image, alt } = Astro.props;
 ---
 
 <div class="phone">
@@ -17,7 +15,5 @@ const { image, alt, eager = false } = Astro.props;
     alt={alt}
     widths={[320, image.width]}
     sizes="300px"
-    loading={eager ? 'eager' : 'lazy'}
-    fetchpriority={eager ? 'high' : 'auto'}
   />
 </div>
