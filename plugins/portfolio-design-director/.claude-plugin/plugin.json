@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-design-director",
+  "version": "0.1.0",
+  "description": "A senior UI/UX design director for Mohamad Izzuddin's portfolio website. Reviews the rendered site, organizes its content, sets a distinctive art direction, and prepares entries for Awwwards, CSS Design Awards and Web Design Awards.",
+  "author": { "name": "Mohamad Izzuddin" },
+  "keywords": ["portfolio", "ui", "ux", "design-review", "content", "awards", "astro"]
+}

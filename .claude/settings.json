@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "izzuddin-portfolio": {
+      "source": {
+        "source": "directory",
+        "path": "C:\\Users\\ASUS\\StudioProjects\\izzuddin-portfolio"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "portfolio-design-director@izzuddin-portfolio": true
+  }
+}

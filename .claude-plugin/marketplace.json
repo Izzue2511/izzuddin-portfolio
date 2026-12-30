@@ -1,0 +1,12 @@
+{
+  "name": "izzuddin-portfolio",
+  "owner": { "name": "Mohamad Izzuddin" },
+  "description": "Plugins for working on the izzuddin-portfolio website.",
+  "plugins": [
+    {
+      "name": "portfolio-design-director",
+      "source": "./plugins/portfolio-design-director",
+      "description": "Consults on the portfolio's design, organizes its content, directs redesigns and prepares web design award entries."
+    }
+  ]
+}
