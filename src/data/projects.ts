@@ -89,7 +89,7 @@ export interface Project {
   url?: string;
 }
 
-/** Student and personal work, strongest evidence first. */
+/** Student work from before the first job, strongest evidence first. */
 export const projects: Project[] = [
   {
     name: 'MechanicPro',
@@ -105,24 +105,21 @@ export const projects: Project[] = [
     stack: 'Flutter, Provider, Firebase',
   },
   {
-    name: 'Fit Gemini',
-    year: 2026,
-    text: 'A fitness and nutrition app that uses Google’s Gemini to write a personal plan, then lets you change it by chatting.',
-    stack: 'Flutter, Riverpod, Firebase, Gemini',
-    url: 'https://github.com/Izzue2511/fit_gemini',
+    name: 'Street Food',
+    year: 2023,
+    text: 'A guide to local street food. I ran surveys, interviews and usability tests, and changed the design to match.',
+    stack: 'Figma prototype',
   },
   {
-    name: 'Bill Manager',
-    year: 2026,
-    text: 'Creates bills from a saved list of items, tracks credit and debit, and prints invoices as PDFs.',
-    stack: 'Flutter, Bloc, SQLite',
-    url: 'https://github.com/Izzue2511/debt_management',
+    name: 'XP Fit',
+    year: 2023,
+    text: 'A fitness tracker and diet planner that makes a game of staying healthy, for city people with diabetes or high blood pressure.',
+    stack: 'Figma',
   },
   {
-    name: 'CryptoWatch',
-    year: 2026,
-    text: 'Live cryptocurrency prices, with favourites saved on the phone and a choice of currency.',
-    stack: 'Flutter, Provider, REST',
-    url: 'https://github.com/Izzue2511/cryptowatch',
+    name: 'Sleepy',
+    year: 2022,
+    text: 'Music, reminders and a calendar for better sleep, guided by Don Norman’s design principles.',
+    stack: 'Figma',
   },
 ];
