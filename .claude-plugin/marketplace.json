@@ -7,6 +7,11 @@
       "name": "portfolio-design-director",
       "source": "./plugins/portfolio-design-director",
       "description": "Consults on the portfolio's design, organizes its content, directs redesigns and prepares web design award entries."
+    },
+    {
+      "name": "portfolio-frontend-lead",
+      "source": "./plugins/portfolio-frontend-lead",
+      "description": "Reviews how the portfolio is built, structures its content in code, builds fast accessible interaction and checks technical award readiness."
     }
   ]
 }

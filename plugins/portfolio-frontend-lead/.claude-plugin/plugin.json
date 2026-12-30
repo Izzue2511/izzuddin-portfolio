@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-frontend-lead",
+  "version": "0.1.0",
+  "description": "A senior frontend web developer for Mohamad Izzuddin's portfolio website. Reviews the code and the built site, structures content as typed data and semantic HTML, builds fast and accessible interaction, and checks technical readiness for Awwwards, CSS Design Awards, The FWA, CSS Winner and the Webby Awards.",
+  "author": { "name": "Mohamad Izzuddin" },
+  "keywords": ["portfolio", "frontend", "performance", "accessibility", "animation", "content", "awards", "astro"]
+}

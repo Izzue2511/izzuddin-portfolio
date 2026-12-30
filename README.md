@@ -39,11 +39,14 @@ rendered at 393 × 852 by a test in the `solosimple-flutter` repository.
 
 `public/preview.png` (1200 × 630) is the picture shown when someone shares the link.
 
-## Get design advice
+## Get design and code advice
 
-This repository has its own Claude Code plugin, `portfolio-design-director`. Ask it to review the
-design, organize the content, propose a redesign or check award readiness. See
-[its README](plugins/portfolio-design-director/README.md).
+This repository has two Claude Code plugins of its own:
+
+- [`portfolio-design-director`](plugins/portfolio-design-director/README.md) reviews the design,
+  organizes the content, proposes redesigns and prepares award entries.
+- [`portfolio-frontend-lead`](plugins/portfolio-frontend-lead/README.md) reviews the code, speed and
+  accessibility, structures content in code, builds features and checks technical award readiness.
 
 ## Publish
 
