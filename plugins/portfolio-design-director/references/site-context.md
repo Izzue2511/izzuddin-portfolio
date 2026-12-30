@@ -34,7 +34,7 @@ system. The smaller apps show range, not depth. Treat them accordingly.
 - Employer work can be confidential. Ask before naming clients or showing internal screens.
 
 ## Technical ground
-- One static Astro page. Its idea is "Pick an app. Pick it up.": one phone holds every app, turns to face the visitor, and runs five working pieces of SoloSimple (`src/components/pieces/`, `src/scripts/pieces.ts`, about 5 KB, no library). The last free place on it is for the visitor's app. Protect that idea and spend new effort inside it.
+- One static Astro page. Its idea is "Pick an app. Pick it up.": one phone holds every app, turns to face the visitor, and runs five working pieces of SoloSimple (`src/components/pieces/`, `src/scripts/pieces.ts`, about 5 KB, no library). It lies on the table at first, is picked up, and turns around to come back as the next app. Student work is on it too, as clean screens and never as banners. The last free place is for the visitor's app. Protect that idea and spend new effort inside it.
 - The working pieces use the SoloSimple app's own words and price rules. Check the app before changing them.
 - The page itself stays neutral. Each app colours the room behind the phone through its `tint`.
 - Keep the page complete without JavaScript, the street stoppable, and still under reduced motion. Say what any new script costs.

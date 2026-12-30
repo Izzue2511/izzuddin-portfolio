@@ -4,6 +4,25 @@ const stage = document.querySelector<HTMLElement>('.stage');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 if (stage) {
+  const inputs = [...stage.querySelectorAll<HTMLInputElement>('.pick input')];
+  let current = inputs.findIndex((input) => input.checked);
+  stage.addEventListener('change', () => {
+    const next = inputs.findIndex((input) => input.checked);
+    if (next === current) return;
+    // Down the list it turns one way, up the list the other.
+    stage.style.setProperty('--way', next > current ? '1' : '-1');
+    stage.classList.add('turning');
+    current = next;
+  });
+
+  // The other screens aren't needed for the first view. Fetch them once the page has settled.
+  addEventListener('load', () => {
+    if (innerWidth <= 860) return;
+    setTimeout(() => {
+      for (const image of stage.querySelectorAll('img')) image.loading = 'eager';
+    }, 1500);
+  });
+
   let resting = 0;
   for (const label of stage.querySelectorAll<HTMLLabelElement>('.pick')) {
     label.addEventListener('pointerenter', (event) => {
@@ -28,5 +47,6 @@ if (stage) {
     stage.style.setProperty('--turn', `${(across * 34).toFixed(1)}deg`);
     stage.style.setProperty('--lean', `${(down * -18).toFixed(1)}deg`);
     stage.style.setProperty('--near', held ? '1.03' : '1');
+    stage.style.setProperty('--shine', `${(50 - across * 90).toFixed(0)}%`);
   });
 }

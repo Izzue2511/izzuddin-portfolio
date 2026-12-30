@@ -13,6 +13,9 @@ import { history, workApps } from '../data/work';
 import Page from '../layouts/Page.astro';
 
 const working = { street: Street, driver: Driver, price: Price, phrase: Phrase, checkin: CheckIn };
+/** How wide a screen is drawn: beside the list on large windows, in a row to swipe on small ones. */
+const sizes = '(max-width: 860px) 264px, 26vw';
+
 const title = `${profile.name}, mobile app developer`;
 const description =
   'Mobile app developer in Malaysia, building with Flutter and Kotlin. Maker of SoloSimple, with apps for Petsmore, Hup Soon and other retailers.';
@@ -68,8 +71,8 @@ const structuredData = {
                     <span class="title">{entry.name}</span>
                     {Working && <span class="works">works here</span>}
                   </label>
-                  <Device>
-                    {Working ? <Working /> : entry.image && <Image src={entry.image} alt={entry.alt ?? ''} widths={[320, entry.image.width]} sizes="320px" />}
+                  <Device mark="S">
+                    {Working ? <Working /> : entry.image && <Image src={entry.image} alt={entry.alt ?? ''} widths={[320, entry.image.width]} sizes={sizes} />}
                   </Device>
                   <div class="note">
                     <h3>{entry.name}</h3>
@@ -95,8 +98,8 @@ const structuredData = {
                   <span class="title">{app.name}</span>
                   <span class="year">{app.year}</span>
                 </label>
-                <Device>
-                  <Image src={app.image} alt={app.alt} width={app.image.width} quality={90} />
+                <Device mark={app.name[0]}>
+                  <Image src={app.image} alt={app.alt} widths={[250, app.image.width]} sizes={sizes} />
                 </Device>
                 <div class="note">
                   <h3>{app.name}</h3>
@@ -122,6 +125,33 @@ const structuredData = {
         </div>
       </section>
 
+      <section class="group" aria-labelledby="student">
+        <h2 id="student">Before my first job</h2>
+        <p class="about-group">Student work, from 2021 to 2023. The first one won.</p>
+        <div class="row" tabindex="0" role="group" aria-label="Student apps">
+          {
+            projects.map((project) => (
+              <article class="app" style={`--tint: ${project.tint}`}>
+                <label class="pick">
+                  <input type="radio" name="app" />
+                  <span class="title">{project.name}</span>
+                  <span class="year">{project.year}</span>
+                </label>
+                <Device mark={project.name[0]}>
+                  <Image src={project.image} alt={project.alt} widths={[250, project.image.width]} sizes={sizes} />
+                </Device>
+                <div class="note">
+                  <h3>{project.name}</h3>
+                  <p>{project.text}</p>
+                  {project.award && <p class="award">{project.award}</p>}
+                  <p class="meta">{project.stack}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
       <section class="group" aria-labelledby="next">
         <h2 id="next">Next</h2>
         <p class="about-group">There’s one place left on the phone.</p>
@@ -132,7 +162,7 @@ const structuredData = {
               <span class="title">Your app</span>
               <span class="year">Free</span>
             </label>
-            <Device><Home /></Device>
+            <Device mark="?"><Home /></Device>
             <div class="note">
               <h3>Your app</h3>
               <p>From the first sketch to the server behind it. I work on site, hybrid or remote.</p>
@@ -143,9 +173,9 @@ const structuredData = {
       </section>
     </div>
 
-    <section class="wall" aria-label="Behind the phone">
+    <section class="wall" aria-labelledby="glass">
       <div class="tile heading">
-        <h2>Under the <em>glass</em></h2>
+        <h2 id="glass">Under the <em>glass</em></h2>
         <p>What a SoloSimple traveler never sees. Flutter, Riverpod and go_router in the app, Dart and PostgreSQL on the server.</p>
       </div>
       {
@@ -156,25 +186,6 @@ const structuredData = {
             </h3>
             <p>{fact.text}</p>
           </div>
-        ))
-      }
-      <div class="tile heading">
-        <h2>Before my first <em>job</em></h2>
-        <p>Student work, from 2021 to 2023. The first one won.</p>
-      </div>
-      {
-        projects.map((project) => (
-          <article class="tile student">
-            <Image src={project.image} alt={project.alt} widths={[640, project.image.width]} sizes="(max-width: 760px) 100vw, 60vw" />
-            <div>
-              <h3>{project.name}</h3>
-              <p>{project.text}</p>
-              {project.award && <p class="award">{project.award}</p>}
-              <p class="meta">
-                {project.year}, {project.stack}
-              </p>
-            </div>
-          </article>
         ))
       }
     </section>
@@ -230,6 +241,7 @@ const structuredData = {
     <Device><Home /></Device>
   </footer>
   <script>
+    import '../scripts/nav';
     import '../scripts/pieces';
     import '../scripts/scrollers';
     import '../scripts/stage';

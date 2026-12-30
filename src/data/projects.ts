@@ -97,6 +97,8 @@ export interface Project {
   stack: string;
   image: ImageMetadata;
   alt: string;
+  /** The colour behind the phone. */
+  tint: string;
 }
 
 /** Student work from before the first job, strongest evidence first. */
@@ -108,7 +110,8 @@ export const projects: Project[] = [
     award: 'Gold Medal and third prize, Virtual Asia Innovation Show 2023',
     stack: 'Figma prototype',
     image: mechanicPro,
-    alt: 'Three yellow MechanicPro screens: a list of mechanics, repair services and booking a consultation.',
+    alt: 'The MechanicPro home screen, with repair services to choose from and workshops nearby.',
+    tint: '#f2c73d',
   },
   {
     name: 'HomeCampus',
@@ -116,7 +119,8 @@ export const projects: Project[] = [
     text: 'Finding, booking and paying for a rental house, with two-step sign-in and encrypted data. A university project.',
     stack: 'Flutter, Provider, Firebase',
     image: homeCampus,
-    alt: 'Three purple HomeCampus screens: houses for rent, booking requests and a booking receipt.',
+    alt: 'The HomeCampus home screen, listing two houses for rent with their prices.',
+    tint: '#a48bf0',
   },
   {
     name: 'Street Food',
@@ -124,7 +128,8 @@ export const projects: Project[] = [
     text: 'A guide to local street food. I ran surveys, interviews and usability tests, and changed the design to match.',
     stack: 'Figma prototype',
     image: streetFood,
-    alt: 'Three Street Food screens on orange: a list of dishes, a search page and one dish with its price.',
+    alt: 'The Street Food home screen, with a search field, kinds of food and popular dishes.',
+    tint: '#ff7a52',
   },
   {
     name: 'XP Fit',
@@ -132,7 +137,8 @@ export const projects: Project[] = [
     text: 'A fitness tracker and diet planner that makes a game of staying healthy, for city people with diabetes or high blood pressure.',
     stack: 'Figma',
     image: xpFit,
-    alt: 'Three dark XP Fit screens: meal nutrition, quest milestones and a weekly quest.',
+    alt: 'The XP Fit home screen, with a level and four quests to complete.',
+    tint: '#c96f7d',
   },
   {
     name: 'Sleepy',
@@ -140,6 +146,7 @@ export const projects: Project[] = [
     text: 'Music, reminders and a calendar for better sleep, guided by Don Norman’s design principles.',
     stack: 'Figma',
     image: sleepy,
-    alt: 'Three blue Sleepy screens beside a drawing of a sleeping moon.',
+    alt: 'The Sleepy welcome screen: a night sky with gold stars and a crescent moon.',
+    tint: '#7f8cf5',
   },
 ];

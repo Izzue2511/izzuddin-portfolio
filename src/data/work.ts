@@ -1,13 +1,13 @@
 import type { ImageMetadata } from 'astro';
-import appleBabyHouse from '../assets/work/apple-baby-house.png';
-import eLeave from '../assets/work/e-leave.png';
-import hupSoon from '../assets/work/hup-soon.png';
-import majuHome from '../assets/work/maju-home.png';
-import petsmore from '../assets/work/petsmore.png';
-import stockOperation from '../assets/work/stock-operation.png';
-import xiClock from '../assets/work/xiclock.png';
-import xiMobile from '../assets/work/ximobile.png';
-import zetrixWallet from '../assets/work/zetrix-wallet.png';
+import appleBabyHouse from '../assets/work/apple-baby-house.webp';
+import eLeave from '../assets/work/e-leave.webp';
+import hupSoon from '../assets/work/hup-soon.webp';
+import majuHome from '../assets/work/maju-home.webp';
+import petsmore from '../assets/work/petsmore.webp';
+import stockOperation from '../assets/work/stock-operation.webp';
+import xiClock from '../assets/work/xiclock.webp';
+import xiMobile from '../assets/work/ximobile.webp';
+import zetrixWallet from '../assets/work/zetrix-wallet.webp';
 
 const play = (id: string) => `https://play.google.com/store/apps/details?id=${id}`;
 

@@ -37,8 +37,9 @@ so an older Node on the computer still works.
 - **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value
 
 SoloSimple's metro screen in `src/assets/solosimple/` was rendered at 393 × 852 by a test in the
-`solosimple-flutter` repository. The work screens in `src/assets/work/` were cut from presentation
-banners, so they're only about 250 wide.
+`solosimple-flutter` repository. The screens in `src/assets/work/` and `src/assets/student/` were cut from
+presentation banners at about 250 wide, then doubled and sharpened. Replace them with original
+screenshots when you have them: keep the file names, and any size from 800 wide will do.
 
 `public/preview.png` (1200 × 630) is the picture shown when someone shares the link.
 

@@ -1,7 +1,19 @@
 ---
-/** A phone. What goes in the slot is on its screen. Its width comes from --w. */
+/** A phone with a front, a back and sides. What goes in the slot is on its screen. */
+interface Props {
+  /** The large letter on the back, seen when the phone turns around. */
+  mark?: string;
+}
+const { mark = '' } = Astro.props;
+const layers = [0, 1, 2, 3, 4, 5, 6];
 ---
 
 <div class="device">
-  <div class="frame"><div class="screen"><slot /></div></div>
+  <div class="frame">
+    <div class="body">
+      {layers.map((layer) => <i class="edge" style={`--layer: ${layer}`} />)}
+      <div class="back" aria-hidden="true"><i class="camera"></i><b>{mark}</b></div>
+      <div class="front"><div class="screen"><slot /></div></div>
+    </div>
+  </div>
 </div>
