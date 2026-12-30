@@ -13,8 +13,17 @@ export interface Moment {
   alt: string;
 }
 
-/** The SoloSimple screens, in the order a traveler's first day meets them. */
+/**
+ * The SoloSimple screens. Crossing the street comes first because the visitor has just done it;
+ * the rest follow a traveler's first day.
+ */
 export const moments: Moment[] = [
+  {
+    title: 'Crossing the street',
+    text: 'An animation of how traffic flows around you, and five rules to follow.',
+    image: street,
+    alt: 'A drawing of a busy road above five rules for crossing it.',
+  },
   {
     title: 'Meeting the driver',
     text: 'Four things to check before getting in, and what to ask in Vietnamese.',
@@ -38,12 +47,6 @@ export const moments: Moment[] = [
     text: 'Phrases large enough to hold up to someone, with audio at two speeds.',
     image: phrase,
     alt: 'A large Vietnamese phrase asking someone to write down the price.',
-  },
-  {
-    title: 'Crossing the street',
-    text: 'An animation of how traffic flows around you, and five rules to follow.',
-    image: street,
-    alt: 'A drawing of a busy road above five rules for crossing it.',
   },
   {
     title: 'Going out at night',

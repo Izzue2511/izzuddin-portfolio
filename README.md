@@ -1,7 +1,9 @@
 # izzuddin-portfolio
 
 Portfolio website of Mohamad Izzuddin, mobile app developer. One static page, built with
-[Astro](https://astro.build). It sends no JavaScript to the browser.
+[Astro](https://astro.build). The whole site is one crossing: as the visitor scrolls, a traveler walks
+across a Saigon street and the motorbikes steer around them. That takes about 4 KB of JavaScript
+and no library. Everything can be read and used without it.
 
 ## Run it
 
@@ -26,12 +28,21 @@ so an older Node on the computer still works.
 - **Name, email, links and skills:** `src/data/profile.ts`
 - **Projects and SoloSimple's screens:** `src/data/projects.ts`
 - **Everything else on the page:** `src/pages/index.astro`
-- **Colours:** the variables at the top of `src/styles/site.css`, each with a light and a dark value
+- **The street:** `src/scripts/street.ts` moves the traffic and the traveler. The road itself is
+  `src/components/Road.astro`, where `traffic` sets how busy it is, from 0 to 1
+- **Page not found:** `src/pages/404.astro`
+- **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value
 
 SoloSimple's screenshots are in `src/assets/solosimple/`. They come from the app's own screens,
 rendered at 393 × 852 by a test in the `solosimple-flutter` repository.
 
 `public/preview.png` (1200 × 630) is the picture shown when someone shares the link.
+
+## Get design advice
+
+This repository has its own Claude Code plugin, `portfolio-design-director`. Ask it to review the
+design, organize the content, propose a redesign or check award readiness. See
+[its README](plugins/portfolio-design-director/README.md).
 
 ## Publish
 

@@ -1,0 +1,41 @@
+---
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource-variable/onest/wght.css';
+import headingFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Leave out link previews and the canonical link, for pages such as the 404. */
+  unlisted?: boolean;
+}
+const { title, description, unlisted = false } = Astro.props;
+const site = unlisted ? undefined : Astro.site;
+const preview = site && new URL('/preview.png', site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#170b12" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {site && <link rel="canonical" href={site.href} />}
+    {site && <meta property="og:url" content={site.href} />}
+    {preview && <meta property="og:image" content={preview} />}
+    {preview && <meta name="twitter:card" content="summary_large_image" />}
+    {unlisted && <meta name="robots" content="noindex" />}
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
