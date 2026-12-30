@@ -7,6 +7,7 @@ Read these files each time. Do not rely on a remembered copy.
 |---|---|
 | Name, contact links, skills | `src/data/profile.ts` |
 | Projects and SoloSimple moments | `src/data/projects.ts` |
+| Shops, work apps, jobs and education | `src/data/work.ts` |
 | Page structure and remaining copy | `src/pages/index.astro` |
 | Colour, type and layout | `src/styles/site.css` |
 | Road and traffic | `src/components/Road.astro`, `src/scripts/street.ts` |

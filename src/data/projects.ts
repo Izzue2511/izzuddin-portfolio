@@ -61,10 +61,23 @@ export interface Project {
   year: number;
   text: string;
   stack: string;
-  url: string;
+  url?: string;
 }
 
+/** Student and personal work, strongest evidence first. */
 export const projects: Project[] = [
+  {
+    name: 'MechanicPro',
+    year: 2023,
+    text: 'Fair prices and honest advice for car repairs. Our university team’s design won a Gold Medal and third prize at the Virtual Asia Innovation Show 2023.',
+    stack: 'Team project, Figma prototype',
+  },
+  {
+    name: 'HomeCampus',
+    year: 2023,
+    text: 'Finding, booking and paying for a rental house, with two-step sign-in and encrypted data. A university project.',
+    stack: 'Flutter, Provider, Firebase',
+  },
   {
     name: 'Fit Gemini',
     year: 2026,
@@ -85,12 +98,5 @@ export const projects: Project[] = [
     text: 'Live cryptocurrency prices, with favourites saved on the phone and a choice of currency.',
     stack: 'Flutter, Provider, REST',
     url: 'https://github.com/Izzue2511/cryptowatch',
-  },
-  {
-    name: 'Crypto wallet',
-    year: 2026,
-    text: 'A design exercise: the home screen of a wallet app, built as Flutter widgets.',
-    stack: 'Flutter, Lottie',
-    url: 'https://github.com/Izzue2511/crypto_wallet',
   },
 ];

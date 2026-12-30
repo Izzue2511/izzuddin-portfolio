@@ -1,13 +1,15 @@
 ---
+import { Image } from 'astro:assets';
 import Phone from '../components/Phone.astro';
 import Road from '../components/Road.astro';
 import { profile, skills } from '../data/profile';
 import { moments, projects } from '../data/projects';
+import { history, shops, workApps } from '../data/work';
 import Page from '../layouts/Page.astro';
 
 const title = `${profile.name}, mobile app developer`;
 const description =
-  'Mobile app developer in Malaysia, building with Flutter and Kotlin. Maker of SoloSimple, a travel companion for first-time solo travelers in Vietnam.';
+  'Mobile app developer in Malaysia, building with Flutter and Kotlin. Maker of SoloSimple, with apps for Petsmore, Hup Soon and other retailers.';
 ---
 
 <Page title={title} description={description}>
@@ -26,8 +28,8 @@ const description =
       <h1>I build apps that get people across.</h1>
       <div class="intro">
         <p>
-          I’m Izzuddin, a mobile app developer in {profile.location}. I take apps from the first sketch
-          to the server behind them.
+          I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. I work on Zetrix Wallet+, and I’m
+          building SoloSimple on my own, from the first sketch to the server behind it.
         </p>
         <p class="hint">Scroll to cross. Slow and steady: they’ll go around you.</p>
       </div>
@@ -100,15 +102,72 @@ const description =
       </div>
     </section>
 
+    <Road traffic={0.6} />
+
+    <section aria-labelledby="shops">
+      <div class="wrap lead">
+        <h2 id="shops">Four shops with my work inside</h2>
+        <p>
+          At Xeersoft I built apps for Malaysian retailers: memberships, vouchers, payment and delivery.
+          These are the ones you might have on your own phone.
+        </p>
+      </div>
+      <ul class="shops" tabindex="0" aria-label="Shop apps">
+        {
+          shops.map((shop) => (
+            <li style={`--shop: ${shop.color}; --lettering: ${shop.lettering}`}>
+              <div class="front">
+                <h3>{shop.name}</h3>
+                <div class="awning" />
+                <Image src={shop.image} alt={shop.alt} width={shop.image.width} quality={90} />
+              </div>
+              <p class="result">{shop.result}</p>
+              <p>{shop.text}</p>
+              {shop.url && (
+                <p class="meta">
+                  <a href={shop.url}>{shop.name} on Google Play</a>
+                  <br />
+                  {shop.downloads} downloads
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="wrap">
+        <h3 class="also">Also at work: wallets, warehouses and time clocks</h3>
+        <ul class="projects">
+          {
+            workApps.map((app) => (
+              <li>
+                <h4>{app.url ? <a href={app.url}>{app.name}</a> : app.name}</h4>
+                <p>{app.text}</p>
+                <p class="meta">
+                  {app.employer}
+                  {app.url && (
+                    <>
+                      <br />
+                      On Google Play
+                    </>
+                  )}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <Road traffic={0.35} />
+
     <section class="wrap" aria-labelledby="more">
-      <h2 id="more">Smaller apps, with the code</h2>
+      <h2 id="more">Side streets</h2>
+      <p class="under">What I made as a student and in my own time. The linked ones open the code.</p>
       <ul class="projects">
         {
           projects.map((project) => (
             <li>
-              <h3>
-                <a href={project.url}>{project.name}</a>
-              </h3>
+              <h3>{project.url ? <a href={project.url}>{project.name}</a> : project.name}</h3>
               <p>{project.text}</p>
               <p class="meta">
                 {project.stack}
@@ -121,19 +180,32 @@ const description =
       </ul>
     </section>
 
-    <Road traffic={0.5} />
-
     <section class="wrap about" id="about" aria-labelledby="about-title">
       <div>
         <h2 id="about-title">The person on this side</h2>
         <p>
-          I’ve worked professionally as a mobile developer for more than three years, mainly on
-          cross-platform apps in Flutter. I started with Dart, then picked up Kotlin and Java for native
-          Android, and Python and Laravel for the backend.
+          I began in mechanical engineering, then crossed over to software. I’ve been building mobile apps
+          professionally for more than three years, starting as an intern at Xeersoft. They kept me on.
         </p>
-        <p>I like tools that save time, for the people using my apps and for other developers. Away from work, I play video games.</p>
+        <p>
+          I test what I build. Almost a third of my internship tasks were finding and fixing bugs.
+        </p>
+        <p>
+          Until September 2026 I volunteered with Impian Kencana, which coaches teenagers from difficult
+          backgrounds. I also play video games.
+        </p>
       </div>
       <dl>
+        {
+          history.map(({ what, when }) => (
+            <div>
+              <dt>{what}</dt>
+              <dd>{when}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <dl class="skills">
         {
           skills.map((skill) => (
             <div>
@@ -145,12 +217,13 @@ const description =
       </dl>
     </section>
 
-    <Road traffic={0.2} />
+    <Road traffic={0.15} />
   </main>
 
   <footer id="contact">
     <div class="wrap">
       <h2>Have an app to get across? Write to me.</h2>
+      <p>I work on site, hybrid or remote.</p>
       <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
       <p>
         <a href={profile.github}>GitHub</a>

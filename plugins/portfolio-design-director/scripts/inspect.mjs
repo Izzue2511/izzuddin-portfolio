@@ -150,6 +150,8 @@ async function load(port, view, folder) {
   const screenshots = [await shoot(`${view.name}-first-screen`)];
   const facts = await page.run(measure);
   return async () => {
+    // Hidden tabs don't load lazy images, so show this one first.
+    await page.send('Page.bringToFront');
     await page.run(walk); // Loads lazy images and triggers scroll effects.
     const after = await page.run(measure);
     // Split long pages so that each picture stays readable.
@@ -182,10 +184,11 @@ try {
     port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0];
   }
   if (!port) throw new Error('The browser did not start.');
-  // Load one at a time so the timings are fair, then finish the views together.
+  // Load one at a time so the timings are fair, then scroll and capture each in turn.
   const finish = [];
   for (const view of views) finish.push(await load(port, view, folder));
-  const results = await Promise.all(finish.map((run) => run()));
+  const results = [];
+  for (const run of finish) results.push(await run());
   const report = { url, checkedAt: new Date().toISOString(), note: 'Lab timings on this computer, without throttling.', results };
   await writeFile(join(folder, 'report.json'), JSON.stringify(report, null, 2));
   for (const r of results) {

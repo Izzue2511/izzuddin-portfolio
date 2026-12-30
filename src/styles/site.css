@@ -25,6 +25,7 @@ body {
 ::selection { background: var(--yellow); color: var(--dark); }
 .wrap { width: min(1240px, 100% - clamp(36px, 8vw, 128px)); margin-inline: auto; }
 h1, h2, h3, p, dl, dd, figure { margin: 0; }
+p, dd { text-wrap: pretty; }
 h1, h2, h3, dt { font-family: var(--sign); font-weight: 700; text-wrap: balance; }
 h1 { font-size: clamp(50px, 9.4vw, 136px); line-height: 0.9; letter-spacing: -0.015em; }
 h2 { font-size: clamp(42px, 6.2vw, 88px); line-height: 0.95; letter-spacing: -0.01em; }
@@ -152,7 +153,50 @@ legend { padding: 0 0 18px; font-weight: 650; }
 .built dd { margin-top: 10px; max-width: 34em; color: #d5e3dc; }
 .built p { margin-top: 48px; }
 
-/* Smaller apps */
+/* Shops: a row of shopfronts, each with its app in the window */
+.shops {
+  --gutter: max(18px, 4vw, (100% - 1240px) / 2);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(250px, 1fr));
+  gap: 0 clamp(20px, 2.4vw, 36px);
+  margin: clamp(36px, 5vw, 68px) 0 0;
+  padding: 4px var(--gutter) 16px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 18px;
+  list-style: none;
+}
+.shops li { scroll-snap-align: start; }
+.front {
+  position: relative;
+  padding: 0 14px;
+  border-bottom: 12px solid var(--kerb);
+  background: var(--shop);
+  color: var(--lettering);
+}
+.front h3 { display: grid; place-items: center; height: 76px; font-size: 34px; line-height: 1; text-align: center; }
+.awning { container-type: inline-size; position: absolute; z-index: 1; inset: 76px -8px auto; height: 50px; }
+/* 13 stripes, so that both ends are white. The mask rounds the bottom of each one. */
+.awning::before {
+  content: '';
+  --stripe: calc(100cqw / 13);
+  --edge: calc(var(--stripe) / 2);
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, #f1eef0 0 var(--stripe), var(--shop) 0 calc(var(--stripe) * 2));
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% 36px no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(var(--edge) - 0.5px), transparent var(--edge)) 0 35.5px / var(--stripe) var(--edge) repeat-x;
+}
+.front img { display: block; width: 100%; height: auto; padding-top: 48px; background: #0b100e; border: solid #0b100e; border-width: 0 6px; }
+.result { margin-top: 20px; font: 700 34px/1 var(--sign); text-wrap: balance; }
+.result + p { margin-top: 10px; font-size: 17px; }
+.shops .meta { margin-top: 10px; }
+.shops .meta a { display: inline-block; padding-block: 3px; }
+.also { margin-top: clamp(56px, 7vw, 100px); font-size: clamp(32px, 4vw, 56px); line-height: 1; }
+.under { margin-top: 16px; }
+
+/* Lists of apps */
 .projects { margin: clamp(28px, 4vw, 52px) 0 0; padding: 0; list-style: none; border-top: 2px solid var(--rule); }
 .projects li {
   position: relative;
@@ -163,25 +207,29 @@ legend { padding: 0 0 18px; font-weight: 650; }
   padding: 24px 18px;
   border-bottom: 2px solid var(--rule);
 }
-.projects h3 { font-size: clamp(34px, 4vw, 56px); line-height: 1; }
-.projects a { text-decoration: none; }
+.projects h3, .projects h4 { margin: 0; font: 700 clamp(32px, 3.4vw, 48px)/1 var(--sign); }
+.projects a { text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
 .projects a::after { content: ''; position: absolute; inset: 0; }
 .projects a:focus-visible { outline: 0; }
 .projects a:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 3px; }
-.projects li:hover { background: var(--pick); color: var(--dark); }
-.projects li:hover a { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
-.projects li:hover .meta { color: inherit; }
+.projects li:has(a):hover { background: var(--pick); color: var(--dark); }
+.projects li:has(a):hover a { text-decoration-thickness: 5px; }
+.projects li:has(a):hover .meta { color: inherit; }
 .meta { color: var(--soft); font-size: 16px; }
 
 /* About and contact */
-.about { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px clamp(28px, 5vw, 72px); align-items: end; }
+section.wrap + .about { padding-top: 0; }
+.about { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px clamp(28px, 5vw, 72px); align-items: start; }
 .about p { margin-top: 20px; max-width: 36em; }
 .about dl { border-top: 2px solid var(--rule); }
+.about .skills { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 32px; border-bottom: 2px solid var(--rule); }
+.about .skills div { border: 0; }
 .about dl div { padding-block: 14px; border-bottom: 2px solid var(--rule); }
 .about dt { font-size: 26px; line-height: 1.15; }
 .about dd { color: var(--soft); }
 footer { padding-block: clamp(56px, 8vw, 116px); background: var(--yellow); color: var(--dark); }
 main:has(> .road:last-child) + footer { margin-top: -12px; border-top: 12px solid var(--dark); position: relative; }
+footer h2 + p { margin-top: 20px; }
 footer h2 { max-width: 11em; font-size: clamp(50px, 9.4vw, 136px); line-height: 0.9; }
 .email { display: inline-block; margin-block: 28px 18px; padding-block: 6px; font-size: clamp(21px, 3vw, 38px); font-weight: 600; overflow-wrap: anywhere; }
 footer p { display: flex; gap: 28px; }
@@ -199,6 +247,8 @@ footer p a { padding-block: 10px; }
 @media (max-width: 760px) {
   .lead, .about, .built dl { grid-template-columns: minmax(0, 1fr); }
   .projects li { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+  .about .skills { grid-template-columns: 1fr 1fr; }
+  .shops { grid-template-columns: repeat(4, 262px); }
 
   /* The choices sit too far from the phone here, so swipe through captioned phones. */
   .tour { display: block; }

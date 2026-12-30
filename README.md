@@ -27,6 +27,7 @@ so an older Node on the computer still works.
 
 - **Name, email, links and skills:** `src/data/profile.ts`
 - **Projects and SoloSimple's screens:** `src/data/projects.ts`
+- **Work apps, shops, jobs and education:** `src/data/work.ts`
 - **Everything else on the page:** `src/pages/index.astro`
 - **The street:** `src/scripts/street.ts` moves the traffic and the traveler. The road itself is
   `src/components/Road.astro`, where `traffic` sets how busy it is, from 0 to 1
