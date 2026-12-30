@@ -1,10 +1,10 @@
 # izzuddin-portfolio
 
 Portfolio website of Mohamad Izzuddin, mobile app developer. One static page, built with
-[Astro](https://astro.build). The idea: everything goes around you. Giant words run across the screen in
-lanes and steer around a dot, the way Saigon's traffic steers around someone crossing. That advice is
-also what SoloSimple teaches. It takes about 5 KB of JavaScript and no library. Everything can be read
-and used without it.
+[Astro](https://astro.build). The idea: "Pick an app. Pick it up." One phone holds every app he has built,
+and five pieces of SoloSimple really work on its screen. The last free place on the phone is for the
+visitor's app. It takes about 5 KB of JavaScript and no library. Apps can be picked and everything can be
+read without it.
 
 ## Run it
 
@@ -27,16 +27,18 @@ so an older Node on the computer still works.
 ## Change the content
 
 - **Name, email, links and the questions with answers:** `src/data/profile.ts`
-- **Projects, SoloSimple's screens and facts:** `src/data/projects.ts`
-- **Work apps, shops, jobs and education:** `src/data/work.ts`
+- **SoloSimple's moments and facts, and student projects:** `src/data/projects.ts`
+- **Work apps, jobs and education:** `src/data/work.ts`
 - **Everything else on the page:** `src/pages/index.astro`
-- **The lanes of giant words:** `src/components/Lanes.astro` holds the words, and `src/scripts/lanes.ts`
-  moves them. A link or button placed inside becomes the dot they go around
+- **The phone:** `src/components/Device.astro`. How it turns and opens apps is in `src/scripts/stage.ts`
+- **The working pieces:** `src/components/pieces/`, with their behaviour in `src/scripts/pieces.ts`. Their
+  words and price rules come from the SoloSimple app, so change both together
 - **Page not found:** `src/pages/404.astro`
 - **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value
 
-SoloSimple's screenshots are in `src/assets/solosimple/`. They come from the app's own screens,
-rendered at 393 × 852 by a test in the `solosimple-flutter` repository.
+SoloSimple's metro screen in `src/assets/solosimple/` was rendered at 393 × 852 by a test in the
+`solosimple-flutter` repository. The work screens in `src/assets/work/` were cut from presentation
+banners, so they're only about 250 wide.
 
 `public/preview.png` (1200 × 630) is the picture shown when someone shares the link.
 

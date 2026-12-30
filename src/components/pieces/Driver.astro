@@ -1,0 +1,28 @@
+---
+import Bar from './Bar.astro';
+const checks = ['The plate number matches the app', 'The driver’s face matches the photo', 'The car model and colour match', 'The driver says your name'];
+---
+
+<div class="piece driver">
+  <Bar label="Arrival · step 6 of 6">
+    <p class="say">Match all four<br />before you get in.</p>
+    <p>Tick each one as you check it.</p>
+  </Bar>
+  <div class="card">
+    <p class="count"><output>0 of 4 match</output></p>
+    {checks.map((check) => <label><span>{check}</span><input type="checkbox" /></label>)}
+    <p class="ask">Don’t say it first. Ask: <b lang="vi">Anh/chị đón ai ạ?</b> Who are you picking up?</p>
+  </div>
+  <p class="cta">All match · show my hotel card</p>
+</div>
+
+<style>
+  .count { padding-bottom: 0.7em; font-weight: 600; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 1em; min-height: 3.6em; border-top: 1px solid #c7cebb; font-weight: 600; cursor: pointer; }
+  input { flex: none; appearance: none; display: grid; place-items: center; width: 1.7em; height: 1.7em; margin: 0; border: 2px solid #828c83; border-radius: 50%; font-size: 1em; cursor: pointer; }
+  input:checked { border-color: #193f33; background: #193f33; }
+  input:checked::after { content: ''; width: 0.75em; height: 0.35em; margin-top: -0.2em; border: solid #d9f28b; border-width: 0 0 0.17em 0.17em; rotate: -45deg; }
+  .ask { margin-top: 0.4em; padding: 0.9em 1em; border-radius: 0.8em; background: #edf1e7; font-size: 0.88em; }
+  .ask b { display: block; font-size: 1.2em; }
+  .driver:not(:has(label:nth-of-type(1) :checked):has(label:nth-of-type(2) :checked):has(label:nth-of-type(3) :checked):has(label:nth-of-type(4) :checked)) .cta { background: #dde2d8; color: #5a665e; }
+</style>

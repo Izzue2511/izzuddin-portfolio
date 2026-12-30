@@ -1,0 +1,35 @@
+---
+import Bar from './Bar.astro';
+---
+
+<div class="piece price" data-light="green">
+  <Bar label="Cyclo · 30 minutes · Ho Chi Minh City">
+    <p class="say" data-say>That’s a fair<br />price.</p>
+    <p data-lead>Agree the total before you start.</p>
+  </Bar>
+  <div class="card">
+    <p class="pill" data-pill>Green · fair range</p>
+    <p class="amount"><output>180,000 VND</output></p>
+    <p><b>Typical:</b> 150,000–200,000 VND</p>
+    <p>Red flag above 400,000 VND</p>
+    <input type="range" min="50000" max="600000" step="10000" value="180000" aria-label="The price you were quoted, in Vietnamese dong" />
+  </div>
+  <ol>
+    <li><b>Agree the total first.</b> Not per person, not per minute.</li>
+    <li><b>Pay at the end.</b> Exact cash, one note at a time.</li>
+  </ol>
+</div>
+
+<style>
+  .card { background: #edf1e7; }
+  .pill { width: fit-content; padding: 0.35em 0.8em; border-radius: 0.5em; background: var(--light); color: #fff; font-weight: 600; font-size: 0.88em; }
+  .amount { margin-block: 0.25em 0.2em; font: 400 2.7em/1.1 var(--serif); }
+  .price { --light: #193f33; }
+  .price[data-light='amber'] { --light: #836124; }
+  .price[data-light='red'] { --light: #963e34; }
+  .price :global(.top) { background: var(--light); transition: background-color 0.25s; }
+  ol { display: grid; gap: 0.6em; margin: 0 0.9em; padding: 0; list-style: none; }
+  li { padding: 0.9em 1.1em; border-radius: 1.1em; background: #fff; color: #5a665e; }
+  li b { display: block; color: #193f33; }
+  input { width: 100%; height: 3em; margin: 1.2em 0 0; accent-color: var(--light); cursor: grab; }
+</style>

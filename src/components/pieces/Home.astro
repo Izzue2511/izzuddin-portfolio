@@ -1,0 +1,34 @@
+---
+/** The phone's home screen: an icon for each app, and a free place for the visitor's. */
+import { profile } from '../../data/profile';
+import { workApps } from '../../data/work';
+const icons = [{ name: 'SoloSimple', tint: '#d9f28b' }, ...workApps];
+---
+
+<div class="home">
+  <p class="status" aria-hidden="true"><span class="clock">9:41</span><i></i></p>
+  <ul>
+    {
+      icons.map(({ name, tint }) => (
+        <li>
+          <span class="icon" style={`--tint: ${tint}`} aria-hidden="true">{name[0]}</span>
+          {name}
+        </li>
+      ))
+    }
+    <li><a href={`mailto:${profile.email}`}><span class="icon free" aria-hidden="true">+</span>Your app</a></li>
+  </ul>
+  <a class="write" href={`mailto:${profile.email}`}>Email me</a>
+</div>
+
+<style>
+  .home { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 4.2em 1.2em 1.4em; background: linear-gradient(170deg, #2b2f45, #14151c 60%, #0d0e12); color: #fff; }
+  ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.3em 0.5em; margin: 0; padding: 0; list-style: none; }
+  li { font-size: 0.72em; line-height: 1.25; text-align: center; }
+  .icon { display: grid; place-items: center; width: 1.75em; height: 1.75em; margin: 0 auto 0.2em; border-radius: 0.42em; background: var(--tint); color: #111; font: italic 400 3.1em/1 var(--serif); }
+  .free { border: 2px dashed #ffffff8c; background: none; color: #fff; }
+  li a { color: inherit; text-decoration: none; }
+  li a:hover .free { background: #ffffff2e; }
+  .write { display: block; margin-top: auto; padding: 1em; border-radius: 1.2em; background: #fff; color: #111; font-weight: 600; text-align: center; text-decoration: none; }
+  .write:hover { background: #d9f28b; }
+</style>

@@ -1,0 +1,13 @@
+---
+/** The top of a SoloSimple screen: time, a small label and what to know. */
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<div class="top">
+  <p class="status" aria-hidden="true"><span class="clock">9:41</span><i></i></p>
+  <p class="label">{label}</p>
+  <slot />
+</div>

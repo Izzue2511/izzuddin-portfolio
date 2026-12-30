@@ -1,58 +1,67 @@
 import type { ImageMetadata } from 'astro';
-import checkIn from '../assets/solosimple/check-in.png';
-import driver from '../assets/solosimple/driver.png';
 import metro from '../assets/solosimple/metro.png';
-import phrase from '../assets/solosimple/phrase.png';
-import price from '../assets/solosimple/price.png';
-import street from '../assets/solosimple/street.png';
+import homeCampus from '../assets/student/homecampus.webp';
+import mechanicPro from '../assets/student/mechanicpro.webp';
+import sleepy from '../assets/student/sleepy.webp';
+import streetFood from '../assets/student/street-food.webp';
+import xpFit from '../assets/student/xp-fit.webp';
 
-export interface Moment {
-  title: string;
+export interface Piece {
+  /** Names the component in `src/components/pieces/` that works on the page. Without one, it's a picture. */
+  piece?: 'street' | 'driver' | 'price' | 'phrase' | 'checkin';
+  name: string;
   text: string;
-  image: ImageMetadata;
-  alt: string;
+  /** What to try. */
+  hint?: string;
+  image?: ImageMetadata;
+  alt?: string;
+  /** The colour behind the phone. */
+  tint: string;
 }
 
-/**
- * The SoloSimple screens. Crossing the street comes first because the page has just explained it;
- * the rest follow a traveler's first day.
- */
-export const moments: Moment[] = [
+/** Moments from SoloSimple. The working ones are rebuilt for the page with the app's own words and rules. */
+export const pieces: Piece[] = [
   {
-    title: 'Crossing the street',
-    text: 'An animation of how traffic flows around you, and five rules to follow.',
-    image: street,
-    alt: 'A drawing of a busy road above five rules for crossing it.',
+    piece: 'street',
+    name: 'Crossing the street',
+    text: 'An animation of how traffic flows around someone who keeps walking, and five rules to follow.',
+    hint: 'Be the white dot.',
+    tint: '#9ccf6c',
   },
   {
-    title: 'Meeting the driver',
+    piece: 'driver',
+    name: 'Meeting the driver',
     text: 'Four things to check before getting in, and what to ask in Vietnamese.',
-    image: driver,
-    alt: 'A checklist titled “Match all four before you get in”: plate, face, car and name.',
+    hint: 'Tick all four.',
+    tint: '#4fae8b',
   },
   {
-    title: 'Riding the metro',
+    piece: 'price',
+    name: 'Checking a price',
+    text: 'Enter what you were quoted and see how it compares with the usual range.',
+    hint: 'Slide the quote up.',
+    tint: '#e6b04c',
+  },
+  {
+    piece: 'phrase',
+    name: 'Asking in Vietnamese',
+    text: 'Phrases large enough to hold up to someone. The app also says them aloud, at two speeds.',
+    hint: 'Pick a sentence.',
+    tint: '#62b5dc',
+  },
+  {
+    piece: 'checkin',
+    name: 'Going out at night',
+    text: 'Set a time to check in by, and choose a trusted contact.',
+    hint: 'Pick a time.',
+    tint: '#7d78e8',
+  },
+  {
+    name: 'Riding the metro',
     text: 'One instruction at a time, with a sentence to show at the ticket counter.',
     image: metro,
     alt: 'Metro directions to Bến Thành station with a Vietnamese phrase for buying a ticket.',
-  },
-  {
-    title: 'Checking a price',
-    text: 'Enter what you were quoted and see how it compares with the usual range.',
-    image: price,
-    alt: 'A price result: 180,000 VND for a cyclo ride, marked as a fair range.',
-  },
-  {
-    title: 'Asking in Vietnamese',
-    text: 'Phrases large enough to hold up to someone, with audio at two speeds.',
-    image: phrase,
-    alt: 'A large Vietnamese phrase asking someone to write down the price.',
-  },
-  {
-    title: 'Going out at night',
-    text: 'Set a time to check in by, and choose a trusted contact.',
-    image: checkIn,
-    alt: 'A check-in timer set to midnight, with a button to add a trusted contact.',
+    tint: '#c3dc63',
   },
 ];
 
@@ -86,7 +95,8 @@ export interface Project {
   text: string;
   award?: string;
   stack: string;
-  url?: string;
+  image: ImageMetadata;
+  alt: string;
 }
 
 /** Student work from before the first job, strongest evidence first. */
@@ -97,29 +107,39 @@ export const projects: Project[] = [
     text: 'Fair prices and honest advice for car repairs, designed with my university team.',
     award: 'Gold Medal and third prize, Virtual Asia Innovation Show 2023',
     stack: 'Figma prototype',
+    image: mechanicPro,
+    alt: 'Three yellow MechanicPro screens: a list of mechanics, repair services and booking a consultation.',
   },
   {
     name: 'HomeCampus',
     year: 2023,
     text: 'Finding, booking and paying for a rental house, with two-step sign-in and encrypted data. A university project.',
     stack: 'Flutter, Provider, Firebase',
+    image: homeCampus,
+    alt: 'Three purple HomeCampus screens: houses for rent, booking requests and a booking receipt.',
   },
   {
     name: 'Street Food',
     year: 2023,
     text: 'A guide to local street food. I ran surveys, interviews and usability tests, and changed the design to match.',
     stack: 'Figma prototype',
+    image: streetFood,
+    alt: 'Three Street Food screens on orange: a list of dishes, a search page and one dish with its price.',
   },
   {
     name: 'XP Fit',
     year: 2023,
     text: 'A fitness tracker and diet planner that makes a game of staying healthy, for city people with diabetes or high blood pressure.',
     stack: 'Figma',
+    image: xpFit,
+    alt: 'Three dark XP Fit screens: meal nutrition, quest milestones and a weekly quest.',
   },
   {
     name: 'Sleepy',
     year: 2022,
     text: 'Music, reminders and a calendar for better sleep, guided by Don Norman’s design principles.',
     stack: 'Figma',
+    image: sleepy,
+    alt: 'Three blue Sleepy screens beside a drawing of a sleeping moon.',
   },
 ];

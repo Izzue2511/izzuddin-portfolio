@@ -6,12 +6,12 @@ Read these files each time. Do not rely on a remembered copy.
 | What | Where |
 |---|---|
 | Name, contact links, questions and answers | `src/data/profile.ts` |
-| Projects, SoloSimple moments and facts | `src/data/projects.ts` |
-| Shops, work apps, jobs and education | `src/data/work.ts` |
+| SoloSimple moments and facts, student projects | `src/data/projects.ts` |
+| Work apps, jobs and education | `src/data/work.ts` |
 | Page structure and remaining copy | `src/pages/index.astro` |
 | Colour, type and layout | `src/styles/site.css` |
-| Lanes of giant words | `src/components/Lanes.astro`, `src/scripts/lanes.ts` |
-| App screenshots | `src/assets/solosimple/` |
+| The phone and the working pieces | `src/components/Device.astro`, `src/components/pieces/`, `src/scripts/` |
+| App screenshots | `src/assets/` |
 | Commands and publishing | `README.md` |
 
 Live site: https://izzuddin-portfolio.web.app
@@ -34,8 +34,9 @@ system. The smaller apps show range, not depth. Treat them accordingly.
 - Employer work can be confidential. Ask before naming clients or showing internal screens.
 
 ## Technical ground
-- One static Astro page. Its idea is "Everything goes around you": giant words run in lanes and bend around a dot, as Saigon's traffic bends around someone crossing (`src/scripts/lanes.ts`, about 5 KB, no library). In the first screen the dot is the visitor. At the end it is the "Email me" button. Protect that idea and spend new effort inside it.
-- The colours are SoloSimple's own: deep green, lime, sand. Large figures use a serif, as the app does.
-- Keep the page complete without JavaScript, the letters stoppable, and still under reduced motion. Say what any new script costs.
+- One static Astro page. Its idea is "Pick an app. Pick it up.": one phone holds every app, turns to face the visitor, and runs five working pieces of SoloSimple (`src/components/pieces/`, `src/scripts/pieces.ts`, about 5 KB, no library). The last free place on it is for the visitor's app. Protect that idea and spend new effort inside it.
+- The working pieces use the SoloSimple app's own words and price rules. Check the app before changing them.
+- The page itself stays neutral. Each app colours the room behind the phone through its `tint`.
+- Keep the page complete without JavaScript, the street stoppable, and still under reduced motion. Say what any new script costs.
 - Light and dark themes both ship. Review and design both.
 - Content belongs in `src/data/`. Move copy there when it repeats or grows.

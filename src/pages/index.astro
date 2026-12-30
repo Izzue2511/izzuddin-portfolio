@@ -1,11 +1,18 @@
 ---
-import Lanes from '../components/Lanes.astro';
-import Phone from '../components/Phone.astro';
+import { Image } from 'astro:assets';
+import Device from '../components/Device.astro';
+import CheckIn from '../components/pieces/CheckIn.astro';
+import Driver from '../components/pieces/Driver.astro';
+import Home from '../components/pieces/Home.astro';
+import Phrase from '../components/pieces/Phrase.astro';
+import Price from '../components/pieces/Price.astro';
+import Street from '../components/pieces/Street.astro';
 import { answers, profile } from '../data/profile';
-import { facts, moments, projects } from '../data/projects';
-import { history, shops, workApps } from '../data/work';
+import { facts, pieces, projects } from '../data/projects';
+import { history, workApps } from '../data/work';
 import Page from '../layouts/Page.astro';
 
+const working = { street: Street, driver: Driver, price: Price, phrase: Phrase, checkin: CheckIn };
 const title = `${profile.name}, mobile app developer`;
 const description =
   'Mobile app developer in Malaysia, building with Flutter and Kotlin. Maker of SoloSimple, with apps for Petsmore, Hup Soon and other retailers.';
@@ -24,203 +31,185 @@ const structuredData = {
 ---
 
 <Page title={title} description={description} structuredData={structuredData}>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="hero">
-    <header class="wrap">
-      <a class="name" href="/">{profile.name}</a>
-      <nav aria-label="Main">
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </header>
-    <Lanes lanes={[['Mohamad Izzuddin'], ['mobile app developer'], ['Flutter', 'Kotlin', 'Android', 'iOS']]} />
-    <div class="wrap opening">
-      <h1>I build apps that get people across.</h1>
-      <div>
+  <a class="skip" href="#about">Skip to about</a>
+  <header>
+    <a class="who" href="/">{profile.name}</a>
+    <nav aria-label="Main">
+      <a href="#apps">Apps</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="stage" id="apps">
+      <div class="opening">
+        <h1>Pick an app. <em>Pick it up.</em></h1>
         <p>
-          I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. I work on Zetrix Wallet+, and I’m
-          building SoloSimple on my own, from the first sketch to the server behind it.
+          I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. This phone holds what I’ve built.
+          Five pieces of it really work here, so use them.
         </p>
-        <button type="button" class="stop" hidden>Stop the letters</button>
       </div>
-    </div>
-  </div>
 
-  <main id="main">
-    <section class="wrap statement" aria-label="Where the idea comes from">
-      <p>
-        Crossing a road in Saigon is frightening until someone tells you how it works.{' '}
-        <strong>Slow and steady. They’ll go around you.</strong> That advice became an app.
-      </p>
-    </section>
-
-    <section class="wrap" id="work" aria-labelledby="solosimple">
-      <div class="solo">
-        <div class="lead">
-          <h2 id="solosimple">SoloSimple</h2>
-          <p>
-            For a first solo trip to Vietnam: one clear next step, right when it’s needed. I designed and
-            built the app, its API and its content system. It’s now in Android beta.
-          </p>
+      <section class="group" aria-labelledby="solosimple">
+        <h2 id="solosimple">SoloSimple</h2>
+        <p class="about-group">
+          My own app, for a first solo trip to Vietnam. I designed and built the app, its API and its content
+          system. It’s now in Android beta.
+        </p>
+        <div class="row" tabindex="0" role="group" aria-label="SoloSimple screens">
+          {
+            pieces.map((entry, i) => {
+              const Working = entry.piece && working[entry.piece];
+              return (
+                <article class="app" style={`--tint: ${entry.tint}`}>
+                  <label class="pick">
+                    <input type="radio" name="app" checked={i === 0} />
+                    <span class="title">{entry.name}</span>
+                    {Working && <span class="works">works here</span>}
+                  </label>
+                  <Device>
+                    {Working ? <Working /> : entry.image && <Image src={entry.image} alt={entry.alt ?? ''} widths={[320, entry.image.width]} sizes="320px" />}
+                  </Device>
+                  <div class="note">
+                    <h3>{entry.name}</h3>
+                    <p>{entry.text}</p>
+                    {entry.hint && <p class="hint">{entry.hint}</p>}
+                  </div>
+                </article>
+              );
+            })
+          }
         </div>
-        <fieldset class="tour">
-          <legend>Pick a moment from a traveler’s day</legend>
-          <div class="choices">
-            {
-              moments.map((moment, i) => (
-                <label>
-                  <input type="radio" name="moment" value={i} checked={i === 0} />
-                  <strong>{moment.title}</strong>
-                  <span>{moment.text}</span>
-                </label>
-              ))
-            }
-          </div>
-          <div class="screens" tabindex="0" role="group" aria-label="SoloSimple screens">
-            {
-              moments.map((moment) => (
-                <figure>
-                  <Phone image={moment.image} alt={moment.alt} />
-                  <figcaption>
-                    <strong>{moment.title}</strong>
-                    <span>{moment.text}</span>
-                  </figcaption>
-                </figure>
-              ))
-            }
-          </div>
-        </fieldset>
-      </div>
-    </section>
+      </section>
 
-    <section class="wrap" aria-labelledby="unseen">
-      <h2 id="unseen">What the traveler never sees</h2>
-      <ul class="stack">
-        {
-          facts.map((fact) => (
-            <li>
-              <h3>
-                <b>{fact.figure}</b> {fact.title}
-              </h3>
-              <p>{fact.text}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="under">Flutter, Riverpod and go_router in the app. Dart and PostgreSQL on the server.</p>
-    </section>
-
-    <section class="wrap" aria-labelledby="shops">
-      <div class="lead">
-        <h2 id="shops">Four shops with my work inside</h2>
-        <p>
-          At Xeersoft I built apps for Malaysian retailers: memberships, vouchers, payment and delivery.
-          These are the ones you might have on your own phone.
-        </p>
-      </div>
-      <ul class="tiles">
-        {
-          shops.map((shop) => (
-            <li style={`--shop: ${shop.color}; --lettering: ${shop.lettering}`}>
-              <div>
-                <h3>{shop.name}</h3>
-                <p class="result">
-                  {shop.figure && <b>{shop.figure}</b>} {shop.result}
-                </p>
-                <p>{shop.text}</p>
-                {shop.url && (
-                  <p class="play">
-                    <a href={shop.url}>{shop.name} on Google Play</a>
-                    <br />
-                    {shop.downloads} downloads
-                  </p>
-                )}
-              </div>
-              <Phone image={shop.image} alt={shop.alt} />
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section class="wrap ledgers" aria-label="More apps">
-      <div>
-        <h2>Also at work</h2>
-        <ul class="ledger">
+      <section class="group" aria-labelledby="work">
+        <h2 id="work">At work</h2>
+        <p class="about-group">ZETRIX today, and Xeersoft before that, where I built apps for Malaysian shops and offices.</p>
+        <div class="row" tabindex="0" role="group" aria-label="Apps from work">
           {
             workApps.map((app) => (
-              <li>
-                <span class="year">{app.year}</span>
-                <h3>{app.url ? <a href={app.url}>{app.name}</a> : app.name}</h3>
-                <p>{app.text}</p>
-                <p class="meta">
-                  {app.employer}
-                  {app.url && ', on Google Play'}
-                </p>
-              </li>
+              <article class="app" style={`--tint: ${app.tint}`}>
+                <label class="pick">
+                  <input type="radio" name="app" />
+                  <span class="title">{app.name}</span>
+                  <span class="year">{app.year}</span>
+                </label>
+                <Device>
+                  <Image src={app.image} alt={app.alt} width={app.image.width} quality={90} />
+                </Device>
+                <div class="note">
+                  <h3>{app.name}</h3>
+                  {app.result && (
+                    <p class="result">
+                      {app.figure && <b>{app.figure}</b>} {app.result}
+                    </p>
+                  )}
+                  <p>{app.text}</p>
+                  <p class="meta">
+                    {app.employer}
+                    {app.url && (
+                      <>
+                        <br />
+                        <a href={app.url}>{app.name} on Google Play</a>, {app.downloads} downloads
+                      </>
+                    )}
+                  </p>
+                </div>
+              </article>
             ))
           }
-        </ul>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="next">
+        <h2 id="next">Next</h2>
+        <p class="about-group">There’s one place left on the phone.</p>
+        <div class="row">
+          <article class="app" style="--tint: #a9a4ff">
+            <label class="pick">
+              <input type="radio" name="app" />
+              <span class="title">Your app</span>
+              <span class="year">Free</span>
+            </label>
+            <Device><Home /></Device>
+            <div class="note">
+              <h3>Your app</h3>
+              <p>From the first sketch to the server behind it. I work on site, hybrid or remote.</p>
+              <p class="hint">Tap the empty place.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section class="wall" aria-label="Behind the phone">
+      <div class="tile heading">
+        <h2>Under the <em>glass</em></h2>
+        <p>What a SoloSimple traveler never sees. Flutter, Riverpod and go_router in the app, Dart and PostgreSQL on the server.</p>
       </div>
-      <div>
-        <h2>Before my first job</h2>
-        <ul class="ledger">
-          {
-            projects.map((project) => (
-              <li>
-                <span class="year">{project.year}</span>
-                <h3>{project.url ? <a href={project.url}>{project.name}</a> : project.name}</h3>
-                <p>{project.text}</p>
-                {project.award && <p class="award">{project.award}</p>}
-                <p class="meta">
-                  {project.stack}
-                  {project.url && ', code on GitHub'}
-                </p>
-              </li>
-            ))
-          }
-        </ul>
+      {
+        facts.map((fact) => (
+          <div class="tile fact">
+            <h3>
+              <b>{fact.figure}</b> {fact.title}
+            </h3>
+            <p>{fact.text}</p>
+          </div>
+        ))
+      }
+      <div class="tile heading">
+        <h2>Before my first <em>job</em></h2>
+        <p>Student work, from 2021 to 2023. The first one won.</p>
       </div>
+      {
+        projects.map((project) => (
+          <article class="tile student">
+            <Image src={project.image} alt={project.alt} widths={[640, project.image.width]} sizes="(max-width: 760px) 100vw, 60vw" />
+            <div>
+              <h3>{project.name}</h3>
+              <p>{project.text}</p>
+              {project.award && <p class="award">{project.award}</p>}
+              <p class="meta">
+                {project.year}, {project.stack}
+              </p>
+            </div>
+          </article>
+        ))
+      }
     </section>
 
-    <section class="wrap about" id="about" aria-labelledby="about-title">
-      <h2 id="about-title">First machines, then mobile</h2>
-      <div class="letter">
-        <p>
-          I began in mechanical engineering, then crossed over to software. I’ve been building mobile apps
-          professionally for more than three years, starting as an intern at Xeersoft. They kept me on.
-        </p>
-        <p>
-          Until September 2026 I volunteered with Impian Kencana, which coaches teenagers from difficult
-          backgrounds. I also play video games.
-        </p>
-      </div>
-      <ul class="ledger">
+    <section class="document" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">First machines, then <em>mobile</em></h2>
+      <p>
+        I began in mechanical engineering, then crossed over to software. I’ve been building mobile apps
+        professionally for more than three years, starting as an intern at Xeersoft. They kept me on.
+      </p>
+      <p>
+        Until September 2026 I volunteered with Impian Kencana, which coaches teenagers from difficult
+        backgrounds. I also play video games.
+      </p>
+      <ul class="history">
         {
           history.map((entry) => (
             <li>
               <span class="year">{entry.year}</span>
-              <h3>{entry.what}</h3>
-              <p>{entry.detail}</p>
+              <strong>{entry.what}</strong>
+              <span>{entry.detail}</span>
             </li>
           ))
         }
       </ul>
-    </section>
 
-    <section class="wrap ask" aria-labelledby="ask">
-      <div>
-        <h2 id="ask">Ask me. It’s usually boleh.</h2>
-        <p>That’s Malay for “can”.</p>
-      </div>
-      <div>
+      <h2 id="ask">Ask me. It’s usually <em>boleh.</em></h2>
+      <p>That’s Malay for “can”.</p>
+      <div class="answers">
         {
           answers.map(({ question, answer, text }, i) => (
             <details name="ask" open={i === 0}>
               <summary>{question}</summary>
               <p>
-                <strong>{answer}</strong> {text}
+                <em>{answer}</em> {text}
               </p>
             </details>
           ))
@@ -229,22 +218,20 @@ const structuredData = {
     </section>
   </main>
 
-  <footer id="contact">
-    <div class="wrap lead">
-      <h2>Have an app to get across?</h2>
-      <p>I work on site, hybrid or remote.</p>
+  <footer id="contact" style="--tint: #a9a4ff">
+    <div>
+      <h2>Yours <em>next?</em></h2>
+      <p><a class="email" href={`mailto:${profile.email}`}>{profile.email}</a></p>
+      <p class="links">
+        <a href={profile.github}>GitHub</a>
+        <a href={profile.linkedin}>LinkedIn</a>
+      </p>
     </div>
-    <Lanes lanes={[['Write to me'], ['Tulis kepada saya']]}>
-      <a class="round" href={`mailto:${profile.email}`}>Email me</a>
-    </Lanes>
-    <p class="wrap links">
-      <a href={`mailto:${profile.email}`}>{profile.email}</a>
-      <a href={profile.github}>GitHub</a>
-      <a href={profile.linkedin}>LinkedIn</a>
-    </p>
+    <Device><Home /></Device>
   </footer>
   <script>
-    import '../scripts/lanes';
+    import '../scripts/pieces';
     import '../scripts/scrollers';
+    import '../scripts/stage';
   </script>
 </Page>

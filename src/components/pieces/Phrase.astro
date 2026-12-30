@@ -1,0 +1,35 @@
+---
+import Bar from './Bar.astro';
+const phrases = [
+  { vi: 'Anh/chị viết giá giúp em được không?', en: 'Can you write the price for me?' },
+  { vi: 'Cho tôi một vé đến ga Thủ Đức.', en: 'One ticket to Thủ Đức station, please.' },
+  { vi: 'Anh/chị đón ai ạ?', en: 'Who are you picking up?' },
+];
+---
+
+<div class="piece phrase">
+  <Bar label="Show this to the other person" />
+  <div class="big" aria-live="polite">{phrases.map(({ vi, en }) => <p><b lang="vi">{vi}</b> {en}</p>)}</div>
+  <div class="card" role="group" aria-label="Sentences">
+    {
+      phrases.map(({ en }, i) => (
+        <label>
+          <input type="radio" name="phrase" checked={i === 0} />
+          <span>{en}</span>
+        </label>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .big { display: grid; flex: 1; align-items: center; margin: 0.9em 0.9em 0; padding: 1.2em; border-radius: 1.2em; background: #fff; }
+  .big p { display: none; color: #5a665e; }
+  .big b { display: block; margin-bottom: 0.4em; color: #193f33; font-size: 2.45em; font-weight: 700; line-height: 1.18; letter-spacing: -0.02em; }
+  .phrase:has(label:nth-child(1) :checked) p:nth-child(1), .phrase:has(label:nth-child(2) :checked) p:nth-child(2), .phrase:has(label:nth-child(3) :checked) p:nth-child(3) { display: block; }
+  .card { display: grid; gap: 0.4em; }
+  label { display: grid; align-items: center; min-height: 3.1em; padding: 0.4em 1em; border-radius: 0.9em; background: #edf1e7; font-weight: 600; cursor: pointer; }
+  label:has(:checked) { background: #193f33; color: #fff; }
+  label:has(:focus-visible) { outline: 3px solid #193f33; outline-offset: 2px; }
+  input { position: absolute; opacity: 0; }
+</style>
