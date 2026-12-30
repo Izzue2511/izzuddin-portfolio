@@ -27,7 +27,8 @@ so an older Node on the computer still works.
 ## Change the content
 
 - **Name, email, links and the questions with answers:** `src/data/profile.ts`
-- **SoloSimple's moments and facts, and student projects:** `src/data/projects.ts`
+- **SoloSimple's moments, facts and check-in story, and student projects:** `src/data/projects.ts`
+- **Your photo:** `src/assets/profile/izzuddin.webp`, shown by `src/components/pieces/Poster.astro`
 - **Work apps, jobs and education:** `src/data/work.ts`
 - **Everything else on the page:** `src/pages/index.astro`
 - **The phone:** `src/components/Device.astro`. How it turns and opens apps is in `src/scripts/stage.ts`

@@ -1,0 +1,29 @@
+---
+/** The trusted contact's phone. Both messages are word for word what SoloSimple's server sends. */
+const messages = [
+  'Aisyah planned to confirm they were safe by 00:00 on 8 Dec (UTC+7) and hasn’t yet. Please try to reach them.',
+  'Aisyah has now confirmed they’re safe.',
+];
+---
+
+<div class="alert">
+  <p class="time" aria-hidden="true">00:15</p>
+  <ul>
+    {
+      messages.map((message) => (
+        <li>
+          <b>SoloSimple</b>
+          {message}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .alert { position: absolute; inset: 0; padding: 5.4em 0.9em 0; background: radial-gradient(circle at 70% 12%, #5b55c9, transparent 55%), linear-gradient(175deg, #2a2760, #11101f 70%); color: #fff; }
+  .time { margin: 0 0 0.35em; font: 400 7em/1 var(--serif); letter-spacing: -0.03em; text-align: center; }
+  ul { display: grid; gap: 0.7em; margin: 0; padding: 0; list-style: none; }
+  li { padding: 0.95em 1.1em 1.05em; border-radius: 1.3em; background: #f3f2ee; color: #121214; font-size: 1.02em; line-height: 1.38; }
+  b { display: block; margin-bottom: 0.15em; font-size: 0.86em; }
+</style>

@@ -1,14 +1,16 @@
 ---
 import { Image } from 'astro:assets';
 import Device from '../components/Device.astro';
+import Alert from '../components/pieces/Alert.astro';
 import CheckIn from '../components/pieces/CheckIn.astro';
 import Driver from '../components/pieces/Driver.astro';
 import Home from '../components/pieces/Home.astro';
 import Phrase from '../components/pieces/Phrase.astro';
+import Poster from '../components/pieces/Poster.astro';
 import Price from '../components/pieces/Price.astro';
 import Street from '../components/pieces/Street.astro';
 import { answers, profile } from '../data/profile';
-import { facts, pieces, projects } from '../data/projects';
+import { attempts, facts, pieces, projects } from '../data/projects';
 import { history, workApps } from '../data/work';
 import Page from '../layouts/Page.astro';
 
@@ -173,6 +175,39 @@ const structuredData = {
       </section>
     </div>
 
+    <section class="story" aria-labelledby="story" style="--tint: #7d78e8">
+      <div>
+        <h2 id="story">Who notices if you don’t <em>come back?</em></h2>
+        <p class="large">
+          When you travel alone, nobody expects you at breakfast. So SoloSimple can check on you. Set a time, and if you
+          don’t say you’re safe, someone you trust gets a message. Getting that message out was the hard part.
+        </p>
+        <ol>
+          {
+            attempts.map(({ way, text, outcome }) => (
+              <li>
+                <h3>{way}</h3>
+                <p>{text}</p>
+                <span>{outcome}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p>
+          <strong>One rule held all the way: never fail quietly.</strong> If no alert can go out, the app says so,
+          instead of letting the traveler believe someone will be told.
+        </p>
+        <p>
+          It has a cost. Many Malaysians use WhatsApp, not Telegram. But WhatsApp’s service for businesses usually
+          charges for each message, which doesn’t fit a free beta.
+        </p>
+      </div>
+      <figure>
+        <Device><Alert /></Device>
+        <figcaption>The trusted contact’s phone. The name and date are examples. The words are what the server really sends.</figcaption>
+      </figure>
+    </section>
+
     <section class="wall" aria-labelledby="glass">
       <div class="tile heading">
         <h2 id="glass">Under the <em>glass</em></h2>
@@ -190,41 +225,44 @@ const structuredData = {
       }
     </section>
 
-    <section class="document" id="about" aria-labelledby="about-title">
-      <h2 id="about-title">First machines, then <em>mobile</em></h2>
-      <p>
-        I began in mechanical engineering, then crossed over to software. I’ve been building mobile apps
-        professionally for more than three years, starting as an intern at Xeersoft. They kept me on.
-      </p>
-      <p>
-        Until September 2026 I volunteered with Impian Kencana, which coaches teenagers from difficult
-        backgrounds. I also play video games.
-      </p>
-      <ul class="history">
-        {
-          history.map((entry) => (
-            <li>
-              <span class="year">{entry.year}</span>
-              <strong>{entry.what}</strong>
-              <span>{entry.detail}</span>
-            </li>
-          ))
-        }
-      </ul>
+    <section class="document" id="about" aria-labelledby="about-title" style="--tint: #a3182c">
+      <Device><Poster /></Device>
+      <div class="text">
+        <h2 id="about-title">First machines, then <em>mobile</em></h2>
+        <p>
+          I began in mechanical engineering, then crossed over to software. I’ve been building mobile apps
+          professionally for more than three years, starting as an intern at Xeersoft. They kept me on.
+        </p>
+        <p>
+          Until September 2026 I volunteered with Impian Kencana, which coaches teenagers from difficult
+          backgrounds. I also play video games.
+        </p>
+        <ul class="history">
+          {
+            history.map((entry) => (
+              <li>
+                <span class="year">{entry.year}</span>
+                <strong>{entry.what}</strong>
+                <span>{entry.detail}</span>
+              </li>
+            ))
+          }
+        </ul>
 
-      <h2 id="ask">Ask me. It’s usually <em>boleh.</em></h2>
-      <p>That’s Malay for “can”.</p>
-      <div class="answers">
-        {
-          answers.map(({ question, answer, text }, i) => (
-            <details name="ask" open={i === 0}>
-              <summary>{question}</summary>
-              <p>
-                <em>{answer}</em> {text}
-              </p>
-            </details>
-          ))
-        }
+        <h2 id="ask">Ask me. It’s usually <em>boleh.</em></h2>
+        <p>That’s Malay for “can”.</p>
+        <div class="answers">
+          {
+            answers.map(({ question, answer, text }, i) => (
+              <details name="ask" open={i === 0}>
+                <summary>{question}</summary>
+                <p>
+                  <em>{answer}</em> {text}
+                </p>
+              </details>
+            ))
+          }
+        </div>
       </div>
     </section>
   </main>

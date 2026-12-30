@@ -24,7 +24,7 @@ export const pieces: Piece[] = [
   {
     piece: 'street',
     name: 'Crossing the street',
-    text: 'An animation of how traffic flows around someone who keeps walking, and five rules to follow.',
+    text: 'An animation of how traffic flows around someone who keeps walking, and five rules to follow. One of them, raising a hand, came from a traveler on Reddit.',
     hint: 'Be the white dot.',
     tint: '#9ccf6c',
   },
@@ -62,6 +62,25 @@ export const pieces: Piece[] = [
     image: metro,
     alt: 'Metro directions to Bến Thành station with a Vietnamese phrase for buying a ticket.',
     tint: '#c3dc63',
+  },
+];
+
+/** How the check-in alert found its way to a phone. From the server's decision records 0002 and 0003. */
+export const attempts = [
+  {
+    way: 'Text message',
+    text: 'It costs money every time, and the free trials wouldn’t verify my number.',
+    outcome: 'Dropped',
+  },
+  {
+    way: 'Email',
+    text: 'Free, so it came first. But people see email late, and it can land in spam.',
+    outcome: 'Kept as a second way',
+  },
+  {
+    way: 'Telegram',
+    text: 'Free, and it arrives like a text. The contact taps one link, once.',
+    outcome: 'Added a day later',
   },
 ];
 

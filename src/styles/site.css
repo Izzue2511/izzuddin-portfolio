@@ -238,6 +238,15 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
   @keyframes bloom { from { opacity: 0; scale: 0.35; } }
   @keyframes arrive { from { opacity: 0; translate: 0 16px; } }
 }
+@media (prefers-reduced-motion: no-preference) {
+  /* The messages drop in as the phone comes into view. */
+  @supports (animation-timeline: view()) {
+    .alert li { animation: drop linear both; }
+    .story figure .alert li { animation-timeline: view(); animation-range: entry 0% cover 34%; }
+    .story figure .alert li + li { animation-range: entry 60% cover 46%; }
+    @keyframes drop { from { opacity: 0; translate: 0 -2.4em; scale: 0.92; } }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .stage .frame { transition: none; }
@@ -247,11 +256,10 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 }
 
 /* Skip the work for what's below the screen until it's near. The sizes stand in until then. */
-.wall, .document { content-visibility: auto; contain-intrinsic-size: auto 2600px; }
-.document { contain-intrinsic-height: auto 1700px; }
+.wall, .document, .story { content-visibility: auto; contain-intrinsic-size: auto 1700px; }
 footer { content-visibility: auto; contain-intrinsic-size: auto 700px; }
 /* A link to a part of the page needs the real sizes, or it lands in the wrong place. */
-:root:has(:target) :is(.group, .wall, .document, footer) { content-visibility: visible; }
+:root:has(:target) :is(.group, .story, .wall, .document, footer) { content-visibility: visible; }
 
 /* A wall of tiles, edge to edge */
 .wall { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 1px; padding-block: 1px; background: #2b2b30; color: var(--white); }
@@ -265,11 +273,31 @@ footer { content-visibility: auto; contain-intrinsic-size: auto 700px; }
 .fact b { display: block; margin-bottom: 14px; font: italic 400 clamp(110px, 12.5vw, 320px)/0.9 var(--serif); letter-spacing: -0.03em; }
 .fact p { max-width: 24em; color: #c9c9ce; }
 
-/* About and answers, set like a page of text */
-.document { width: min(42em, 100% - var(--gutter) * 2); margin-inline: auto; padding-block: clamp(80px, 11vw, 176px); }
-.document h2 { margin-bottom: 26px; font-size: clamp(38px, 5vw, 104px); }
-.document > p { margin-bottom: 16px; }
-.document h2:nth-of-type(2) { margin-top: clamp(72px, 9vw, 136px); }
+/* One decision, told in full, beside the phone it ends on */
+.story { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px clamp(32px, 7vw, 150px); align-items: center; padding: clamp(80px, 10vw, 190px) var(--gutter); overflow: clip; }
+.story h2 { max-width: 9em; }
+.story p { max-width: 34em; }
+.story .large { margin-top: 30px; font-size: 1.36em; line-height: 1.38; letter-spacing: -0.015em; }
+.story ol { margin: 40px 0 34px; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+.story ol li { display: grid; grid-template-columns: 10.4em 1fr auto; gap: 2px 20px; align-items: baseline; padding-block: 16px; border-top: 1px solid var(--rule); }
+.story h3 { white-space: nowrap; font: italic 400 1.6em/1.1 var(--serif); }
+.story ol li:first-child h3 { text-decoration: line-through; text-decoration-thickness: 2px; }
+.story ol span { color: var(--soft); font-size: 0.9em; }
+.story ol + p { margin-bottom: 14px; }
+.story strong { font-weight: 600; }
+.story figure { display: grid; justify-items: center; gap: 30px; margin: 0; }
+.story .device { --w: min(480px, 27vw, (100svh - 150px) * 0.45); }
+.story .frame { transform: perspective(1500px) rotateY(-16deg) rotateX(4deg); }
+figcaption { max-width: 22em; color: var(--soft); font-size: 0.9em; text-align: center; }
+
+/* About and answers, set like a page of text, beside his contact card */
+.document { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px clamp(32px, 7vw, 150px); align-items: start; padding: clamp(80px, 11vw, 200px) var(--gutter); overflow-x: clip; }
+.document .device { --w: min(480px, 27vw, (100svh - 110px) * 0.45); position: sticky; top: 55px; justify-self: center; }
+.document .frame { transform: perspective(1500px) rotateY(16deg) rotateX(4deg); }
+.text { max-width: 44em; }
+.text h2 { margin-bottom: 26px; font-size: clamp(38px, 5vw, 104px); }
+.text > p { max-width: 38em; margin-bottom: 16px; }
+.text h2:nth-of-type(2) { margin-top: clamp(72px, 9vw, 136px); }
 .history { margin-top: 36px; }
 .history li { display: grid; grid-template-columns: 5.6em 1fr 1.35fr; gap: 2px 16px; padding-block: 11px; border-top: 1px solid var(--rule); font-size: 0.94em; }
 .history strong { font-weight: 600; }
@@ -340,6 +368,10 @@ footer .home .write { display: none; } /* It would be below the edge of the page
 
   .wall > * { grid-column: 1 / -1 !important; }
   .fact { min-height: 260px; }
+  .story, .document { grid-template-columns: minmax(0, 1fr); }
+  .story .device, .document .device { --w: min(68vw, 300px); position: relative; top: 0; }
+  .story ol li { grid-template-columns: 1fr auto; }
+  .story ol li p { grid-column: 1 / -1; grid-row: 2; }
   .history li { grid-template-columns: 5.6em 1fr; }
   .history li span:last-child { grid-column: 2; }
   footer { grid-template-columns: minmax(0, 1fr); padding-right: var(--gutter); }
