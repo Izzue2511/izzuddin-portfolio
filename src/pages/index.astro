@@ -1,0 +1,178 @@
+---
+import '@fontsource-variable/onest/wght.css';
+import '../styles/site.css';
+import today from '../assets/solosimple/today.png';
+import trip from '../assets/solosimple/trip.png';
+import Phone from '../components/Phone.astro';
+import { profile, skills } from '../data/profile';
+import { moments, projects } from '../data/projects';
+
+const title = `${profile.name}, mobile app developer`;
+const description =
+  'Mobile app developer in Malaysia, building with Flutter and Kotlin. Maker of SoloSimple, a travel companion for first-time solo travelers in Vietnam.';
+const preview = Astro.site && new URL('/preview.png', Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {Astro.site && <link rel="canonical" href={Astro.site.href} />}
+    {Astro.site && <meta property="og:url" content={Astro.site.href} />}
+    {preview && <meta property="og:image" content={preview} />}
+    {preview && <meta name="twitter:card" content="summary_large_image" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="hero">
+      <header class="wrap">
+        <a class="name" href="/">{profile.name}</a>
+        <nav aria-label="Main">
+          <a href="#work">Work</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </header>
+      <div class="wrap opening">
+        <div class="intro">
+          <h1>I build mobile apps, from the first sketch to the server behind them.</h1>
+          <p>
+            I’m Izzuddin, a mobile app developer in {profile.location}. I work mostly in Flutter, and in
+            Kotlin for native Android.
+          </p>
+          <p class="actions">
+            <a class="button" href="#work">See my work</a>
+            <a href={`mailto:${profile.email}`}>Email me</a>
+          </p>
+        </div>
+        <div class="phones">
+          <Phone image={trip} eager alt="SoloSimple’s trip screen: a week in Ho Chi Minh City." />
+          <Phone image={today} eager alt="SoloSimple’s home screen on arrival day, showing the next step." />
+        </div>
+      </div>
+    </div>
+
+    <main id="main">
+      <section class="wrap" id="work" aria-labelledby="solosimple">
+        <div class="lead">
+          <h2 id="solosimple">SoloSimple gets first‑time solo travelers through Vietnam</h2>
+          <p>
+            Advice for travelers is easy to find and hard to use while a driver is waiting. SoloSimple
+            gives one clear next step instead. I designed and built the app, its API and its content
+            system. It’s now in Android beta.
+          </p>
+        </div>
+
+        <fieldset class="tour">
+          <legend>Pick a moment from a traveler’s day</legend>
+          <div class="choices">
+            {
+              moments.map((moment, i) => (
+                <label>
+                  <input type="radio" name="moment" value={i} checked={i === 0} />
+                  <strong>{moment.title}</strong>
+                  <span>{moment.text}</span>
+                </label>
+              ))
+            }
+          </div>
+          <div class="screens" tabindex="0" role="group" aria-label="SoloSimple screens">
+            {
+              moments.map((moment) => (
+                <figure>
+                  <Phone image={moment.image} alt={moment.alt} />
+                  <figcaption>
+                    <strong>{moment.title}</strong>
+                    <span>{moment.text}</span>
+                  </figcaption>
+                </figure>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <h3>How it’s built</h3>
+        <dl class="built">
+          <div>
+            <dt>Works without a signal</dt>
+            <dd>Guides, prices and phrases ship inside the app as a content pack. The server can publish a newer pack without an app release.</dd>
+          </div>
+          <div>
+            <dt>Backups I can’t read</dt>
+            <dd>Trips are encrypted on the phone with a key made from the traveler’s restore code. There’s no account, and the server only stores sealed bytes.</dd>
+          </div>
+          <div>
+            <dt>More than 1,500 tests</dt>
+            <dd>They run on every pull request. One of them checks the architecture itself, so a layer can’t import what it shouldn’t.</dd>
+          </div>
+          <div>
+            <dt>Two languages</dt>
+            <dd>The app is in English and Bahasa Melayu, with halal food, mosques and prayer times for travelers who want them.</dd>
+          </div>
+        </dl>
+        <p class="stack">Flutter, Riverpod and go_router in the app. Dart and PostgreSQL on the server.</p>
+      </section>
+
+      <section class="wrap" aria-labelledby="more">
+        <h2 id="more">Smaller apps, with the code</h2>
+        <ul class="projects">
+          {
+            projects.map((project) => (
+              <li>
+                <h3>
+                  <a href={project.url}>{project.name}</a>
+                </h3>
+                <p>{project.text}</p>
+                <p class="meta">
+                  {project.stack}
+                  <br />
+                  {project.year}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="wrap about" id="about" aria-labelledby="about-title">
+        <div>
+          <h2 id="about-title">About me</h2>
+          <p>
+            I’ve worked professionally as a mobile developer for more than three years, mainly on
+            cross-platform apps in Flutter. I started with Dart, then picked up Kotlin and Java for
+            native Android, and Python and Laravel for the backend.
+          </p>
+          <p>I like tools that save time, for the people using my apps and for other developers. Away from work, I play video games.</p>
+        </div>
+        <dl class="skills">
+          {
+            skills.map((skill) => (
+              <div>
+                <dt>{skill.area}</dt>
+                <dd>{skill.tools}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </main>
+
+    <footer id="contact">
+      <div class="wrap">
+        <h2>Have an app in mind? Write to me.</h2>
+        <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <p>
+          <a href={profile.github}>GitHub</a>
+          <a href={profile.linkedin}>LinkedIn</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
