@@ -35,9 +35,13 @@ rendered at 393 × 852 by a test in the `solosimple-flutter` repository.
 
 ## Publish
 
-Any static host works. Set `SITE_URL` to the site's address when building, or link previews
-will have no picture:
+The site is live at https://izzuddin-portfolio.web.app, on Firebase Hosting's free plan
+(Firebase project `izzuddin-portfolio`). Pushing to GitHub doesn't publish. To publish:
 
-- Build command: `npm run build`
-- Output folder: `dist`
-- Environment variable: `SITE_URL=https://your-address`
+```bash
+npm run check
+npm run build
+firebase deploy --only hosting
+```
+
+If the address changes, update `site` in `astro.config.mjs`.

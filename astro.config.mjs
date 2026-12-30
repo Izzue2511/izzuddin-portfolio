@@ -1,7 +1,6 @@
 import { defineConfig } from 'astro/config';
 
-// Set SITE_URL when building for the real address (https://example.com).
-// Link previews need it: without it the page leaves out its preview image.
+// The live address. Link previews and the canonical link are built from it.
 export default defineConfig({
-  site: process.env.SITE_URL || undefined,
+  site: 'https://izzuddin-portfolio.web.app',
 });
