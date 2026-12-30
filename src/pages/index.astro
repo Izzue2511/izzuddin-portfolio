@@ -10,9 +10,21 @@ import Page from '../layouts/Page.astro';
 const title = `${profile.name}, mobile app developer`;
 const description =
   'Mobile app developer in Malaysia, building with Flutter and Kotlin. Maker of SoloSimple, with apps for Petsmore, Hup Soon and other retailers.';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: profile.name,
+    jobTitle: profile.role,
+    description,
+    url: Astro.site?.href,
+    sameAs: [profile.github, profile.linkedin],
+  },
+};
 ---
 
-<Page title={title} description={description}>
+<Page title={title} description={description} structuredData={structuredData}>
   <a class="skip" href="#main">Skip to content</a>
   <header class="wrap">
     <a class="name" href="/">{profile.name}</a>
@@ -34,7 +46,7 @@ const description =
         <p class="hint">Scroll to cross. Slow and steady: they’ll go around you.</p>
       </div>
     </div>
-    <Road traffic={1} main />
+    <Road traffic={1} main stop />
 
     <section class="wrap" id="work" aria-labelledby="solosimple">
       <div class="lead">
@@ -232,6 +244,7 @@ const description =
     </div>
   </footer>
   <script>
+    import '../scripts/scrollers';
     import '../scripts/street';
   </script>
 </Page>

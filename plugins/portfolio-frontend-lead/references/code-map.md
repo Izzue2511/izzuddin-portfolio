@@ -8,6 +8,7 @@ Read the files each time. Do not rely on a remembered copy.
 | Pages | `src/pages/` |
 | Shared head and page shell | `src/layouts/Page.astro` |
 | Road markup and traffic script | `src/components/Road.astro`, `src/scripts/street.ts` |
+| Keyboard focus for rows that scroll sideways | `src/scripts/scrollers.ts` |
 | All styles, with tokens at the top | `src/styles/site.css` |
 | Source images | `src/assets/` |
 | Hosting headers | `firebase.json` |

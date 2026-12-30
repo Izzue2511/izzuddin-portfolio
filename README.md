@@ -59,4 +59,9 @@ npm run build
 firebase deploy --only hosting
 ```
 
+`firebase.json` sends a `Content-Security-Policy` that allows scripts, styles, images and fonts from
+this site only. To add anything from elsewhere, such as analytics or a video, allow it there first.
+No local server sends that header, so a blocked file only shows once the site is online. After
+publishing a change like that, open the live page and look for errors in the browser's console.
+
 If the address changes, update `site` in `astro.config.mjs`.

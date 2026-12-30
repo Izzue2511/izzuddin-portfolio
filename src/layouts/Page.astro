@@ -9,10 +9,14 @@ interface Props {
   description: string;
   /** Leave out link previews and the canonical link, for pages such as the 404. */
   unlisted?: boolean;
+  /** Facts for search engines, in schema.org terms. Only what the page itself says. */
+  structuredData?: Record<string, unknown>;
 }
-const { title, description, unlisted = false } = Astro.props;
+const { title, description, unlisted = false, structuredData } = Astro.props;
 const site = unlisted ? undefined : Astro.site;
 const preview = site && new URL('/preview.png', site).href;
+const previewAlt =
+  'The words “I build apps that get people across” above a street where motorbikes steer around a walking traveler.';
 ---
 
 <!doctype html>
@@ -30,8 +34,14 @@ const preview = site && new URL('/preview.png', site).href;
     {site && <link rel="canonical" href={site.href} />}
     {site && <meta property="og:url" content={site.href} />}
     {preview && <meta property="og:image" content={preview} />}
+    {preview && <meta property="og:image:alt" content={previewAlt} />}
     {preview && <meta name="twitter:card" content="summary_large_image" />}
     {unlisted && <meta name="robots" content="noindex" />}
+    {
+      structuredData && (
+        <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />
+      )
+    }
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
