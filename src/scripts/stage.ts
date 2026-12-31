@@ -88,11 +88,18 @@ if (stage && street) {
   };
 
   let ready = false;
-  /** The other screens aren't needed for the first view. */
+  /**
+   * The other screens aren't needed for the first view. After it they are drawn ahead, and shown together with the phone,
+   * so that a busy computer never shows an empty one.
+   */
   const load = () => {
     if (ready || !wide.matches) return;
     ready = true;
-    for (const image of stage.querySelectorAll('img')) image.loading = 'eager';
+    for (const image of stage.querySelectorAll('img')) {
+      image.loading = 'eager';
+      image.decoding = 'sync';
+      image.decode().catch(() => {});
+    }
   };
   addEventListener('load', load);
   addEventListener(

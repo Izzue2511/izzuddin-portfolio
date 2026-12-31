@@ -31,8 +31,9 @@ Live site: https://izzuddin-portfolio.web.app
 - Resize the street's window and the phone's rim with `clip-path`, never with `inset` or `width`. Browsers count those as the page jumping.
 - Every place in the list gets an equal part of the scroll, larger than one click of a mouse wheel, so that none is skipped. Test it with single wheel clicks of 100 px and more, never only with small steps.
 - In the full-size street, the dot passes only between whole words. Splitting a word made the headline look misspelled.
-- In the street, scooters are kept apart, and away from the dot, by `untangle` in `crossing.ts`. It limits how fast it may push and turn a scooter, because without those limits they jump. After a change, measure overlaps and sudden moves over several minutes of traffic, never only in one picture.
-- While the street opens, `crossing.ts` sets `--gone` on the stage. The words beside the phone and the clock on it fade with it, so that the street never cuts through them.
+- In the street, scooters are kept apart, and away from the dot, by `untangle` in `crossing.ts`. It limits how fast it may push and turn a scooter, because without those limits they jump. They also slow down behind others early enough not to bunch up, and the dot waits instead of stepping into a scooter beside it. After a change, measure overlaps, bunching and sudden moves over several minutes of traffic, never only in one picture.
+- While the street opens, `crossing.ts` sets `--gone` on the stage. The words beside the phone and the clock on it fade with it, so that the street never cuts through them. The other app icons fade earlier, with `--flat`, while the phone lies down.
+- The pictures beside the list are drawn ahead in `load` in `stage.ts`, and shown together with the phone (`decoding = 'sync'`). Without that, a busy computer showed an empty phone for about half a second.
 - The phone's working screens have their own short class names, such as `.card` and `.big`, and `.tile` belongs to the wall of facts. Styles in `site.css` reach them all, so search `src` for a name before using it for something new.
 - A row in the list keeps its height when it is chosen. Without that, the list twitches as scrolling changes the app.
 - The clock over a work screenshot takes its colour from `lightTop` in `src/data/work.ts`, never from the page's theme.

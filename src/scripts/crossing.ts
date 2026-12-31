@@ -50,6 +50,8 @@ const ROUNDS = 10;
 /** How fast at most, in dot sizes per second: moved out of the way, and steering by themselves. */
 const DART = 30;
 const SWERVE = 11;
+/** How fast at most the pointer steers the dot, in dot sizes per second. Any faster and nobody could go around it. */
+const STEER = 20;
 /** How far the large words keep from the middle of the dot, in dot sizes. */
 const HOLE = 1.9;
 /** How far the line through a scooter keeps from the middle of the dot, and from the same line in another scooter. */
@@ -101,6 +103,8 @@ if (section && stage) {
     [0, 0],
     [0, 0],
   ];
+  /** How much of the walk it takes to be past the words on the first pavement. */
+  let past = 0.07;
   let lines: Line[] = [];
 
   /** The top and bottom of the road in one direction. */
@@ -152,8 +156,8 @@ if (section && stage) {
         let pace = 1;
         for (const other of near) {
           const lead = ((other.x - rider.x) * rider.way) / size;
-          if (other === rider || lead < 0 || lead > 3.6 || Math.abs(other.y - rider.y) > size * 1.05) continue;
-          pace = Math.min(pace, (other.speed / rider.speed) * (0.45 + 0.55 * clamp((lead - 2.2) / 1.4)));
+          if (other === rider || lead < 0 || lead > 4.6 || Math.min(Math.abs(other.y - rider.y), Math.abs(other.aim - rider.aim)) > size * 1.5) continue;
+          pace = Math.min(pace, (other.speed / rider.speed) * (0.4 + 0.6 * clamp((lead - 2.8) / 1.8)));
         }
         rider.pace += (pace - rider.pace) * 0.12;
       }
@@ -380,7 +384,9 @@ if (section && stage) {
     return { at, hold: clamp((6 - off) / 3.4) };
   };
 
-  const place = (share: number) => {
+  /** Without a time, the dot is there at once. */
+  const place = (seconds?: number) => {
+    const share = seconds === undefined ? 1 : 1 - Math.exp(-seconds * 9);
     const room = size * 2;
     let x = room + steer * (width - room * 2);
     const y = Math.max(kerb / 2 + walked * (height - kerb), small && shown.top + bar * BAR * em + size);
@@ -388,16 +394,20 @@ if (section && stage) {
     const { at, hold } = between(x, y);
     x += (at + Math.max(-1, Math.min(1, (x - at) / width)) * size * 0.8 - x) * hold;
     // There are words at both ends of each pavement, so the dot keeps between them until it's on the road.
-    x += (within(x, doors[0]) - x) * (1 - clamp((walked - 0.07) / 0.06));
+    x += (within(x, doors[0]) - x) * (1 - clamp((walked - past) / 0.06));
     x += (within(x, doors[1]) - x) * (1 - clamp((1 - walked - 0.07) / 0.06));
     // While the street is still a phone, the dot stays inside its screen.
     x = within(x, [shown.left + size * 1.6, width - shown.right - size * 1.6]);
-    dot.x += (x - dot.x) * share;
+    const most = seconds === undefined ? Infinity : size * STEER * seconds;
+    const step = Math.max(-most, Math.min(most, (x - dot.x) * share));
+    // Nobody steps into a scooter that's right there. They wait for it to get around them.
+    const blocked = (rider: Rider) => Math.abs(rider.y - dot.y) < size * CLEAR && Math.abs(rider.x - dot.x) < size * 2.6 && (rider.x - dot.x) * step > 0;
+    dot.x += seconds !== undefined && riders.some(blocked) ? step * 0.15 : step;
     dot.y += (y - dot.y) * share;
   };
 
   const move = (seconds: number) => {
-    place(1 - Math.exp(-seconds * 9));
+    place(seconds);
     const swerve = 1 - Math.exp(-seconds * 11);
     const aside = size * SWERVE * seconds;
     const beyond = size * 9;
@@ -526,12 +536,14 @@ if (section && stage) {
     measure();
     you.style.fontSize = `${size / 1.4}px`;
     const edge = (selector: string, side: 'left' | 'right') => section.querySelector(selector)!.getBoundingClientRect()[side] - corner.left;
+    const bottom = Math.max(...['.from', '.how'].map((selector) => section.querySelector(selector)!.getBoundingClientRect().bottom)) - corner.top;
+    past = Math.max(0.07, (bottom + size * 1.2 - kerb / 2) / (height - kerb));
     doors = [
-      [edge('h2 .sign', 'right') + size * 1.2, edge('.how', 'left') - size * 1.2],
+      [Math.max(edge('h2 .sign', 'right'), edge('.from', 'right')) + size * 1.2, edge('.how', 'left') - size * 1.2],
       [edge('.far .sign', 'right') + size * 1.2, edge('button', 'left') - size * 1.2],
     ];
     const beyond = size * 9;
-    const each = Math.max(3, Math.round((width + beyond * 2) / (size * 10.5)));
+    const each = Math.max(3, Math.round((width + beyond * 2) / (size * 12)));
     riders = Array.from({ length: LANES * each }, (_, i) => {
       const lane = i % LANES;
       const spot = (Math.floor(i / LANES) + ((lane * 37) % 100) / 100 + (((i * 61) % 100) / 100 - 0.5) * 0.35) / each;
@@ -540,7 +552,7 @@ if (section && stage) {
     });
     steps = [];
     read();
-    place(1);
+    place();
     if (calmly.matches) {
       // One still picture. The traffic has to have been moving to have trails.
       playing = true;

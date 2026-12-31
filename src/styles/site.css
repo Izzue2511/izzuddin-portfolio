@@ -242,6 +242,9 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
   .last .pick:has(:focus-visible) { opacity: 1; }
   /* So does the clock, before the street reaches it. The street brings its own. */
   .last .status { opacity: calc(1 - var(--gone, 0) * 6); }
+  /* And the other apps, while the phone lies flat. The street then opens from SoloSimple, with nothing around it to cover. */
+  .last .home:not(:focus-within) :is(li:not(:first-child), .write), .last .hint { opacity: calc((1 - var(--flat, 0)) * 2.5); }
+  .last .home:not(:focus-within) li:first-child { color: rgb(255 255 255 / calc((1 - var(--flat, 0)) * 2.5)); }
 }
 .pick:has(:focus-visible) { outline: 3px solid; outline-offset: -1px; }
 

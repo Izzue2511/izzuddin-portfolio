@@ -14,6 +14,7 @@
         <p class="how"><span>Scroll to walk.</span> <span>Move to steer.</span></p>
       </div>
       <h2 id="crossing"><span class="sign">Slow and steady.</span> <span class="island"><span class="fit">They’ll go <em>around</em> you.</span></span></h2>
+      <p class="from">SoloSimple’s advice for <span>scooter traffic in Vietnam.</span></p>
       <div class="kerb far">
         <p class="sign">You made it.</p>
         <button type="button" hidden>Stop the traffic</button>
@@ -26,7 +27,7 @@
 </section>
 
 <style>
-  .crossing { --pavement: light-dark(#edf1e7, #0d1a16); --joint: light-dark(#c7cebb, #21362e); --on-pavement: light-dark(#193f33, #edf1e7); }
+  .crossing { --pavement: light-dark(#edf1e7, #0d1a16); --joint: light-dark(#c7cebb, #21362e); --on-pavement: light-dark(#193f33, #edf1e7); --sign: clamp(22px, min(6.4svh, 6.6vw), 92px); --from: clamp(16px, 1.05vw, 20px); --from-lines: 1; }
   /* Until the street has opened, what's behind it can still be used. */
   .crossing { position: relative; z-index: 1; pointer-events: none; }
   .scene { position: sticky; top: 0; height: 100svh; overflow: hidden; }
@@ -42,10 +43,13 @@
   .near { justify-content: flex-end; }
   .far { inset: auto 0 0; }
   .sign, .how { padding-inline: 0.3em; background: var(--pavement); white-space: nowrap; }
-  .sign { margin-left: -0.3em; font: italic 400 clamp(22px, min(6.4svh, 6.6vw), 92px)/1.1 var(--serif); letter-spacing: -0.02em; }
+  .sign { margin-left: -0.3em; font: italic 400 var(--sign)/1.1 var(--serif); letter-spacing: -0.02em; }
   .how { display: none; margin-right: -0.3em; font-weight: 600; }
   h2 { font-size: min(8.9vw, 25svh); letter-spacing: normal; }
-  h2 .sign { position: absolute; z-index: 2; top: 0; left: var(--gutter); line-height: 13svh; }
+  /* The two lines on the first pavement are centred on it together. */
+  h2 .sign, .from { --half: calc((var(--sign) * 1.1 + var(--from) * 1.3 * var(--from-lines)) / 2); position: absolute; z-index: 2; left: var(--gutter); }
+  h2 .sign { top: calc(6.5svh - var(--half)); }
+  .from { top: calc(6.5svh - var(--half) + var(--sign) * 1.1); margin: 0; background: var(--pavement); font-size: var(--from); line-height: 1.3; white-space: nowrap; }
   .island { position: absolute; z-index: 2; inset: 50% 0 auto; translate: 0 -50%; padding: 0.13em var(--gutter) 0.19em; border-block: 2px solid #ffffff40; line-height: 0.95; letter-spacing: -0.048em; color: #f3f2ee; }
   /* While the street is still a phone, the words are small enough to fit its screen. */
   .fit { display: block; transform: translateX(var(--aside, 0)) scale(var(--fit, 1)); }
@@ -67,7 +71,7 @@
     .crossing { height: 340svh; }
     .how { display: block; }
     /* The pavements say what to do once there's room for it. */
-    h2 .sign, .how, button { opacity: calc((var(--grown, 1) - 0.93) * 15); }
+    h2 .sign, .from, .how, button { opacity: calc((var(--grown, 1) - 0.93) * 15); }
     .scene:has(:focus-visible) { --clip: none !important; --seen: 1 !important; --grown: 1 !important; --fit: 1 !important; --aside: 0px !important; --bar: 0 !important; }
     .far .sign { opacity: 0; translate: 0 0.3em; transition: opacity 0.35s, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .made .far .sign { opacity: 1; translate: none; }
@@ -78,14 +82,26 @@
   }
   @media (max-width: 860px) {
     h2 { font-size: min(17.4vw, 12svh); }
-    .sign { font-size: min(6.4svh, 6.6vw); }
+    .crossing { --sign: min(6.4svh, 6.6vw); --from: clamp(13px, 1.9vw, 16px); --from-lines: 2; }
+    .from span { display: block; }
     .how { font-size: 14px; line-height: 1.35; }
     .how span { display: block; }
     button { padding: 10px 14px; font-size: 14px; }
   }
   @media (max-width: 359px) {
-    .sign { font-size: 19px; }
+    .crossing { --sign: 19px; --from-lines: 3; }
+    .from { width: 9.4em; white-space: normal; text-wrap: balance; }
+    .from span { display: inline; }
     .how { font-size: 13px; }
     button { padding-inline: 10px; font-size: 13px; }
+  }
+  /* A phone on its side has room for one line. The smallest screens have none left for it. */
+  @media (max-width: 860px) and (orientation: landscape) {
+    .crossing { --from-lines: 1; }
+    .from span { display: inline; }
+  }
+  @media (max-width: 359px) and (max-height: 540px) {
+    .crossing { --from-lines: 0; }
+    .from { display: none; }
   }
 </style>
