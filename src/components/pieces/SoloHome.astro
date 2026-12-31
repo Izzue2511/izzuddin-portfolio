@@ -1,0 +1,196 @@
+---
+/** SoloSimple's Home tab, on a day before the trip and on a day in the middle of it. The date changes between them. */
+import Bar from './Bar.astro';
+import Symbol from './Symbol.astro';
+import Weather from './Weather.astro';
+const states = [
+  {
+    when: 'before',
+    icon: 'plane',
+    city: 'Hanoi',
+    date: 'Friday 20 November',
+    say: ['24 days to go.', 'You’ve got this.'],
+    step: 'Ready for takeoff',
+    text: 'Tick off a short checklist at home.',
+    open: 'checklist',
+    label: 'Open the checklist',
+    sky: 'haze',
+    high: 22,
+  },
+  {
+    when: 'during',
+    icon: 'pin',
+    city: 'Saigon',
+    date: 'Tuesday 22 December',
+    say: ['Day 9 in', 'Saigon.'],
+    step: 'On to Ho Chi Minh City',
+    text: 'Travel day · Hoi An → Saigon',
+    open: 'trip',
+    label: 'Open the plan',
+    sky: 'sun',
+    high: 32,
+  },
+] as const;
+const tools = [
+  ['banknote', 'Check a price'],
+  ['wallet', 'Pay safely'],
+  ['help', 'Is this a scam?'],
+  ['heart', 'Health help'],
+  ['pin', 'Arrival steps'],
+  ['bed', 'Hotel card'],
+  ['walk', 'Cross the street'],
+  ['map', 'All guides'],
+] as const;
+---
+
+<div class="piece start" data-day="before">
+  <Bar>
+    <div class="line">
+      <button class="date swap" type="button" aria-label="Hanoi, Friday 20 November. Go to day 9 of the trip">
+        {
+          states.map(({ when, icon, city, date }) => (
+            <span data-when={when}>
+              <Symbol name={icon} />
+              <span>
+                <b>{city}</b>
+                <small>{date}</small>
+              </span>
+            </span>
+          ))
+        }
+      </button>
+      <span class="help"><Symbol name="help" /> Help me</span>
+    </div>
+    <p class="say swap" aria-live="polite">{states.map(({ when, say }) => <span data-when={when}>{say[0]}<br />{say[1]}</span>)}</p>
+    <p class="search"><Symbol name="search" /> Search guides and phrases</p>
+  </Bar>
+  <div class="card today swap">
+    {
+      states.map(({ when, step, text, open, label, sky, high }) => (
+        <div data-when={when}>
+          <p class="between">
+            <span class="lime">Your next step</span>
+            <span class="sky">
+              <Weather sky={sky} /> {high}°
+            </span>
+          </p>
+          <div class="between">
+            <p>
+              <b>{step}</b>
+              <small>{text}</small>
+            </p>
+            <button class="go" type="button" data-open={open} aria-label={label}>
+              <Symbol name="arrow" />
+            </button>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <div class="prayer" data-when="during">
+    <button class="card" type="button" data-open="halal">
+      <i><Symbol name="mosque" /></i>
+      <span><b>Dhuhr at 11:52</b><small>Next prayer in Saigon</small></span>
+      <Symbol name="next" />
+    </button>
+  </div>
+  <ul class="card tools">
+    {
+      tools.map(([icon, name]) => (
+        <li>
+          {icon === 'heart' ? (
+            <button type="button" data-open="health">
+              <i><Symbol name={icon} /></i>
+              {name}
+            </button>
+          ) : (
+            <>
+              <i><Symbol name={icon} /></i>
+              {name}
+            </>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+  <div class="guides" aria-hidden="true">
+    <p class="between"><b>Guides for right now</b> <span>See all</span></p>
+    <p class="covers"><i><Symbol name="plane" /></i><i><Symbol name="trip" /></i><i><Symbol name="walk" /></i></p>
+  </div>
+  <p class="tabs">
+    <span class="on"><i><Symbol name="home" /></i>Home</span>
+    <button type="button" data-open="trip"><i><Symbol name="trip" /></i>Trip</button>
+    <span><i><Symbol name="phrases" /></i>Phrases</span>
+    <span><i><Symbol name="person" /></i>Profile</span>
+  </p>
+</div>
+
+<style>
+  button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; }
+  small { display: block; }
+  .between { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; }
+  .start :global(.top) { padding-bottom: 5.6em; }
+
+  /* Both days are drawn in the same place, and only one of them can be seen. */
+  .swap { display: grid; }
+  .swap > * { grid-area: 1 / 1; }
+  .start[data-day='before'] [data-when='during'], .start[data-day='during'] [data-when='before'] { visibility: hidden; opacity: 0; }
+
+  .line { display: flex; align-items: center; justify-content: space-between; }
+  .date { position: relative; }
+  /* Large enough to tap */
+  .date::after { content: ''; position: absolute; inset: -0.5em; }
+  .date > span { display: flex; align-items: center; gap: 0.7em; }
+  .date small { font-size: 0.84em; }
+  .date:focus-visible { outline-color: #fff; }
+  .help { display: flex; align-items: center; gap: 0.3em; padding: 0.55em 1em 0.55em 0.7em; border-radius: 2em; background: #fff; color: #193f33; font-size: 0.86em; font-weight: 600; }
+  .start .say { margin-block: 0.75em 0.6em; font-size: 1.62em; }
+  .search { display: flex; align-items: center; gap: 0.8em; padding: 0.75em 1em; border-radius: 2em; background: #fff; color: #5a665e; }
+
+  .start .card { margin: 0 0.9em; }
+  .start .today { position: relative; margin-top: -4.9em; padding: 1.1em; }
+  .lime { padding: 0.3em 0.7em; border-radius: 0.5em; background: #d9f28b; font-size: 0.86em; font-weight: 600; }
+  .sky { display: flex; align-items: center; gap: 0.4em; padding: 0.35em 0.8em 0.35em 0.6em; border-radius: 1.5em; background: #edf1e7; font-size: 0.86em; font-weight: 600; }
+  .today b { display: block; margin-top: 0.4em; font-size: 1.2em; line-height: 1.3; }
+  .today small { color: #5a665e; font-size: 0.92em; }
+  .go { display: grid; flex: none; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; background: #193f33; color: #d9f28b; }
+  /* The whole card can be tapped. */
+  .go::after { content: ''; position: absolute; inset: 0; border-radius: 1.2em; }
+
+  .prayer { display: grid; grid-template-rows: 1fr; margin-top: 0.9em; }
+  .prayer .card { display: flex; align-items: center; gap: 0.9em; overflow: hidden; padding: 0.7em 0.9em; }
+  .prayer span { flex: 1; }
+  .prayer b { display: block; }
+  .prayer small { color: #5a665e; font-size: 0.86em; }
+  .start[data-day='before'] .prayer { grid-template-rows: 0fr; margin-top: 0; }
+  .start[data-day='before'] .prayer .card { padding-block: 0; }
+
+  i { display: grid; place-items: center; font-style: normal; }
+  .prayer i { width: 2.5em; height: 2.5em; border-radius: 0.8em; background: #edf1e7; }
+  .start .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9em 0.45em; margin-top: 0.9em; padding: 0.8em; }
+  .tools li, .tools button { line-height: 1.25; text-align: center; font-weight: 600; }
+  .tools li { font-size: 0.84em; }
+  .tools button { width: 100%; }
+  .tools i { height: 3.9em; margin-bottom: 0.45em; border-radius: 0.95em; background: #edf1e7; }
+
+  .guides { flex: 1; min-height: 0; padding: 1.1em 0.9em 0; overflow: hidden; }
+  .guides b { font-size: 1.05em; }
+  .guides span { font-size: 0.92em; font-weight: 600; }
+  .covers { display: flex; gap: 0.75em; margin-top: 0.8em; }
+  .covers i { flex: 0 0 10em; height: 8em; border-radius: 1.2em 1.2em 0 0; background: #d9f28b; }
+  .covers i:nth-child(2) { background: #f5e3c8; color: #7a4e12; }
+  .covers i:nth-child(3) { background: #193f33; color: #d9f28b; }
+  .covers :global(svg) { width: 2.3em; height: 2.3em; }
+
+  .tabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0.55em 0.6em 0.9em; border-top: 1px solid #dfe4da; background: #fff; color: #4d5a52; text-align: center; }
+  .tabs > * { font-size: 0.84em; text-align: center; }
+  .tabs i { width: 3.6em; height: 2em; margin: 0 auto 0.15em; border-radius: 1em; }
+  .on { color: #193f33; font-weight: 700; }
+  .on i { background: #edf1e7; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-when] { transition: opacity 0.35s, visibility 0.35s; }
+    .prayer { transition: opacity 0.35s, visibility 0.35s, grid-template-rows 0.45s cubic-bezier(0.3, 0, 0.2, 1), margin 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+    .prayer .card { transition: padding 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+  }
+</style>

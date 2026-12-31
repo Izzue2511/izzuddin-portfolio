@@ -1,0 +1,85 @@
+---
+/** Planning a ride by metro or by bus in SoloSimple. The slider goes along the line's stops. */
+import { lines, ride } from '../../data/rides';
+import Bar from './Bar.astro';
+import Choice from './Choice.astro';
+import Symbol from './Symbol.astro';
+const [metro] = lines;
+const plan = ride(metro, metro.first);
+const steps = [
+  { icon: 'walk', name: 'go', at: '09:00', atName: '' },
+  { icon: 'train', name: 'board', at: plan.boardAt, atName: 'boardAt' },
+  { icon: 'pin', name: 'off', at: plan.offAt, atName: 'offAt' },
+] as const;
+---
+
+<div class="piece around" data-line={metro.id} style={`--line: ${metro.color}`}>
+  <Bar label="Metro and bus · Ho Chi Minh City"><p class="say">Where are you<br />riding to?</p></Bar>
+  <Choice
+    name="line"
+    label="Metro or bus"
+    options={lines.map(({ name, id }) => ({ name, icon: id === 'metro' ? 'train' : 'bus' }))}
+  />
+  <div class="card ends">
+    <p><small>From</small> <b data-ride="from" lang="vi">{plan.from}</b></p>
+    <p><small>To <span data-ride="en">{plan.en}</span></small> <b data-ride="to" lang="vi">{plan.to}</b></p>
+    <input type="range" min="1" max={metro.stops.length - 1} value={metro.first} aria-label="Where to get off" aria-valuetext={`${plan.to}, ${plan.sum}`} />
+  </div>
+  <div class="card plan">
+    <p class="route"><b class="badge" data-ride="sign">{metro.sign}</b> <span><small>Leave 09:00</small> <b data-ride="sum">{plan.sum}</b></span></p>
+    <p class="fares">
+      <span><small data-ride="cost">{plan.cost}</small> <b data-ride="fare">{plan.fare}</b></span>
+      <span class="with-card"><small>Card or app</small> <b data-ride="card">{plan.card}</b></span>
+    </p>
+  </div>
+  <ol class="card ride">
+    {
+      steps.map(({ icon, name, at, atName }) => (
+        <li>
+          <i><Symbol name={icon} />{icon === 'train' && <Symbol name="bus" />}</i>
+          <span data-ride={name}>{plan[name]}</span>
+          <b data-ride={atName || undefined}>{at}</b>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="ticket"><b data-ride="vi" lang="vi">{plan.vi}</b> <span data-ride="say">{plan.say}</span></p>
+  <p class="small-print" data-ride="note">{plan.note}</p>
+</div>
+
+<style>
+  small { display: block; color: #5a665e; font-size: 0.86em; line-height: 1.4; }
+  .around :global(.top) { padding-bottom: 1.2em; }
+  .around > :global(.choice), .around .card { margin: 0.7em 0.9em 0; }
+  .around .card { padding: 0.85em 1.1em; }
+  .ends { position: relative; }
+  .ends p { position: relative; padding-left: 1.9em; }
+  .ends p + p { margin-top: 0.4em; }
+  .ends b { display: block; overflow: hidden; font-size: 1.05em; white-space: nowrap; text-overflow: ellipsis; }
+  .ends p::before { content: ''; position: absolute; left: 0.1em; top: 1.5em; width: 1em; height: 1em; border: 0.28em solid var(--line); border-radius: 50%; }
+  .ends p + p::before { border-radius: 50% 50% 50% 0; rotate: -45deg; }
+  .ends p:first-child::after { content: ''; position: absolute; left: 0.55em; top: 2.7em; height: 1.5em; border-left: 2px dashed #a9b3ab; }
+  input { width: 100%; height: 2.6em; margin: 0.35em 0 -0.6em; font-size: 1em; accent-color: var(--line); cursor: grab; }
+
+  .route { display: flex; align-items: center; gap: 0.8em; }
+  .badge { display: grid; place-items: center; flex: none; min-width: 2.5em; height: 2.5em; padding: 0 0.4em; border-radius: 0.65em; background: var(--line); color: #fff; }
+  .route span { flex: 1; }
+  .route span b { font-size: 0.98em; }
+  .fares { display: flex; gap: 1em; margin-top: 0.55em; }
+  .fares span { flex: 1; }
+  .fares b { font-size: 1.12em; }
+  .with-card:has(b:empty) { display: none; }
+
+  .ride { display: grid; gap: 0.55em; list-style: none; }
+  .ride li { position: relative; display: flex; align-items: center; gap: 0.7em; font-size: 0.94em; line-height: 1.25; }
+  .ride li span { flex: 1; font-weight: 600; }
+  .ride i { display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: #193f33; color: #fff; }
+  .ride :global(svg) { width: 1.25em; height: 1.25em; }
+  /* The second step has two pictures: a train and a bus. */
+  .around[data-line='metro'] .ride :global(svg + svg), .around:not([data-line='metro']) .ride :global(svg:has(+ svg)) { display: none; }
+  .ride li + li::before { content: ''; position: absolute; left: calc(1em - 1px); bottom: calc(50% + 1em); height: 0.8em; border-left: 2px solid var(--line); }
+
+  .ticket { margin: 0.7em 0.9em 0; padding: 0.7em 1.1em; border-radius: 1.2em; background: #d9f28b; font-size: 0.9em; }
+  .ticket b { display: block; font-size: 1.18em; }
+  .small-print { margin: 0.6em 2em 0; color: #5a665e; font-size: 0.86em; }
+</style>

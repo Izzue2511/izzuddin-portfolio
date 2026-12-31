@@ -64,6 +64,21 @@ if (stage && street) {
     if (next >= 0) choose(next);
   });
 
+  /* SoloSimple's own buttons open its other screens. */
+  stage.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-open]');
+    if (!button) return;
+    const next = apps.findIndex((app) => app.dataset.app === button.dataset.open);
+    if (wide.matches) {
+      choose(next);
+      // The button goes away with its screen, so the Tab key goes on from the name in the list.
+      if (event.detail === 0) inputs[next].focus({ preventScroll: true });
+      return;
+    }
+    const row = apps[next].parentElement!;
+    row.scrollBy({ left: apps[next].getBoundingClientRect().left - row.firstElementChild!.getBoundingClientRect().left - row.scrollLeft, behavior: calm.matches ? 'auto' : 'smooth' });
+  });
+
   /** The name the pointer is on. */
   let over: Element | null = null;
 

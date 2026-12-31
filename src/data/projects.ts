@@ -1,5 +1,4 @@
 import type { ImageMetadata } from 'astro';
-import metro from '../assets/solosimple/metro.png';
 import homeCampus from '../assets/student/homecampus.webp';
 import mechanicPro from '../assets/student/mechanicpro.webp';
 import sleepy from '../assets/student/sleepy.webp';
@@ -7,54 +6,67 @@ import streetFood from '../assets/student/street-food.webp';
 import xpFit from '../assets/student/xp-fit.webp';
 
 export interface Piece {
-  /** Names the component in `src/components/pieces/` that works on the page. Without one, it's a picture. */
-  piece?: 'price' | 'driver' | 'phrase' | 'checkin';
+  /** Names the component in `src/components/pieces/`, and the screen for the buttons that open it. */
+  piece: 'home' | 'trip' | 'checklist' | 'health' | 'around' | 'halal';
   name: string;
+  /** Under the name in the list. */
+  brief: string;
   text: string;
   /** What to try. */
-  hint?: string;
-  image?: ImageMetadata;
-  alt?: string;
+  hint: string;
   /** The colour behind the phone. */
   tint: string;
 }
 
-/** Moments from SoloSimple. The working ones are rebuilt for the page with the app's own words and rules. */
+/** SoloSimple's main features. Each is rebuilt for the page with the app's own words, fares and times. */
 export const pieces: Piece[] = [
   {
-    piece: 'price',
-    name: 'Checking a price',
-    text: 'Enter what you were quoted and see how it compares with the usual range.',
-    hint: 'Slide the quote up.',
+    piece: 'home',
+    name: 'Home',
+    brief: 'Your next step, every day',
+    text: 'It opens on the one thing to do next. The weather, the prayer times and the guides follow the day of the trip.',
+    hint: 'Tap the date to jump to day 9.',
     tint: '#e6b04c',
   },
   {
-    piece: 'driver',
-    name: 'Meeting the driver',
-    text: 'Four things to check before getting in, and what to ask in Vietnamese.',
-    hint: 'Tick all four.',
+    piece: 'trip',
+    name: 'Trip planning',
+    brief: '11 days, one at a time',
+    text: 'It turns dates and cities into a plan for each day, with the usual weather, travel days and room to rest.',
+    hint: 'Pick a day.',
     tint: '#4fae8b',
   },
   {
-    piece: 'phrase',
-    name: 'Asking in Vietnamese',
-    text: 'Phrases large enough to hold up to someone. The app also says them aloud, at two speeds.',
-    hint: 'Pick a sentence.',
+    piece: 'checklist',
+    name: 'Pre-trip checklist',
+    brief: '32 things to do at home',
+    text: 'Phone, papers, people and bag, sorted out before the airport.',
+    hint: 'Tick a few, then pick another part.',
     tint: '#62b5dc',
   },
   {
-    piece: 'checkin',
-    name: 'Going out at night',
-    text: 'Set a time to check in by, and choose a trusted contact.',
-    hint: 'Pick a time.',
-    tint: '#7d78e8',
+    piece: 'health',
+    name: 'Health preparation',
+    brief: 'Vaccines, medicines, what to say',
+    text: 'What to ask a clinic, what to pack, and what to show a pharmacist in Vietnamese if you feel unwell.',
+    hint: 'Try “Feeling unwell?”',
+    tint: '#ee8e74',
   },
   {
-    name: 'Riding the metro',
-    text: 'One instruction at a time, with a sentence to show at the ticket counter.',
-    image: metro,
-    alt: 'Metro directions to Bến Thành station with a Vietnamese phrase for buying a ticket.',
+    piece: 'around',
+    name: 'Getting around',
+    brief: 'Metro and bus, step by step',
+    text: 'The metro and 11 bus routes, with the fare, the minutes, each step and a sentence for the ticket counter.',
+    hint: 'Slide along the line, then try a bus.',
     tint: '#c3dc63',
+  },
+  {
+    piece: 'halal',
+    name: 'Halal and mosques',
+    brief: '77 places in 10 cities',
+    text: 'Halal places to eat, mosques and prayer rooms, each with what we know about its status. Prayer times for every city.',
+    hint: 'Change the city.',
+    tint: '#7d78e8',
   },
 ];
 

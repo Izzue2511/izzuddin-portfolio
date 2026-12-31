@@ -9,7 +9,8 @@ Read the files each time. Do not rely on a remembered copy.
 | Shared head and page shell | `src/layouts/Page.astro` |
 | The phone, how scrolling picks an app and how it opens | `src/components/Device.astro`, `src/scripts/stage.ts` |
 | The phone beside the list turning into the street | `src/scripts/hand-over.ts`, used by `stage.ts` and `crossing.ts` |
-| Working pieces of SoloSimple | `src/components/pieces/`, `src/scripts/pieces.ts` |
+| SoloSimple's six working screens (`SoloHome`, `Trip`, `Checklist`, `Health`, `Around`, `Halal`) | `src/components/pieces/`, `src/scripts/pieces.ts` |
+| What those screens show: the example trip, and the metro and bus lines | `src/data/trip.ts`, `src/data/rides.ts` |
 | The full-screen street, walked by scrolling | `src/components/Crossing.astro`, `src/scripts/crossing.ts` |
 | Check-in messages arriving with the story | `src/components/Message.astro`, `src/components/pieces/Alert.astro`, `src/scripts/arrivals.ts` |
 | Naming the visitor's app at the end | `src/scripts/yours.ts` |
@@ -35,6 +36,9 @@ Live site: https://izzuddin-portfolio.web.app
 - While the street opens, `crossing.ts` sets `--gone` on the stage. The words beside the phone and the clock on it fade with it, so that the street never cuts through them. The other app icons fade earlier, with `--flat`, while the phone lies down.
 - The pictures beside the list are drawn ahead in `load` in `stage.ts`, and shown together with the phone (`decoding = 'sync'`). Without that, a busy computer showed an empty phone for about half a second.
 - The phone's working screens have their own short class names, such as `.card` and `.big`, and `.tile` belongs to the wall of facts. Styles in `site.css` reach them all, so search `src` for a name before using it for something new.
+- `src/data/rides.ts` is separate from `src/data/trip.ts` because the browser needs it to work out a ride. Keep everything else in `trip.ts`, which is only used while building.
+- A button with `data-open` inside a phone screen opens another place in the list, so the home screen leads to the other features. `stage.ts` handles it.
+- On phones, SoloSimple's six screens are all in one row, so `.piece` uses `content-visibility: auto` there, for a quicker first paint. After loading, `pieces.ts` draws the other screens one by one. Without that second step, a fast swipe showed an empty screen for a few frames.
 - A row in the list keeps its height when it is chosen. Without that, the list twitches as scrolling changes the app.
 - The clock over a work screenshot takes its colour from `lightTop` in `src/data/work.ts`, never from the page's theme.
 - Static Astro, no framework runtime. Interaction is plain TypeScript.

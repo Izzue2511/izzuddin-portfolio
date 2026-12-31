@@ -1,117 +1,127 @@
-/** The working pieces of SoloSimple. The words and the price rules are the app's own. */
+/** The working screens of SoloSimple. The words, fares and times are the app's own. */
+import { lines, ride } from '../data/rides';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const vnd = new Intl.NumberFormat('en-US');
 
 for (const clock of document.querySelectorAll('.clock')) {
   const now = new Date();
   clock.textContent = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
-/* Meeting the driver: count the ticks. */
-for (const piece of document.querySelectorAll('.driver')) {
-  const count = () => {
-    piece.querySelector('output')!.value = `${piece.querySelectorAll(':checked').length} of 4 match`;
+/* Home: the date goes from before the trip to the middle of it, and back. */
+const start = document.querySelector<HTMLElement>('.start');
+if (start) {
+  const date = start.querySelector('.date')!;
+  const say = start.querySelector('.say')!;
+  const change = () => {
+    const during = start.dataset.day === 'before';
+    start.dataset.day = during ? 'during' : 'before';
+    date.setAttribute(
+      'aria-label',
+      during ? 'Saigon, Tuesday 22 December. Go back to before the trip' : 'Hanoi, Friday 20 November. Go to day 9 of the trip',
+    );
   };
-  count();
-  piece.addEventListener('change', count);
+  date.addEventListener('click', change);
+
+  // The first screen shows once what it does. Anything the visitor does stops it.
+  if (!still.matches && scrollY === 0) {
+    const events = ['pointerdown', 'keydown', 'wheel', 'scroll', 'change'];
+    // After the phone has been picked up.
+    let wait = setTimeout(() => {
+      say.setAttribute('aria-live', 'off');
+      change();
+      wait = setTimeout(() => {
+        change();
+        stop();
+      }, 3000);
+    }, 2200);
+    const stop = () => {
+      clearTimeout(wait);
+      say.setAttribute('aria-live', 'polite');
+      for (const name of events) removeEventListener(name, stop, true);
+    };
+    for (const name of events) addEventListener(name, stop, { capture: true, passive: true });
+  }
 }
 
-/* Checking a price: green up to the top of the usual range, red above the red flag. */
-const LIGHTS = {
-  green: { say: 'That’s a fair\nprice.', lead: 'Agree the total before you start.', pill: 'Green · fair range' },
-  amber: { say: 'A little above\nthe usual price.', lead: 'You can ask for less, calmly.', pill: 'Amber · check first' },
-  red: { say: 'That’s far above\nthe usual price.', lead: 'You can say no. Nothing is agreed yet.', pill: 'Red · walk-away range' },
+/* Trip planning and the checklist: picking a day or a part brings it up in the list below. */
+for (const piece of document.querySelectorAll<HTMLElement>('.trip, .checklist')) {
+  const list = piece.querySelector<HTMLElement>('.list')!;
+  const parts = [...list.querySelectorAll<HTMLElement>('[data-part]')];
+  const strip = piece.querySelector<HTMLElement>('.strip');
+  const cities = piece.querySelectorAll('.city');
+  const pick = (input: HTMLInputElement) => {
+    const part = parts[Number(input.value)];
+    const behavior = still.matches ? 'auto' : 'smooth';
+    // The first day in a city brings the city's name with it.
+    const first = part.matches('.day:first-child') ? (part.parentElement!.previousElementSibling as HTMLElement) : part;
+    list.scrollTo({ top: first.offsetTop - (list.firstElementChild as HTMLElement).offsetTop, behavior });
+    if (!strip) return;
+    const label = input.parentElement!;
+    strip.scrollTo({ left: label.offsetLeft - (strip.clientWidth - label.offsetWidth) / 2, behavior });
+    for (const each of parts) each.classList.toggle('on', each === part);
+    const city = [...list.querySelectorAll('ol')].indexOf(part.parentElement as HTMLOListElement);
+    cities.forEach((each, i) => each.classList.toggle('here', i === city));
+  };
+  piece.addEventListener('change', (event) => {
+    const input = event.target as HTMLInputElement;
+    if (input.type === 'radio') pick(input);
+  });
+  if (strip) cities[0].classList.add('here');
+  // The Tab key can reach a part that isn't picked.
+  else
+    list.addEventListener('focusin', (event) => {
+      const part = parts.indexOf((event.target as Element).closest<HTMLElement>('[data-part]')!);
+      if ((event.target as Element).matches(':focus-visible')) piece.querySelectorAll<HTMLInputElement>('.choice input')[part].checked = true;
+    });
+}
+
+/* The checklist and health: both count toward the 32 things to do before the trip. */
+const lists = [...document.querySelectorAll('.checklist, .health')];
+const count = () => {
+  const done = lists.map((piece) => piece.querySelectorAll('[data-task]:checked').length);
+  const all = done.reduce((sum, some) => sum + some, 0);
+  lists.forEach((piece, i) => {
+    piece.querySelector('[data-done]')!.textContent = String(piece.matches('.health') ? done[i] : all);
+    piece.querySelector<HTMLElement>('.progress i')?.style.setProperty('scale', `${all / 32} 1`);
+  });
 };
-for (const piece of document.querySelectorAll<HTMLElement>('.price')) {
-  const quote = piece.querySelector<HTMLInputElement>('input')!;
-  const write = (name: string, text: string) => {
-    piece.querySelector<HTMLElement>(`[data-${name}]`)!.innerText = text;
-  };
-  const judge = () => {
-    const amount = Number(quote.value);
-    const light = amount <= 200_000 ? 'green' : amount <= 400_000 ? 'amber' : 'red';
-    piece.querySelector('output')!.value = `${vnd.format(amount)} VND`;
-    quote.setAttribute('aria-valuetext', `${vnd.format(amount)} dong. ${LIGHTS[light].pill}`);
-    if (piece.dataset.light === light) return;
-    piece.dataset.light = light;
-    for (const [name, text] of Object.entries(LIGHTS[light])) write(name, text);
-  };
-  judge();
-  quote.addEventListener('input', judge);
+for (const piece of lists) piece.addEventListener('change', count);
+// Coming back to the page, the browser may bring back the ticks.
+addEventListener('pageshow', count);
 
-  const show = piece.querySelector('button')!;
-  const written = piece.querySelector<HTMLElement>('.written')!;
-  const label = show.textContent;
-  show.addEventListener('click', () => {
-    written.hidden = !written.hidden;
-    show.setAttribute('aria-expanded', String(!written.hidden));
-    show.textContent = written.hidden ? label : 'Back to the price';
-  });
+/* Getting around: the slider goes along the stops of the line. */
+for (const piece of document.querySelectorAll<HTMLElement>('.around')) {
+  const slider = piece.querySelector<HTMLInputElement>('[type=range]')!;
+  const plan = () => {
+    const line = lines[Number(piece.querySelector<HTMLInputElement>('[name=line]:checked')!.value)];
+    if (piece.dataset.line !== line.id) {
+      piece.dataset.line = line.id;
+      piece.style.setProperty('--line', line.color);
+      slider.max = String(line.stops.length - 1);
+      slider.value = String(line.first);
+    }
+    const words = { ...ride(line, Number(slider.value)), sign: line.sign };
+    for (const [name, text] of Object.entries(words)) {
+      const place = piece.querySelector(`[data-ride=${name}]`);
+      if (place) place.textContent = text;
+    }
+    slider.setAttribute('aria-valuetext', `${words.to}, ${words.sum}`);
+  };
+  piece.addEventListener('input', plan);
+  addEventListener('pageshow', plan);
 }
 
-/* The first screen shows once what it does: the quote goes up by itself and comes back. Anything the visitor does stops it. */
-const quote = document.querySelector<HTMLInputElement>('.price input');
-if (quote && !still.matches && scrollY === 0) {
-  /** Milliseconds, and dong. */
-  const path = [[0, 180_000], [1400, 460_000], [2500, 460_000], [3500, 180_000]];
-  const output = quote.closest('.price')!.querySelector('output')!;
-  const events = ['pointerdown', 'keydown', 'wheel', 'scroll', 'input', 'change'];
-  let frame = 0;
-  let moved: Event;
-  const move = (amount: number) => {
-    quote.value = String(amount);
-    moved = new Event('input');
-    quote.dispatchEvent(moved);
+/* On phones, only the screens in view are drawn at first, for a quicker start. After loading, the others are drawn
+   one at a time, so that a fast swipe never shows an empty screen. */
+addEventListener('load', () => {
+  const waiting = [...document.querySelectorAll<HTMLElement>('.stage .piece')];
+  const later = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 50));
+  const draw = () => {
+    const piece = waiting.shift();
+    if (!piece) return;
+    piece.style.contentVisibility = 'visible';
+    later(draw);
   };
-  const stop = (event?: Event) => {
-    if (event === moved) return;
-    clearTimeout(wait);
-    cancelAnimationFrame(frame);
-    for (const name of events) removeEventListener(name, stop, true);
-    // A hand on the slider takes over from where it is.
-    if (event?.target !== quote) move(path[0][1]);
-    output.removeAttribute('aria-live');
-  };
-  const play = (start: number) => {
-    const time = performance.now() - start;
-    const next = path.findIndex(([at]) => at > time);
-    if (next < 0) return stop();
-    const [[from, low], [to, high]] = [path[next - 1], path[next]];
-    const share = (time - from) / (to - from);
-    move(low + (high - low) * share * share * (3 - 2 * share));
-    frame = requestAnimationFrame(() => play(start));
-  };
-  // After the phone has been picked up.
-  const wait = setTimeout(() => {
-    output.setAttribute('aria-live', 'off');
-    play(performance.now());
-  }, 2200);
-  for (const name of events) addEventListener(name, stop, { capture: true, passive: true });
-}
-
-/* Going out at night: work out the time from the visitor's own clock. */
-for (const piece of document.querySelectorAll('.checkin')) {
-  const start = piece.querySelector('button')!;
-  const left = piece.querySelector('[data-left]')!;
-  let due = new Date();
-  const remaining = () => {
-    const minutes = Math.max(0, Math.round((due.getTime() - Date.now()) / 60_000));
-    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
-  };
-  const choose = () => {
-    const value = piece.querySelector<HTMLInputElement>(':checked')!.value;
-    due = new Date();
-    if (value === 'midnight') due.setHours(24, 0, 0, 0);
-    else due.setHours(due.getHours() + Number(value));
-    const time = `${String(due.getHours()).padStart(2, '0')}:${String(due.getMinutes()).padStart(2, '0')}`;
-    piece.querySelector('output')!.value = time;
-    left.textContent = `in ${remaining()}`;
-    start.textContent = `Start check-in · ${time}`;
-  };
-  choose();
-  piece.addEventListener('change', choose);
-  start.addEventListener('click', () => {
-    start.textContent = `${remaining()} left`;
-  });
-}
+  later(draw);
+});

@@ -2,11 +2,12 @@
 
 Portfolio website of Mohamad Izzuddin, mobile app developer. One static page, built with
 [Astro](https://astro.build). The idea: "Pick an app. Pick it up." One phone holds the apps,
-and four pieces of SoloSimple really work on its screen. On larger screens, scrolling through the list opens
-its eight places in order. After the last one, the same phone opens a street, grows until it fills the whole screen, and scrolling
+and SoloSimple's six main features work on its screen: home, trip planning, the pre-trip checklist,
+health preparation, getting around by metro and bus, and halal places and mosques. On larger screens, scrolling through the list opens
+its ten places in order. After the last one, the same phone opens a street, grows until it fills the whole screen, and scrolling
 walks the visitor across. The last free place on the phone is for the
 visitor's app, and at the end they can name it. The other apps are further down, under "More apps": three large ones, then a plain list. It takes
-19 KB of JavaScript (8 KB compressed) and no library. Apps can be picked and
+23 KB of JavaScript (10 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
 
 ## Run it
@@ -30,7 +31,9 @@ so an older Node on the computer still works.
 ## Change the content
 
 - **Name, email and links:** `src/data/profile.ts`
-- **SoloSimple's moments, facts and check-in story, and student projects:** `src/data/projects.ts`
+- **SoloSimple's six features in the list, its facts and check-in story, and student projects:** `src/data/projects.ts`
+- **What SoloSimple's screens show:** the example trip, its checklist, health steps and halal places are in
+  `src/data/trip.ts`. The metro line and the two bus routes are in `src/data/rides.ts`
 - **Your photo:** `src/assets/profile/izzuddin.webp`, shown across the whole "About" section. Its background
   was recoloured to the section's dark green in `src/styles/site.css`, so change both together
 - **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
@@ -49,12 +52,11 @@ so an older Node on the computer still works.
 - **How the menu steps aside while scrolling:** `src/scripts/nav.ts`
 - **Naming your app at the end:** `src/scripts/yours.ts`. The name goes into the email's subject and nowhere else
 - **The working pieces:** `src/components/pieces/`, with their behaviour in `src/scripts/pieces.ts`. Their
-  words and price rules come from the SoloSimple app, so change both together
+  words, places, fares and times come from the SoloSimple app and its content, so change both together
 - **Page not found:** `src/pages/404.astro`
 - **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value
 
-SoloSimple's metro screen in `src/assets/solosimple/` was rendered at 393 × 852 by a test in the
-`solosimple-flutter` repository. In `src/assets/work/`, Petsmore, Hup Soon, Maju Home, XiClock, Apple Baby
+SoloSimple's screens are built in code, so they have no screenshots to replace. In `src/assets/work/`, Petsmore, Hup Soon, Maju Home, XiClock, Apple Baby
 House and Zetrix Wallet+ are original screenshots, 900 wide except XiClock's at 647. The other three, and those in
 `src/assets/student/`, were cut from presentation banners at about 250 wide, then enlarged and sharpened. Replace them with original
 screenshots when you have them: keep the file names, and any size from 800 wide will do. Before adding a

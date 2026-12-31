@@ -1,0 +1,63 @@
+---
+/** SoloSimple's halal places and mosques, with the prayer times it works out for each city. */
+import { halal, prayers } from '../../data/trip';
+import Bar from './Bar.astro';
+import Choice from './Choice.astro';
+import Symbol from './Symbol.astro';
+---
+
+<div class="piece halal">
+  <Bar label="Halal and mosques · 10 cities">
+    <p class="say">Eat halal,<br />pray nearby.</p>
+    <Choice name="city" label="City" options={halal.map(({ name, count }) => ({ name, count }))} chips />
+  </Bar>
+  {
+    halal.map(({ name, date, times, eat, pray }, i) => (
+      <div class="city" data-panel={i}>
+        <div class="card times">
+          <p><small>Prayer times in {name} · {date}</small> <b>Next: Dhuhr at {times[2]}</b></p>
+          <dl>
+            {prayers.map((prayer, j) => (
+              <div class:list={{ next: j === 2 }}><dt>{prayer}</dt><dd>{times[j]}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <h4>Restaurants</h4>
+        <ul class="card">
+          {eat.map(({ name, text, status }) => (
+            <li><i><Symbol name="food" /></i><p><b lang="vi">{name}</b> {text}</p><span class:list={{ sure: status === 'Halal-certified' }}>{status}</span></li>
+          ))}
+        </ul>
+        <h4>Mosques and prayer rooms</h4>
+        <ul class="card">
+          {pray.map(({ name, text }) => <li><i><Symbol name="mosque" /></i><p><b lang="vi">{name}</b> {text}</p></li>)}
+        </ul>
+      </div>
+    ))
+  }
+  <p class="small-print">Checked 27 Nov 2026. Halal status can change: look for the certificate, or ask.</p>
+</div>
+
+<style>
+  small { display: block; color: #5a665e; font-size: 0.86em; }
+  .halal :global(.top) { padding-bottom: 4.6em; }
+  .halal :global(.choice) { margin-top: 0.9em; }
+  .city { display: flex; flex-direction: column; }
+  .halal .card { margin: 0 0.9em; padding: 0.35em 0; }
+  .halal .times { position: relative; margin-top: -3.7em; padding: 0.9em 0.9em 0.8em; }
+  .times b { font-size: 1.12em; }
+  dl { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; margin: 0.45em -0.3em 0; text-align: center; }
+  dl div { padding: 0.4em 0.35em; border-radius: 0.6em; }
+  .next { background: #d9f28b; }
+  dt { color: #44524a; font-size: 0.84em; }
+  dd { margin: 0; font-size: 0.95em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  h4 { margin: 0.75em 1.7em 0.4em; font-size: 1.02em; }
+  li { display: flex; align-items: center; gap: 0.8em; padding: 0.5em 0.9em; }
+  li + li { border-top: 1px solid #e6eae0; }
+  li i { display: grid; flex: none; place-items: center; width: 2.4em; height: 2.4em; border-radius: 0.75em; background: #edf1e7; }
+  li p { flex: 1; color: #5a665e; font-size: 0.86em; line-height: 1.35; }
+  li b { display: block; color: #193f33; font-size: 1.12em; }
+  li span { flex: none; padding: 0.25em 0.6em; border-radius: 0.5em; background: #edf1e7; font-size: 0.84em; font-weight: 600; }
+  li .sure { background: #d9f28b; }
+  .small-print { margin: auto 2em 1.2em; color: #5a665e; font-size: 0.86em; }
+</style>

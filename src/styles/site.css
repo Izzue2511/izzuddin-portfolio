@@ -177,7 +177,16 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .piece .label { color: #d9f28b; font-size: 0.86em; font-weight: 600; }
 .piece .say { margin: 0.25em 0 0.3em; font-size: 1.6em; font-weight: 700; line-height: 1.18; letter-spacing: -0.02em; }
 .piece .card { margin: 0.9em; padding: 1em; border-radius: 1.2em; background: #fff; }
-.piece .cta { margin: auto 0.9em 1.2em; padding: 1em; border: 0; border-radius: 1.1em; background: #193f33; color: #fff; font: inherit; font-weight: 600; text-align: center; }
+.piece .foot { position: relative; padding: 0.8em 0.9em 1.1em; border-top: 1px solid #dfe4da; background: #fff; color: #5a665e; font-size: 0.92em; text-align: center; }
+.piece .cta { display: flex; justify-content: center; align-items: center; gap: 0.6em; width: 100%; padding: 0.95em; border: 0; border-radius: 1.1em; background: #193f33; color: #fff; font: inherit; font-size: 1.09em; font-weight: 600; }
+.cta svg { color: #d9f28b; }
+.cta + p { margin-top: 0.6em; }
+.piece .progress { margin-top: 0.6em; border-radius: 1em; background: #ffffff40; overflow: hidden; }
+.progress i { display: block; height: 0.35em; background: #d9f28b; scale: 0 1; transform-origin: left; transition: scale 0.3s; }
+/* Only the part that's picked, on the screens with several */
+.piece:has(.choice [value='0']:checked) > [data-panel]:not([data-panel='0']),
+.piece:has(.choice [value='1']:checked) > [data-panel]:not([data-panel='1']),
+.piece:has(.choice [value='2']:checked) > [data-panel]:not([data-panel='2']) { display: none; }
 .piece button { cursor: pointer; }
 .piece :focus-visible { outline-color: #193f33; }
 
@@ -192,7 +201,7 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr);
-  grid-template-rows: repeat(16, max-content) var(--tail);
+  grid-template-rows: repeat(18, max-content) var(--tail);
   column-gap: clamp(28px, 4.6vw, 88px);
   padding: 0 var(--gutter);
   overflow-x: clip;
@@ -533,6 +542,8 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   /* A picture can be larger, as its lower part matters less. */
   .stage .app > .picture { --w: min(72vw, 316px); flex: 1 0 calc(var(--w) * 1.62); min-height: 0; max-height: calc(var(--w) * 2.12); place-items: start center; overflow-y: clip; mask-image: linear-gradient(#000 calc(100% - clamp(0px, var(--w) * 2.04 - 100%, 72px)), transparent); }
   .stage .frame { transform: none; perspective: 900px; }
+  /* All of SoloSimple's screens are in one row here. Drawing only those in view brings the headline up sooner. */
+  .stage .piece { content-visibility: auto; }
   .edge, .back { display: none; }
   .front { transform: none; }
   .note { justify-content: flex-start; justify-self: auto; padding: 22px 22px 0; pointer-events: auto; }

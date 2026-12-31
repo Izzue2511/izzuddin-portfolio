@@ -1,0 +1,57 @@
+---
+/** A row of buttons of which one is picked. The styles for `[data-panel]` show the part of the screen that goes with it. */
+import type { ComponentProps } from 'astro/types';
+import Symbol from './Symbol.astro';
+interface Props {
+  name: string;
+  /** What the choice is about, for screen readers. */
+  label: string;
+  options: { name: string; count?: number; icon?: ComponentProps<typeof Symbol>['name'] }[];
+  /** Outlined on the dark top of a screen, with the picked one in lime. */
+  chips?: boolean;
+}
+const { name, label, options, chips } = Astro.props;
+---
+
+<div class:list={['choice', { chips }]} role="radiogroup" aria-label={label}>
+  {
+    options.map((option, i) => (
+      <label>
+        <input type="radio" name={name} value={i} checked={i === 0} />
+        {option.icon && <Symbol name={option.icon} />}
+        {option.count && <b>{option.count}</b>}
+        <span>{option.name}</span>
+      </label>
+    ))
+  }
+</div>
+
+<style>
+  .choice { display: flex; gap: 0.25em; padding: 0.3em; border-radius: 1.8em; background: #fff; }
+  label {
+    position: relative;
+    display: flex;
+    flex: auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    min-height: 2.9em;
+    padding: 0 0.7em;
+    border-radius: 1.6em;
+    font-size: 0.92em;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  label:has(:checked) { background: #193f33; color: #fff; }
+  label:has(:focus-visible) { outline: 3px solid #193f33; outline-offset: 2px; }
+  label:has(:checked) :global(svg) { color: #d9f28b; }
+  label :global(svg) { width: 1.3em; height: 1.3em; }
+  input { position: absolute; opacity: 0; }
+  .chips { gap: 0.45em; padding: 0; background: none; }
+  .chips label { flex: none; border: 1px solid #ffffffa6; }
+  .chips label:has(:checked) { border-color: #d9f28b; background: #d9f28b; color: #193f33; }
+  .chips label:has(:focus-visible) { outline-color: #fff; }
+  b { display: grid; place-items: center; min-width: 1.75em; height: 1.75em; border-radius: 1em; background: #ffffff2e; font-size: 0.9em; }
+  :checked ~ b { background: #193f33; color: #fff; }
+</style>

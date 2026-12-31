@@ -1,0 +1,33 @@
+---
+/** One thing to do before the trip. `pieces.ts` counts the ticks on both screens that have them. */
+import type { Task } from '../../data/trip';
+const { title, text } = Astro.props as Task;
+---
+
+<label>
+  <input type="checkbox" data-task />
+  <span><b>{title}</b>{text && <small>{text}</small>}</span>
+</label>
+
+<style>
+  label { position: relative; display: flex; align-items: center; gap: 0.8em; min-height: 2.75em; padding: 0.35em 0.9em; cursor: pointer; }
+  b { display: block; font-size: 0.98em; font-weight: 600; line-height: 1.3; }
+  small { display: block; color: #5a665e; font-size: 0.86em; line-height: 1.35; }
+  input {
+    flex: none;
+    display: grid;
+    place-items: center;
+    appearance: none;
+    width: 1.55em;
+    height: 1.55em;
+    margin: 0;
+    border: 2px solid #66736a;
+    border-radius: 0.45em;
+    background: #fff;
+    font-size: 1em;
+    cursor: pointer;
+  }
+  input:checked { border-color: #193f33; background: #193f33; }
+  input:checked::after { content: ''; width: 0.75em; height: 0.35em; margin-top: -0.2em; border: solid #d9f28b; border-width: 0 0 0.17em 0.17em; rotate: -45deg; }
+  :checked + span { color: #5a665e; }
+</style>

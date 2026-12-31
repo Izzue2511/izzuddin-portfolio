@@ -5,11 +5,13 @@ import Device from '../components/Device.astro';
 import Message from '../components/Message.astro';
 import Pager from '../components/Pager.astro';
 import Alert from '../components/pieces/Alert.astro';
-import CheckIn from '../components/pieces/CheckIn.astro';
-import Driver from '../components/pieces/Driver.astro';
+import Around from '../components/pieces/Around.astro';
+import Checklist from '../components/pieces/Checklist.astro';
+import Halal from '../components/pieces/Halal.astro';
+import Health from '../components/pieces/Health.astro';
 import Home from '../components/pieces/Home.astro';
-import Phrase from '../components/pieces/Phrase.astro';
-import Price from '../components/pieces/Price.astro';
+import SoloHome from '../components/pieces/SoloHome.astro';
+import Trip from '../components/pieces/Trip.astro';
 import portrait from '../assets/profile/izzuddin.webp';
 import { profile } from '../data/profile';
 import { attempts, facts, pieces, projects, rule } from '../data/projects';
@@ -17,18 +19,14 @@ import { history, workApps } from '../data/work';
 import Page from '../layouts/Page.astro';
 
 /** The phone stays with the apps to try, the strongest from work and the visitor's. The rest are further down. */
-const main = { pieces: pieces.filter((entry) => entry.piece), work: workApps.filter((app) => app.lead) };
+const lead = workApps.filter((app) => app.lead);
 const student = projects.map((project) => ({ ...project, meta: `Student work. ${project.stack}` }));
 const others = workApps.filter((app) => !app.lead).map((app) => ({ ...app, meta: app.employer }));
 /** The ones with something to show large. */
 const large = [...student.filter((project) => project.figure), ...others.filter((app) => app.large).reverse()];
-const rest = [
-  ...pieces.filter((entry) => !entry.piece).map(({ image, ...entry }) => ({ ...entry, image: image!, year: 'Now', meta: 'SoloSimple' })),
-  ...others.filter((app) => !app.large),
-  ...student.filter((project) => !project.figure),
-];
+const rest = [...others.filter((app) => !app.large), ...student.filter((project) => !project.figure)];
 
-const working = { price: Price, driver: Driver, phrase: Phrase, checkin: CheckIn };
+const screens = { home: SoloHome, trip: Trip, checklist: Checklist, health: Health, around: Around, halal: Halal };
 /** How wide a screen is drawn: beside the list on large windows, in a row to swipe on small ones. */
 const sizes = '(max-width: 860px) 264px, 26vw';
 /** On the phones further down, and in the list below them. */
@@ -80,23 +78,23 @@ const structuredData = {
           My own app, for a first solo trip to Vietnam. I designed and built the app, its API and its content
           system. It’s now in Android beta.
         </p>
-        <Pager count={main.pieces.length} of="SoloSimple screens" />
+        <Pager count={pieces.length} of="SoloSimple screens" />
         <div class="row" tabindex="0" role="group" aria-label="SoloSimple screens">
           {
-            main.pieces.map((entry, i) => {
-              const Working = working[entry.piece!];
+            pieces.map((entry, i) => {
+              const Screen = screens[entry.piece];
               return (
-                <article class="app" style={`--tint: ${entry.tint}`}>
+                <article class="app" style={`--tint: ${entry.tint}`} data-app={entry.piece}>
                   <label class="pick">
                     <input type="radio" name="app" checked={i === 0} />
                     <span class="title">{entry.name}</span>
-                    <span class="brief">Works here</span>
+                    <span class="brief">{entry.brief}</span>
                   </label>
-                  <Device mark="S"><Working /></Device>
+                  <Device mark="S"><Screen /></Device>
                   <div class="note">
                     <h3>{entry.name}</h3>
                     <p>{entry.text}</p>
-                    {entry.hint && <p class="hint">{entry.hint}</p>}
+                    <p class="hint">{entry.hint}</p>
                   </div>
                 </article>
               );
@@ -108,10 +106,10 @@ const structuredData = {
       <section class="group" aria-labelledby="work">
         <h2 id="work">At work</h2>
         <p class="about-group">ZETRIX today, and Xeersoft before that, where I built apps for Malaysian shops and offices. <a href="#more">See the others</a></p>
-        <Pager count={main.work.length} of="Apps from work" />
+        <Pager count={lead.length} of="Apps from work" />
         <div class="row" tabindex="0" role="group" aria-label="Apps from work">
           {
-            main.work.map((app) => (
+            lead.map((app) => (
               <article class="app" style={`--tint: ${app.tint}`}>
                 <label class="pick">
                   <input type="radio" name="app" />
