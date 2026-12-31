@@ -2,10 +2,11 @@
 
 Portfolio website of Mohamad Izzuddin, mobile app developer. One static page, built with
 [Astro](https://astro.build). The idea: "Pick an app. Pick it up." One phone holds the apps,
-and four pieces of SoloSimple really work on its screen. On larger screens, scrolling through the list changes
-the app. After the last one, the same phone opens a street, grows until it fills the whole screen, and scrolling
+and four pieces of SoloSimple really work on its screen. On larger screens, scrolling through the list opens
+its eight places in order. After the last one, the same phone opens a street, grows until it fills the whole screen, and scrolling
 walks the visitor across. The last free place on the phone is for the
-visitor's app, and at the end they can name it. It takes 17 KB of JavaScript (6 KB compressed) and no library. Apps can be picked and
+visitor's app, and at the end they can name it. The other apps are further down, under "More apps". It takes
+18 KB of JavaScript (7 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
 
 ## Run it
@@ -33,7 +34,8 @@ so an older Node on the computer still works.
 - **Your photo:** `src/assets/profile/izzuddin.webp`, shown across the whole "About" section. Its background
   was recoloured to the section's dark green in `src/styles/site.css`, so change both together
 - **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
-  screenshot is light, so that the clock drawn over it is dark. `lead: true` shows it larger in the list
+  screenshot is light, so that the clock drawn over it is dark. `lead: true` puts it in the main list. The others
+  go under "More apps"
 - **App icons on the last home screen:** `src/assets/icons/`, 200 × 200
 - **Everything else on the page:** `src/pages/index.astro`
 - **The phone:** `src/components/Device.astro`. How scrolling picks an app, and how the
@@ -42,7 +44,8 @@ so an older Node on the computer still works.
   turning into it is in `src/scripts/hand-over.ts`
 - **The check-in messages that arrive as you scroll:** `src/components/Message.astro`, shown beside each step
   on phones and by `src/components/pieces/Alert.astro` on larger screens, with `src/scripts/arrivals.ts`
-- **"1 of 9" and its arrows on phones:** `src/components/Pager.astro` and `src/scripts/scrollers.ts`
+- **"1 of 4" and its arrows on phones:** `src/components/Pager.astro` and `src/scripts/scrollers.ts`
+- **How the menu steps aside while scrolling:** `src/scripts/nav.ts`
 - **Naming your app at the end:** `src/scripts/yours.ts`. The name goes into the email's subject and nowhere else
 - **The working pieces:** `src/components/pieces/`, with their behaviour in `src/scripts/pieces.ts`. Their
   words and price rules come from the SoloSimple app, so change both together

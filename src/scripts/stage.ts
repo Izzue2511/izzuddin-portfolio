@@ -67,15 +67,7 @@ if (stage && street) {
   /** The name the pointer is on. */
   let over: Element | null = null;
 
-  /* By scrolling. A line moves down the list with the page, and the nearest name to it is picked. */
-  let names: number[] = [];
-  const measure = () => {
-    const { top } = stage.getBoundingClientRect();
-    names = inputs.map((input) => {
-      const box = input.parentElement!.getBoundingClientRect();
-      return (box.top + box.bottom) / 2 - top;
-    });
-  };
+  /* By scrolling. Each app gets an equal part of the way, longer than one step of a mouse wheel, so that none is passed over. */
   const follow = () => {
     if (!wide.matches) return;
     // The last app has to be open before the phone lies flat.
@@ -87,11 +79,7 @@ if (stage && street) {
     }
     held = null;
     const share = Math.min(1, Math.max(0, (scrollY - START) / (end - START)));
-    const line = names[0] + (names[names.length - 1] - names[0]) * share;
-    let next = 0;
-    names.forEach((name, i) => {
-      if (Math.abs(name - line) < Math.abs(names[next] - line)) next = i;
-    });
+    const next = Math.min(inputs.length - 1, Math.floor(share * inputs.length));
     // Scrolling fast skips some, so that each one that opens can be seen.
     const early = changed + PUSH * 0.62 - now;
     clearTimeout(waiting);
@@ -106,7 +94,7 @@ if (stage && street) {
     ready = true;
     for (const image of stage.querySelectorAll('img')) image.loading = 'eager';
   };
-  addEventListener('load', () => setTimeout(load, 1500));
+  addEventListener('load', load);
   addEventListener(
     'scroll',
     () => {
@@ -118,10 +106,7 @@ if (stage && street) {
     },
     { passive: true },
   );
-  new ResizeObserver(() => {
-    measure();
-    follow();
-  }).observe(stage);
+  new ResizeObserver(follow).observe(stage);
   // Coming back to the page, the browser may bring back the app that was picked.
   addEventListener('pageshow', () => {
     current = inputs.findIndex((input) => input.checked);

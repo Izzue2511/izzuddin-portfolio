@@ -151,8 +151,6 @@ export interface Project {
   year: number;
   text: string;
   award?: string;
-  /** The award in two words, for the list. */
-  prize?: string;
   stack: string;
   image: ImageMetadata;
   alt: string;
@@ -166,7 +164,6 @@ export const projects: Project[] = [
     name: 'MechanicPro',
     year: 2023,
     text: 'Fair prices and honest advice for car repairs, designed with my university team.',
-    prize: 'Gold medal',
     award: 'Gold Medal and third prize, Virtual Asia Innovation Show 2023',
     stack: 'Figma prototype',
     image: mechanicPro,

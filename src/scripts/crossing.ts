@@ -31,11 +31,22 @@ interface Letter {
   element: HTMLElement;
 }
 
+/** One line of the large words. */
+interface Line {
+  letters: Letter[];
+  /** Where the reader can pass without breaking a word: before which letter, and at what x. */
+  gaps: { before: number; x: number }[];
+  /** The one they take. */
+  gap: { before: number; x: number };
+}
+
 const LANES = 8;
 /** Lanes in one direction. */
 const SIDE = LANES / 2;
 const TRAIL = 26;
 const STEP = 1 / 60;
+/** How far the large words keep from the middle of the dot, in dot sizes. */
+const HOLE = 1.9;
 const calmly = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -75,6 +86,7 @@ if (section && stage) {
     [0, 0],
     [0, 0],
   ];
+  let lines: Line[] = [];
 
   /** The top and bottom of the road in one direction. */
   const bounds = (lane: number) => (lane < SIDE ? [kerb, (height - median) / 2] : [(height + median) / 2, height - kerb]);
@@ -200,23 +212,37 @@ if (section && stage) {
   split(island);
   for (const part of heading.children) part.setAttribute('aria-hidden', 'true');
 
+  /** Finds the lines, and the places between their words. Beside the first and last word counts too, where there's room. */
+  const measure = () => {
+    lines = [];
+    for (const letter of letters) {
+      const line = lines[lines.length - 1];
+      if (line?.letters[0].top === letter.top) line.letters.push(letter);
+      else lines.push({ letters: [letter], gaps: [], gap: { before: 0, x: 0 } });
+    }
+    const beside = size * (HOLE + 1.2);
+    for (const line of lines) {
+      const [first, end] = [line.letters[0], line.letters[line.letters.length - 1]];
+      if (first.left > beside) line.gaps.push({ before: 0, x: first.left - size * HOLE });
+      line.letters.forEach((letter, i) => {
+        const previous = line.letters[i - 1];
+        if (previous && previous.element.parentElement !== letter.element.parentElement) line.gaps.push({ before: i, x: (previous.right + letter.left) / 2 });
+      });
+      if (width - end.right > beside || !line.gaps.length) line.gaps.push({ before: line.letters.length, x: end.right + size * HOLE });
+    }
+  };
+
   /** Opens the words at the reader. The letters beside the gap squeeze up, so that none of them overlap. */
   const part = (share: number) => {
-    const hole = size * 1.6;
     const reach = (letters[0].bottom - letters[0].top) * 2.4;
-    for (let start = 0; start < letters.length; ) {
-      let end = start;
-      while (end < letters.length && letters[end].top === letters[start].top) end++;
-      const line = letters.slice(start, end);
-      start = end;
+    for (const { letters: line, gap } of lines) {
       const { top, bottom } = line[0];
       const off = Math.max(top - dot.y, dot.y - bottom, 0) / size;
       const open = clamp(2 - off / 1.1);
-      const seam = line.filter(({ left, right }) => (left + right) / 2 < dot.x).length;
-      const edge = seam ? line[seam - 1].right : line[0].left;
       line.forEach((letter, i) => {
-        const way = i < seam ? -1 : 1;
-        const need = Math.max(0, hole + (dot.x - edge) * way) * open;
+        const way = i < gap.before ? -1 : 1;
+        const edge = way < 0 ? line[gap.before - 1].right : (line[gap.before]?.left ?? 0);
+        const need = Math.min(reach * 0.55, Math.max(0, size * HOLE + (dot.x - edge) * way)) * open;
         const shift = (x: number) => way * need * Math.exp(-Math.abs(x - edge) / reach);
         const from = letter.from + (shift(letter.left) - letter.from) * share;
         const to = letter.to + (shift(letter.right) - letter.to) * share;
@@ -277,16 +303,42 @@ if (section && stage) {
   /** The nearest place to x that is between two edges, or halfway if there's no room between them. */
   const within = (x: number, [left, right]: number[]) => (left > right ? (left + right) / 2 : Math.min(right, Math.max(left, x)));
 
+  /** Between which words the reader walks at this height, and how strongly that holds them there, from 0 to 1. */
+  const between = (x: number, y: number) => {
+    const [first, end] = [lines[0].letters[0], lines[lines.length - 1].letters[0]];
+    const off = Math.max(first.top - y, y - end.bottom, 0) / size;
+    // Chosen on the way there, and kept once the words have started to open.
+    if (off > 2.4 || !lines[0].gap.x) {
+      let near = x;
+      for (const line of lines) {
+        line.gap = line.gaps.reduce((best, gap) => (Math.abs(gap.x - near) < Math.abs(best.x - near) ? gap : best));
+        near = line.gap.x;
+      }
+    }
+    let at = lines[0].gap.x;
+    lines.forEach(({ letters: [{ top, bottom }], gap }, i) => {
+      const above = lines[i - 1]?.letters[0];
+      if (!above) return;
+      const from = (above.top + above.bottom) / 2;
+      const down = clamp((y - from) / ((top + bottom) / 2 - from));
+      at += (gap.x - at) * down * down * (3 - 2 * down);
+    });
+    return { at, hold: clamp((6 - off) / 3.4) };
+  };
+
   const place = (share: number) => {
     const room = size * 2;
     let x = room + steer * (width - room * 2);
+    const y = Math.max(kerb / 2 + walked * (height - kerb), small && shown.top + size * 1.3);
+    // The large words open between two of them, never in the middle of one, and leave a little room to steer.
+    const { at, hold } = between(x, y);
+    x += (at + Math.max(-1, Math.min(1, (x - at) / width)) * size * 0.8 - x) * hold;
     // There are words at both ends of each pavement, so the dot keeps between them until it's on the road.
     x += (within(x, doors[0]) - x) * (1 - clamp((walked - 0.07) / 0.06));
     x += (within(x, doors[1]) - x) * (1 - clamp((1 - walked - 0.07) / 0.06));
     // While the street is still a phone, the dot stays inside its screen.
     x = within(x, [shown.left + size * 1.6, width - shown.right - size * 1.6]);
     dot.x += (x - dot.x) * share;
-    const y = Math.max(kerb / 2 + walked * (height - kerb), small && shown.top + size * 1.3);
     dot.y += (y - dot.y) * share;
   };
 
@@ -407,6 +459,7 @@ if (section && stage) {
       letter.top = line?.top ?? box.top - corner.top;
       letter.bottom = line?.bottom ?? box.bottom - corner.top;
     }
+    measure();
     you.style.fontSize = `${size / 1.4}px`;
     const edge = (selector: string, side: 'left' | 'right') => section.querySelector(selector)!.getBoundingClientRect()[side] - corner.left;
     doors = [

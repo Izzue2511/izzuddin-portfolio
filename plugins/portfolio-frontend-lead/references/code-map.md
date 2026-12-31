@@ -13,7 +13,7 @@ Read the files each time. Do not rely on a remembered copy.
 | The full-screen street, walked by scrolling | `src/components/Crossing.astro`, `src/scripts/crossing.ts` |
 | Check-in messages arriving with the story | `src/components/Message.astro`, `src/components/pieces/Alert.astro`, `src/scripts/arrivals.ts` |
 | Naming the visitor's app at the end | `src/scripts/yours.ts` |
-| The menu stepping aside while scrolling | `src/scripts/nav.ts` |
+| The menu: scrolls away with the headline, then hides going down and returns going up | `src/scripts/nav.ts` |
 | Rows that scroll sideways: position, arrows and keyboard focus | `src/components/Pager.astro`, `src/scripts/scrollers.ts` |
 | All styles, with tokens at the top | `src/styles/site.css` |
 | Source images | `src/assets/` |
@@ -29,6 +29,9 @@ Live site: https://izzuddin-portfolio.web.app
 - Sections after the street use `content-visibility: auto`. They look empty in full-page screenshots taken without scrolling. Their estimated heights (`--likely` in `site.css`) must stay close to the real ones, or links to a section land in the wrong place. Measure them again after changing a section's content.
 - Two phones look like one at the hand-over: the one beside the list and the one the street draws. They must match in size and place when one replaces the other. `hand-over.ts` works that out, and its timing has to match the overlap of the two sections in the stylesheets.
 - Resize the street's window and the phone's rim with `clip-path`, never with `inset` or `width`. Browsers count those as the page jumping.
+- Every place in the list gets an equal part of the scroll, larger than one click of a mouse wheel, so that none is skipped. Test it with single wheel clicks of 100 px and more, never only with small steps.
+- In the full-size street, the dot passes only between whole words. Splitting a word made the headline look misspelled.
+- The phone's working screens use the class `.card` too. Keep the styles of the cards under "More apps" scoped as `.shelf .card`.
 - A row in the list keeps its height when it is chosen. Without that, the list twitches as scrolling changes the app.
 - The clock over a work screenshot takes its colour from `lightTop` in `src/data/work.ts`, never from the page's theme.
 - Static Astro, no framework runtime. Interaction is plain TypeScript.

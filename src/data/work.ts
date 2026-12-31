@@ -22,7 +22,7 @@ const play = (id: string) => `https://play.google.com/store/apps/details?id=${id
 
 export interface WorkApp {
   name: string;
-  /** Stands out in the list. The others stay small. */
+  /** In the main list. The others are further down the page. */
   lead?: true;
   year: string;
   employer: string;
@@ -73,7 +73,6 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'Hup Soon',
-    lead: true,
     year: '2024–25',
     employer: 'Xeersoft',
     text: 'I built bulk-buy offers, live delivery tracking and e‑wallet payment.',

@@ -98,8 +98,9 @@ nav {
 nav a { padding: 9px 15px; border-radius: 99px; text-decoration: none; }
 nav a:hover { background: var(--white); color: var(--black); }
 nav a:focus-visible { outline-offset: -2px; }
+nav.still { position: absolute; }
 nav.away:not(:focus-within) { translate: 0 -84px; }
-@media (prefers-reduced-motion: no-preference) { nav { transition: translate 0.35s cubic-bezier(0.3, 0, 0.2, 1); } }
+@media (prefers-reduced-motion: no-preference) { nav:not(.still) { transition: translate 0.35s cubic-bezier(0.3, 0, 0.2, 1); } }
 
 /* The phone. Its width comes from --w, and its colour from --tint. */
 .device { --w: min(560px, (100svh - 84px) * 0.452, 26vw); position: relative; }
@@ -161,6 +162,8 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
   /* Pieces are drawn for a phone 393 wide, with 1em as 16. */
   font-size: calc(var(--w) * 0.94 / 393 * 16);
 }
+/* Until a picture arrives, or while scrolling is faster than it's drawn */
+.picture .screen { background: color-mix(in oklab, var(--tint), #000 30%); }
 .screen > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
 /* What the working pieces share: SoloSimple's own colours and shapes */
@@ -182,19 +185,20 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .stage {
   --top: clamp(84px, 11.5svh, 150px);
   --size: min(7.9vw, 17svh);
-  /* What's below the last name, so that it's still halfway up the window when its app opens. */
-  --tail: 45svh;
+  /* How high a name in the list is, and how far there is to scroll once the last one stays halfway up the window. */
+  --row: clamp(96px, 13svh, 200px);
+  --tail: 60svh;
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr);
-  grid-template-rows: repeat(41, max-content) var(--tail);
+  grid-template-rows: repeat(16, max-content) var(--tail);
   column-gap: clamp(28px, 4.6vw, 88px);
   padding: 0 var(--gutter);
   overflow-x: clip;
 }
 /* The street opens over the end of it. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 861px) { .stage { --tail: 108svh; } }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 861px) { .stage { --tail: 148svh; } }
 .group, .row, .app { display: contents; }
 /* One line on each side of the phone */
 .stage > h1 { grid-area: 1 / 1 / auto / -1; display: grid; grid-template-columns: subgrid; padding-top: var(--top); font-size: var(--size); line-height: 0.9; letter-spacing: -0.06em; pointer-events: none; }
@@ -208,31 +212,32 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .group > h2 { margin-top: clamp(44px, 4.4vw, 100px); font-size: clamp(26px, 2.2vw, 56px); line-height: 1.1; letter-spacing: -0.035em; }
 .about-group { max-width: 32em; margin-block: 6px 16px; color: var(--soft); font-size: 0.9em; }
 .pick {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
   align-items: baseline;
-  gap: 12px;
-  padding-block: 0.42em;
+  gap: 2px 16px;
+  height: var(--row);
   border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-  font-size: clamp(18px, 1.25vw, 31px);
-  line-height: 1.4;
-  letter-spacing: -0.015em;
+  line-height: 1.35;
   cursor: pointer;
 }
 .pick input { position: absolute; opacity: 0; }
-/* Holds every row at one height, so the list stays still while scrolling changes the app */
-.pick::before { content: '\200b'; width: 0; margin-right: -12px; }
-.pick .title { white-space: nowrap; }
+/* As high in either typeface, so that the list stays still when an app is chosen */
+.pick .title { --name: clamp(26px, 2.75vw, 74px); height: calc(var(--name) * 1.2); font-size: var(--name); font-weight: 600; line-height: 1.2; letter-spacing: -0.04em; white-space: nowrap; }
 .pick .title, .brief { transition: translate 0.25s; }
-.pick .year { margin-left: auto; font-size: max(14px, 0.8em); letter-spacing: 0; }
-.works { margin-left: auto; padding: 0 10px; border: 1px solid; border-radius: 99px; font-size: max(13px, 0.72em); letter-spacing: 0; }
-/* What to look at first, with the result it had */
-.lead { padding-block: 0.7em; }
-.lead::before, .lead .title { font-size: 1.7em; font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; }
-.brief { font-size: max(15px, 0.85em); font-weight: 500; letter-spacing: 0; }
+.brief { grid-row: 2; }
 .pick:hover :is(.title, .brief) { translate: 8px 0; }
-.pick:has(:checked) .title { font: italic 400 1.5em/0 var(--serif); letter-spacing: -0.01em; }
-.lead:has(:checked) .title { font-size: 2em; }
-.pick:has(:checked) .works { border-color: var(--ink); background: var(--ink); color: var(--page); }
+.pick:has(:checked) .title { font: italic 400 calc(var(--name) * 1.18)/1.017 var(--serif); letter-spacing: -0.015em; }
+/* The last name stays beside the phone until the street covers them both. */
+.last .pick { grid-row: -2 / -1; align-self: start; position: sticky; top: calc(50svh - var(--row) / 2); }
+.last .title { overflow: clip; text-overflow: ellipsis; }
+/* Its heading stays above it. */
+@media (min-width: 861px) {
+  .last { --size-2: clamp(26px, 2.2vw, 56px); --above: calc(var(--size-2) * 1.1 + 12px); --apart: clamp(44px, 4.4vw, 100px); }
+  .last > h2 { grid-row: -2 / -1; align-self: start; position: sticky; top: calc(50svh - var(--row) / 2 - var(--above)); margin-block: var(--apart) calc(var(--row) + 12px); font-size: var(--size-2); }
+  .last .pick { margin-top: calc(var(--apart) + var(--above)); }
+}
 .pick:has(:focus-visible) { outline: 3px solid; outline-offset: -1px; }
 
 .stage .device, .note { display: none; }
@@ -241,7 +246,6 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .stage .device { grid-column: 2; place-items: center; }
 .stage .frame { --held: calc(1 - var(--flat, 0)); transform: perspective(1500px) rotateY(calc(var(--turn, -14deg) * var(--held))) rotateX(calc(var(--lean, 5deg) * var(--held))) scale(calc(1 + (var(--near, 1) - 1) * var(--held))); transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .flat .frame { transition: none; }
-.flat .note { opacity: calc(1 - var(--flat) * 1.8); }
 /* From here the street has the phone. */
 .handed .frame { visibility: hidden; }
 /* Below the headline's second line, which it follows up when the page scrolls. */
@@ -261,6 +265,21 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .note .meta { color: inherit; }
 .note a { display: inline-block; padding-block: 2px; }
 .award { font-weight: 600; }
+
+/* The other apps, small and still: only the top of each phone */
+.archive { padding: clamp(72px, 7vw, 160px) var(--gutter); }
+.archive h2 { font-size: clamp(44px, 6.4vw, 170px); line-height: 0.94; letter-spacing: -0.055em; }
+.archive .about-group { margin-block: 18px clamp(32px, 3.4vw, 76px); font-size: 1em; }
+.shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(40px, 3.6vw, 84px) clamp(16px, 1.6vw, 40px); }
+.shelf .card { font-size: max(15px, 0.86em); line-height: 1.4; }
+.holder { container-type: inline-size; aspect-ratio: 1 / 1.18; margin-bottom: 16px; border-radius: clamp(14px, 1.3vw, 30px); background: color-mix(in oklab, var(--ink) 9%, var(--page)); overflow: clip; }
+.holder .device { --w: 72cqi; display: grid; justify-content: center; padding-top: 13cqi; }
+.holder :is(.edge, .back) { display: none; }
+.holder .front { transform: none; }
+.shelf .card h3 { font-size: 1.36em; line-height: 1.15; letter-spacing: -0.03em; }
+.shelf .card p { margin-top: 6px; }
+.shelf .card .year { margin-top: 2px; }
+.shelf .card a { display: inline-block; padding-block: 2px; }
 
 @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
   /* First it lies on the table and is picked up. After that it turns around, and comes back as the next app. */
@@ -309,19 +328,21 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 }
 
 /* Skip the work for what's below the screen until it's near. The sizes stand in until then. */
-.story, .wall, .about, footer { content-visibility: auto; contain-intrinsic-size: auto var(--likely); }
+.story, .wall, .archive, .about, footer { content-visibility: auto; contain-intrinsic-size: auto var(--likely); }
 .story { --likely: calc(1100px + 50vw); }
 .wall { --likely: calc(300px + 44vw); }
+.archive { --likely: calc(600px + 71vw); }
 .about { --likely: 950px; }
 footer { --likely: calc(100svh - 12vw); }
 @media (max-width: 860px) {
   .story { --likely: 2200px; }
   .wall { --likely: 1500px; }
+  .archive { --likely: 920px; }
   .about { --likely: 1420px; }
   footer { --likely: 740px; }
 }
 /* A link to a part of the page needs the real sizes, or it lands in the wrong place. */
-:root:has(:target) :is(.group, .story, .wall, .about, footer) { content-visibility: visible; }
+:root:has(:target) :is(.group, .story, .wall, .archive, .about, footer) { content-visibility: visible; }
 
 /* One decision, told in full, at night. The phone beside it receives what each step sends. */
 .story { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 clamp(32px, 5.4vw, 130px); padding: clamp(88px, 8vw, 180px) var(--gutter); background: #0d1f19; color: var(--white); overflow: clip; }
@@ -414,7 +435,8 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .note h3 { font-size: 24px; }
   .note p { margin-top: 6px; font-size: 15px; }
   .result b { display: inline; font-size: 1.6em; }
-  .brief { display: none; }
+  .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .archive { --likely: calc(1100px + 103vw); }
 }
 @media (max-width: 860px) {
   nav { font-size: 14px; }
@@ -428,9 +450,11 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   /* The heading and its arrows share a line, and what's about the group goes below, so that the phones come first. */
   .group { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; margin-top: 48px; }
   .opening + .group { margin-top: 16px; }
+  .archive { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 72px 0 64px; }
+  .archive h2 { margin-left: var(--gutter); font-size: clamp(32px, 11vw, 72px); }
+  .archive .about-group { order: 1; margin: 10px var(--gutter) 0; font-size: 16px; }
   .row, .about-group { grid-column: 1 / -1; }
   .group + .group { content-visibility: auto; contain-intrinsic-size: auto 960px; }
-  .group + .group + .group { contain-intrinsic-size: auto 870px; }
   .group > h2 { margin: 0 0 0 var(--gutter); font-size: clamp(25px, 8.6vw, 60px); line-height: 1; letter-spacing: -0.05em; }
   .group > .about-group { order: 1; margin: 6px var(--gutter) 0; font-size: 16px; }
   .pager { display: flex; align-items: center; gap: 8px; margin-right: var(--gutter); }
@@ -438,6 +462,7 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .pager button { width: 44px; height: 44px; padding: 0; border: 1px solid; border-radius: 50%; background: none; color: inherit; font: inherit; font-size: 20px; cursor: pointer; }
   .pager button:disabled { opacity: 0.35; cursor: default; }
   .row { display: flex; align-items: stretch; gap: 12px; padding: 4px var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); }
+  .shelf .card { flex: none; width: min(56vw, 250px); scroll-snap-align: start; }
   .app { position: relative; flex: none; display: flex; flex-direction: column; width: min(80vw, 350px); padding: 26px 0 24px; border-radius: 34px; background: color-mix(in oklab, var(--tint) var(--glow), var(--page)); scroll-snap-align: start; }
   /* The free place is at the end of the page as well. */
   .pick, .room, .last { display: none; }
@@ -501,7 +526,7 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
   /* Each phone turns to face the reader as it's swiped into place. */
   @supports (animation-timeline: view()) {
-    .row .body { animation: face linear both; }
+    .app .body { animation: face linear both; }
     /* On its own, because the minifier would fold it into the line above, which browsers reject. */
     .row .app .body { animation-timeline: view(inline); }
     @keyframes face {
