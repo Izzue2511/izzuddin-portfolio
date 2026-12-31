@@ -24,9 +24,11 @@ export interface WorkApp {
   name: string;
   /** In the main list. The others are further down the page. */
   lead?: true;
+  /** One of the large ones further down the page. The rest are in a plain list. */
+  large?: true;
   year: string;
   employer: string;
-  /** The number to show large, if there is one. It reads as one line with the result. */
+  /** What to show large, if anything: a number or a few words. It reads as one line with the result. */
   figure?: string;
   /** A result, or what changed. */
   result?: string;
@@ -99,8 +101,10 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'XiClock',
+    large: true,
     year: '2024–25',
     employer: 'Xeersoft',
+    figure: 'Phone and web',
     text: 'Staff attendance. I designed and built sign-in, the monthly record each person sees, and the admin side for phone and web.',
     icon: xiClockIcon,
     image: xiClock,
@@ -110,6 +114,7 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'XiMobile',
+    large: true,
     year: '2023–24',
     employer: 'Xeersoft',
     figure: '20%',
@@ -126,7 +131,6 @@ export const workApps: WorkApp[] = [
     name: 'Apple Baby House',
     year: '2023–24',
     employer: 'Xeersoft',
-    result: 'Browse before you join',
     text: 'I added a guest login so parents can look around first, and made sure orders paid fully by voucher go through correctly.',
     icon: appleBabyHouseIcon,
     image: appleBabyHouse,

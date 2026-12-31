@@ -45,8 +45,20 @@ const LANES = 8;
 const SIDE = LANES / 2;
 const TRAIL = 26;
 const STEP = 1 / 60;
+/** How often at most the riders are moved off each other for one picture. */
+const ROUNDS = 10;
+/** How fast at most, in dot sizes per second: moved out of the way, and steering by themselves. */
+const DART = 30;
+const SWERVE = 11;
 /** How far the large words keep from the middle of the dot, in dot sizes. */
 const HOLE = 1.9;
+/** How far the line through a scooter keeps from the middle of the dot, and from the same line in another scooter. */
+const CLEAR = 1.72;
+const APART = 1;
+/** A scooter is as good as three circles in a row. These are their places along it. */
+const CIRCLES = [-0.65, 0, 0.65];
+/** How high the phone's status bar is, in its own letter size. */
+const BAR = 2.7;
 const calmly = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -79,6 +91,9 @@ if (section && stage) {
   let start: ReturnType<typeof locate> = null;
   /** How much of the window the street has. */
   let shown = FULL;
+  /** How much of the phone's status bar is there, and the letter size in it. */
+  let bar = 0;
+  let em = 16;
   let [width, height, kerb, median, size] = [0, 0, 0, 0, 0];
   let [frame, last, sampled, settled] = [0, 0, 0, 0];
   /** The space between the words on each pavement: where the reader sets off, and where they arrive. */
@@ -110,7 +125,8 @@ if (section && stage) {
         if (rider.lane < start || rider.lane >= start + SIDE) continue;
         const lane = rider.lane - start;
         const ahead = ((rider.x - dot.x) * rider.way) / size;
-        if (Math.abs(ahead) > 8) rider.side = lane < above ? -1 : 1;
+        const full = rider.side < 0 ? !above : above === SIDE;
+        if (Math.abs(ahead) > 8 || (full && Math.abs(ahead) > 3)) rider.side = lane < above ? -1 : 1;
         else if (Math.abs(ahead) < 2.5 && Math.abs(rider.y - dot.y) > size) rider.side = rider.y < dot.y ? -1 : 1;
         const base = middle(rider.lane);
         const rank = Math.max(0, rider.side < 0 ? above - 1 - lane : lane - above);
@@ -144,44 +160,75 @@ if (section && stage) {
     }
   };
 
-  /** Moves riders off the reader and off each other. Each is three circles in a row, turned the way they are heading. */
-  const untangle = () => {
-    const apart = size * 0.98;
-    const most = size * 0.12;
-    const busy = riders.filter((rider) => Math.abs(rider.x - dot.x) < size * 14);
-    for (let round = 0; round < 3; round++) {
-      busy.forEach((one, i) => {
-        const [top, bottom] = bounds(one.lane).map((edge, side) => edge + size * (side ? -0.65 : 0.65));
-        let [close, offX, offY] = [size * 1.6, 0, 0];
-        for (const a of [-0.65, 0, 0.65]) {
-          const x = one.x - dot.x + a * Math.cos(one.turn) * size;
-          const y = one.y - dot.y + a * Math.sin(one.turn) * size;
-          const distance = Math.hypot(x, y) || 0.01;
-          if (distance < close) [close, offX, offY] = [distance, x / distance, y / distance];
-        }
-        const shove = Math.min(most * 1.5, size * 1.6 - close);
-        one.x += offX * shove;
-        one.y = Math.min(bottom, Math.max(top, one.y + offY * shove));
-        for (const two of busy.slice(i + 1)) {
-          if (one.way !== two.way || Math.abs(one.x - two.x) > size * 2.4 || Math.abs(one.y - two.y) > size * 1.8) continue;
-          let [near, awayX, awayY] = [apart, 0, 0];
-          for (const a of [-0.65, 0, 0.65]) {
-            for (const b of [-0.65, 0, 0.65]) {
+  /**
+   * Moves riders off each other and off the reader. Going sideways comes first. Where the pavement or the words are
+   * in the way of that, they make room along the road instead, the one in front forwards and the other one back.
+   */
+  const untangle = (seconds: number) => {
+    const places = riders.map(({ x, y }) => [x, y]);
+    const [clear, apart] = [size * CLEAR, size * APART];
+    const edges = [0, SIDE].map((lane) => bounds(lane).map((edge, side) => edge + size * (side ? -0.65 : 0.65)));
+    const keep = (rider: Rider, y: number) => {
+      const [top, bottom] = edges[rider.lane < SIDE ? 0 : 1];
+      return Math.min(bottom, Math.max(top, y));
+    };
+    for (let round = 0; round < ROUNDS; round++) {
+      let calm = true;
+      for (let i = 0; i < riders.length; i++) {
+        const one = riders[i];
+        for (let j = i + 1; j < riders.length; j++) {
+          const two = riders[j];
+          if (one.way !== two.way || Math.abs(one.x - two.x) > size * 2.4 || Math.abs(one.y - two.y) > size * 2) continue;
+          let [near, offX, offY] = [apart, 0, 0];
+          for (const a of CIRCLES) {
+            for (const b of CIRCLES) {
               const x = two.x - one.x + (b * Math.cos(two.turn) - a * Math.cos(one.turn)) * size;
               const y = two.y - one.y + (b * Math.sin(two.turn) - a * Math.sin(one.turn)) * size;
-              const distance = Math.hypot(x, y) || 0.01;
-              if (distance < near) [near, awayX, awayY] = [distance, x / distance, y / distance];
+              const distance = Math.hypot(x, y);
+              if (distance < near) [near, offX, offY] = [distance, x, y];
             }
           }
-          if (near === apart) continue;
-          const push = Math.min(most, (apart - near) / 2);
-          one.x -= awayX * push;
-          two.x += awayX * push;
-          one.y = Math.min(bottom, Math.max(top, one.y - awayY * push));
-          two.y = Math.min(bottom, Math.max(top, two.y + awayY * push));
+          if (near > apart - 0.5) continue;
+          calm = false;
+          const push = ((apart - near) / 2) * (near ? offY / near : 1);
+          const before = two.y - one.y;
+          one.y = keep(one, one.y - push);
+          two.y = keep(two, two.y + push);
+          const left = offY + two.y - one.y - before;
+          const front = two.x > one.x ? 1 : -1;
+          const along = Math.max(0, Math.sqrt(Math.max(0, apart ** 2 - left ** 2)) - offX * front) / 2;
+          one.x -= along * front;
+          two.x += along * front;
         }
-      });
+      }
+      for (const rider of riders) {
+        if (Math.abs(rider.x - dot.x) > size * 3) continue;
+        let [near, offX, offY] = [clear, 0, 0];
+        for (const a of CIRCLES) {
+          const x = rider.x - dot.x + a * Math.cos(rider.turn) * size;
+          const y = rider.y - dot.y + a * Math.sin(rider.turn) * size;
+          const distance = Math.hypot(x, y);
+          if (distance < near) [near, offX, offY] = [distance, x, y];
+        }
+        if (near > clear - 0.5) continue;
+        calm = false;
+        const before = rider.y;
+        rider.y = keep(rider, rider.y + (clear - near) * (near ? offY / near : 1));
+        const left = offY + rider.y - before;
+        const front = rider.x > dot.x ? 1 : -1;
+        rider.x += Math.max(0, Math.sqrt(Math.max(0, clear ** 2 - left ** 2)) - offX * front) * front;
+      }
+      if (calm) break;
     }
+    // Quick, but never a jump.
+    const most = size * DART * seconds;
+    riders.forEach((rider, i) => {
+      const [x, y] = places[i];
+      const far = Math.hypot(rider.x - x, rider.y - y);
+      if (far <= most) return;
+      rider.x = x + ((rider.x - x) * most) / far;
+      rider.y = y + ((rider.y - y) * most) / far;
+    });
   };
 
   /** Each letter on its own, so that the words can open where the reader walks. Read aloud, they stay whole. */
@@ -271,20 +318,27 @@ if (section && stage) {
     small = 1 - grown;
 
     stage.style.setProperty('--flat', flat.toFixed(4));
+    stage.style.setProperty('--gone', (wide ? open : 0).toFixed(3));
     stage.classList.toggle('flat', flat > 0);
     stage.classList.toggle('handed', wide && grown > 0);
     if (wide && flat > 0) start ??= locate(width, height);
     const rest = { top: height * 0.08, bottom: height * 0.08, left: 0, right: 0, round: height * 0.054 };
     rest.left = rest.right = Math.max(width * 0.04, width / 2 - height * 0.193);
     const { screen, icon, rim } = (wide && start) || { screen: rest, icon: rest, rim: height * 0.0135 };
-    shown = mix(screen, FULL, grown);
     // It opens the way an app does: out of its icon, fast at first.
-    const { top, right, bottom, left, round } = open < 1 ? mix(icon, screen, 1 - (1 - open) ** 3) : shown;
+    shown = open < 1 ? mix(icon, screen, 1 - (1 - open) ** 3) : mix(screen, FULL, grown);
+    const { top, right, bottom, left, round } = shown;
     const set = (name: string, value: string) => scene.style.setProperty(name, value);
     const cut = (sides: number[], corner: number) => `inset(${sides.map((side) => `${side.toFixed(1)}px`).join(' ')} round ${corner.toFixed(1)}px)`;
     set('--clip', cut([top, right, bottom, left], round));
     set('--seen', clamp(open * 6).toFixed(3));
     set('--grown', grown.toFixed(4));
+    // The phone keeps its clock and its battery until the street outgrows it.
+    em = ((width - screen.left - screen.right) / 393) * 16;
+    bar = clamp(open * 3 - 2) * clamp(1 - grown * 5);
+    set('--bar', bar.toFixed(3));
+    set('--em', `${em.toFixed(2)}px`);
+    for (const [name, side] of [['--down', top], ['--in', left], ['--back', -right]] as const) set(name, `${side.toFixed(1)}px`);
     set('--fit', (1 - (left + right) / width).toFixed(4));
     set('--aside', `${((left - right) / 2).toFixed(1)}px`);
     // The phone around it, which takes the place of the one beside the list. Its edges are cut out rather than resized, because browsers count a box that resizes as the page jumping.
@@ -329,7 +383,7 @@ if (section && stage) {
   const place = (share: number) => {
     const room = size * 2;
     let x = room + steer * (width - room * 2);
-    const y = Math.max(kerb / 2 + walked * (height - kerb), small && shown.top + size * 1.3);
+    const y = Math.max(kerb / 2 + walked * (height - kerb), small && shown.top + bar * BAR * em + size);
     // The large words open between two of them, never in the middle of one, and leave a little room to steer.
     const { at, hold } = between(x, y);
     x += (at + Math.max(-1, Math.min(1, (x - at) / width)) * size * 0.8 - x) * hold;
@@ -345,6 +399,7 @@ if (section && stage) {
   const move = (seconds: number) => {
     place(1 - Math.exp(-seconds * 9));
     const swerve = 1 - Math.exp(-seconds * 11);
+    const aside = size * SWERVE * seconds;
     const beyond = size * 9;
     sampled += seconds;
     plan();
@@ -353,14 +408,15 @@ if (section && stage) {
     if (sample) sampled %= STEP;
     for (const rider of riders) {
       if (playing) rider.x += rider.way * rider.speed * rider.pace * size * seconds;
-      rider.y += (rider.aim - rider.y) * swerve;
+      const across = (rider.aim - rider.y) * swerve;
+      rider.y += Math.max(-aside, Math.min(aside, across));
       if (rider.way * (rider.x - width / 2) > width / 2 + beyond) {
         rider.x -= rider.way * (width + beyond * 2);
         rider.y = middle(rider.lane);
         rider.trail = [];
       }
     }
-    untangle();
+    untangle(seconds);
     for (const rider of riders) {
       const from = rider.trail[rider.trail.length - 4] ?? { x: rider.x - rider.way, y: rider.y };
       rider.turn = Math.max(-0.6, Math.min(0.6, Math.atan2(rider.y - from.y, Math.abs(rider.x - from.x) || 1))) * rider.way;
@@ -377,9 +433,12 @@ if (section && stage) {
   const draw = () => {
     c.clearRect(0, 0, width, height);
     c.fillStyle = '#ffffff';
+    const words = [(height - median) / 2 - size * 0.24, (height + median) / 2 + size * 0.24];
+    c.globalAlpha = 0.5;
     steps.forEach((step, i) => {
       if (step.y > Math.min(dot.y - size * 0.9, height - kerb)) return;
-      c.globalAlpha = step.y < kerb ? 0 : 0.5;
+      // None on the pavement, and none on the words.
+      if (step.y < kerb || (step.y > words[0] && step.y < words[1])) return;
       c.beginPath();
       c.ellipse(step.x + (i % 2 ? 1 : -1) * size * 0.3, step.y, size * 0.13, size * 0.24, 0, 0, Math.PI * 2);
       c.fill();
@@ -413,7 +472,12 @@ if (section && stage) {
       c.restore();
     }
 
-    you.style.transform = `translate(${(dot.x - size).toFixed(1)}px, ${(dot.y - size).toFixed(1)}px) scale(${(1 - small * 0.55).toFixed(3)})`;
+    // While the street is still a phone, the whole dot has to be on its screen, however fast it opens.
+    const scale = 1 - small * 0.55;
+    const ring = size * 1.24 * scale;
+    const x = small ? within(dot.x, [shown.left + ring, width - shown.right - ring]) : dot.x;
+    const y = small ? within(dot.y, [shown.top + ring, height - shown.bottom - ring]) : dot.y;
+    you.style.transform = `translate(${(x - size).toFixed(1)}px, ${(y - size).toFixed(1)}px) scale(${scale.toFixed(3)})`;
   };
 
   const tick = (now: number) => {

@@ -150,7 +150,9 @@ export interface Project {
   name: string;
   year: number;
   text: string;
-  award?: string;
+  /** What to show large. It reads as one line with the result, and puts the project with the large ones. */
+  figure?: string;
+  result?: string;
   stack: string;
   image: ImageMetadata;
   alt: string;
@@ -164,7 +166,8 @@ export const projects: Project[] = [
     name: 'MechanicPro',
     year: 2023,
     text: 'Fair prices and honest advice for car repairs, designed with my university team.',
-    award: 'Gold Medal and third prize, Virtual Asia Innovation Show 2023',
+    figure: 'Gold Medal',
+    result: 'and third prize, Virtual Asia Innovation Show 2023',
     stack: 'Figma prototype',
     image: mechanicPro,
     alt: 'The MechanicPro home screen, with repair services to choose from and workshops nearby.',

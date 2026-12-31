@@ -5,8 +5,8 @@ Portfolio website of Mohamad Izzuddin, mobile app developer. One static page, bu
 and four pieces of SoloSimple really work on its screen. On larger screens, scrolling through the list opens
 its eight places in order. After the last one, the same phone opens a street, grows until it fills the whole screen, and scrolling
 walks the visitor across. The last free place on the phone is for the
-visitor's app, and at the end they can name it. The other apps are further down, under "More apps". It takes
-18 KB of JavaScript (7 KB compressed) and no library. Apps can be picked and
+visitor's app, and at the end they can name it. The other apps are further down, under "More apps": three large ones, then a plain list. It takes
+19 KB of JavaScript (8 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
 
 ## Run it
@@ -35,7 +35,8 @@ so an older Node on the computer still works.
   was recoloured to the section's dark green in `src/styles/site.css`, so change both together
 - **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
   screenshot is light, so that the clock drawn over it is dark. `lead: true` puts it in the main list. The others
-  go under "More apps"
+  go under "More apps": `large: true` gives an app one of the large pictures there, and it then needs a `figure`,
+  a number or a few words. The rest are a plain list
 - **App icons on the last home screen:** `src/assets/icons/`, 200 × 200
 - **Everything else on the page:** `src/pages/index.astro`
 - **The phone:** `src/components/Device.astro`. How scrolling picks an app, and how the

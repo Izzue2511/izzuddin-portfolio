@@ -18,17 +18,22 @@ import Page from '../layouts/Page.astro';
 
 /** The phone stays with the apps to try, the strongest from work and the visitor's. The rest are further down. */
 const main = { pieces: pieces.filter((entry) => entry.piece), work: workApps.filter((app) => app.lead) };
-const more = [
-  ...pieces.filter((entry) => !entry.piece).map(({ image, ...entry }) => ({ ...entry, image: image!, year: 'Now', result: '', meta: 'SoloSimple' })),
-  ...workApps.filter((app) => !app.lead).map((app) => ({ ...app, result: [app.figure, app.result].filter(Boolean).join(' '), meta: app.employer })),
-  ...projects.map((project) => ({ ...project, result: project.award, meta: `Student work. ${project.stack}` })),
+const student = projects.map((project) => ({ ...project, meta: `Student work. ${project.stack}` }));
+const others = workApps.filter((app) => !app.lead).map((app) => ({ ...app, meta: app.employer }));
+/** The ones with something to show large. */
+const large = [...student.filter((project) => project.figure), ...others.filter((app) => app.large).reverse()];
+const rest = [
+  ...pieces.filter((entry) => !entry.piece).map(({ image, ...entry }) => ({ ...entry, image: image!, year: 'Now', meta: 'SoloSimple' })),
+  ...others.filter((app) => !app.large),
+  ...student.filter((project) => !project.figure),
 ];
 
 const working = { price: Price, driver: Driver, phrase: Phrase, checkin: CheckIn };
 /** How wide a screen is drawn: beside the list on large windows, in a row to swipe on small ones. */
 const sizes = '(max-width: 860px) 264px, 26vw';
-/** The same pictures again, on the small phones further down. */
-const small = '(max-width: 860px) 190px, (max-width: 1100px) 16vw, 11vw';
+/** On the phones further down, and in the list below them. */
+const medium = '(max-width: 860px) 230px, 21vw';
+const small = '(max-width: 860px) 64px, 11vw';
 
 const title = `${profile.name}, mobile app developer`;
 const description =
@@ -219,21 +224,42 @@ const structuredData = {
 
     <section class="archive" id="more" aria-labelledby="more-title">
       <h2 id="more-title">More apps</h2>
-      <p class="about-group">Newest first, back to the student work that came before my first job.</p>
-      <Pager count={more.length} of="More apps" />
-      <div class="row shelf" tabindex="0" role="group" aria-label="More apps">
+      <Pager count={large.length} of="More apps" />
+      <div class="row tiles" tabindex="0" role="group" aria-label="More apps">
         {
-          more.map((app) => (
-            <article class="card" style={`--tint: ${app.tint}`}>
-              <div class="holder">
-                <Device picture>
-                  <Image src={app.image} alt={app.alt ?? ''} widths={[160, 320, 480].filter((width) => width <= app.image.width)} sizes={small} />
-                  {'icon' in app && <p class:list={['status', { dark: app.lightTop }]} aria-hidden="true"><span class="clock">9:41</span><i></i></p>}
-                </Device>
+          large.map((app) => (
+            <article class="feature" style={`--tint: ${app.tint}`}>
+              <h3>{app.name}</h3>
+              <p class="claim">
+                <b class:list={{ short: app.figure!.length < 5 }}>{app.figure}</b> {app.result}
+              </p>
+              <div>
+                <p>{app.text}</p>
+                <p class="meta">
+                  {app.year}. {app.meta}
+                  {'url' in app && app.url && (
+                    <>
+                      <br />
+                      <a href={app.url} aria-label={`${app.name} on Google Play`}>Google Play</a>, {app.downloads} downloads
+                    </>
+                  )}
+                </p>
               </div>
+              <Device picture>
+                <Image src={app.image} alt={app.alt} widths={[240, 480, app.image.width].filter((width) => width <= app.image.width)} sizes={medium} />
+                {'icon' in app && <p class:list={['status', { dark: app.lightTop }]} aria-hidden="true"><span class="clock">9:41</span><i></i></p>}
+              </Device>
+            </article>
+          ))
+        }
+      </div>
+      <p class="about-group">The rest, newest first, back to the student work that came before my first job.</p>
+      <ul class="rest">
+        {
+          rest.map((app) => (
+            <li>
               <h3>{app.name}</h3>
               <p class="year">{app.year}</p>
-              {app.result && <p class="award">{app.result}</p>}
               <p>{app.text}</p>
               <p class="meta">
                 {app.meta}
@@ -244,10 +270,13 @@ const structuredData = {
                   </>
                 )}
               </p>
-            </article>
+              <div class="peek">
+                <Image src={app.image} alt={app.alt ?? ''} widths={[160, 320, 480].filter((width) => width <= app.image.width)} sizes={small} />
+              </div>
+            </li>
           ))
         }
-      </div>
+      </ul>
     </section>
 
     <section class="about" id="about" aria-labelledby="about-title">
