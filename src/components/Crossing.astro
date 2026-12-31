@@ -12,7 +12,7 @@
       <div class="kerb near">
         <p class="how"><span>Scroll to walk.</span> <span>Move to steer.</span></p>
       </div>
-      <h2 id="crossing"><span class="sign">Slow and steady.</span> <span class="island">They’ll go <em>around</em> you.</span></h2>
+      <h2 id="crossing"><span class="sign">Slow and steady.</span> <span class="island"><span class="fit">They’ll go <em>around</em> you.</span></span></h2>
       <div class="kerb far">
         <p class="sign">You made it.</p>
         <button type="button" hidden>Stop the traffic</button>
@@ -41,6 +41,8 @@
   h2 { font-size: min(8.9vw, 25svh); letter-spacing: normal; }
   h2 .sign { position: absolute; z-index: 2; top: 0; left: var(--gutter); line-height: 13svh; }
   .island { position: absolute; z-index: 2; inset: 50% 0 auto; translate: 0 -50%; padding: 0.13em var(--gutter) 0.19em; border-block: 2px solid #ffffff40; line-height: 0.95; letter-spacing: -0.048em; color: #f3f2ee; }
+  /* While the street is still a phone, the words are small enough to fit its screen. */
+  .fit { display: block; transform: scale(var(--fit, 1)); }
   /* The script takes the words apart, so that each letter can step aside. */
   .island :global(.word) { display: inline-block; white-space: nowrap; }
   .island :global(.letter) { display: inline-block; transform-origin: 0 50%; }
@@ -54,9 +56,9 @@
     .crossing { height: 340svh; }
     .scene { --grown: 0; }
     .how { display: block; }
-    /* The words are painted on once there's room for them. */
-    h2, .how, button { opacity: calc((var(--grown) - 0.93) * 15); }
-    .scene:has(:focus-visible) { --grown: 1 !important; }
+    /* The pavements say what to do once there's room for it. */
+    h2 .sign, .how, button { opacity: calc((var(--grown) - 0.93) * 15); }
+    .scene:has(:focus-visible) { --grown: 1 !important; --fit: 1 !important; }
     .far .sign { opacity: 0; translate: 0 0.3em; transition: opacity 0.35s, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .made .far .sign { opacity: 1; translate: none; }
   }

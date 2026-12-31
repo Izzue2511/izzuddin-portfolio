@@ -7,10 +7,14 @@ interface Rider {
   side: 1 | -1;
   /** In dot sizes per second, so that small screens feel the same as large ones. */
   speed: number;
+  /** How much of that speed they ride at. Less when the rider ahead is in the way. */
+  pace: number;
   x: number;
   y: number;
   /** Where they want to be: in their lane, or out of it to make room. */
   aim: number;
+  /** How far they lean into a turn, as an angle. */
+  turn: number;
   /** Where the rider has just been, newest last. */
   trail: { x: number; y: number }[];
 }
@@ -36,6 +40,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 const section = document.querySelector<HTMLElement>('.crossing');
 if (section) {
+  const scene = section.querySelector<HTMLElement>('.scene')!;
   const road = section.querySelector<HTMLElement>('.road')!;
   const canvas = section.querySelector('canvas')!;
   const button = section.querySelector('button')!;
@@ -94,16 +99,66 @@ if (section) {
       }
       // Side by side they keep apart from each other as well.
       near.sort((a, b) => a.aim - b.aim || a.lane - b.lane);
-      for (let round = 0; round < 3; round++) {
+      for (let round = 0; round < 6; round++) {
         near.forEach((upper, i) => {
           for (const lower of near.slice(i + 1)) {
             const short = gap - (lower.aim - upper.aim);
-            if (short <= 0 || Math.abs(upper.x - lower.x) > size * 3) continue;
+            if (short <= 0 || Math.abs(upper.x - lower.x) > size * 4) continue;
             upper.aim = Math.max(top, upper.aim - short / 2);
             lower.aim = Math.min(bottom, lower.aim + short / 2);
           }
         });
       }
+      // Where there's no room to be side by side, the one behind holds back.
+      for (const rider of near) {
+        let pace = 1;
+        for (const other of near) {
+          const lead = ((other.x - rider.x) * rider.way) / size;
+          if (other === rider || lead < 0 || lead > 3.6 || Math.abs(other.y - rider.y) > size * 1.05) continue;
+          pace = Math.min(pace, (other.speed / rider.speed) * (0.45 + 0.55 * clamp((lead - 2.2) / 1.4)));
+        }
+        rider.pace += (pace - rider.pace) * 0.12;
+      }
+    }
+  };
+
+  /** Moves riders off the reader and off each other. Each is three circles in a row, turned the way they are heading. */
+  const untangle = () => {
+    const apart = size * 0.98;
+    const most = size * 0.12;
+    const busy = riders.filter((rider) => Math.abs(rider.x - dot.x) < size * 14);
+    for (let round = 0; round < 3; round++) {
+      busy.forEach((one, i) => {
+        const [top, bottom] = bounds(one.lane).map((edge, side) => edge + size * (side ? -0.65 : 0.65));
+        let [close, offX, offY] = [size * 1.6, 0, 0];
+        for (const a of [-0.65, 0, 0.65]) {
+          const x = one.x - dot.x + a * Math.cos(one.turn) * size;
+          const y = one.y - dot.y + a * Math.sin(one.turn) * size;
+          const distance = Math.hypot(x, y) || 0.01;
+          if (distance < close) [close, offX, offY] = [distance, x / distance, y / distance];
+        }
+        const shove = Math.min(most * 1.5, size * 1.6 - close);
+        one.x += offX * shove;
+        one.y = Math.min(bottom, Math.max(top, one.y + offY * shove));
+        for (const two of busy.slice(i + 1)) {
+          if (one.way !== two.way || Math.abs(one.x - two.x) > size * 2.4 || Math.abs(one.y - two.y) > size * 1.8) continue;
+          let [near, awayX, awayY] = [apart, 0, 0];
+          for (const a of [-0.65, 0, 0.65]) {
+            for (const b of [-0.65, 0, 0.65]) {
+              const x = two.x - one.x + (b * Math.cos(two.turn) - a * Math.cos(one.turn)) * size;
+              const y = two.y - one.y + (b * Math.sin(two.turn) - a * Math.sin(one.turn)) * size;
+              const distance = Math.hypot(x, y) || 0.01;
+              if (distance < near) [near, awayX, awayY] = [distance, x / distance, y / distance];
+            }
+          }
+          if (near === apart) continue;
+          const push = Math.min(most, (apart - near) / 2);
+          one.x -= awayX * push;
+          two.x += awayX * push;
+          one.y = Math.min(bottom, Math.max(top, one.y - awayY * push));
+          two.y = Math.min(bottom, Math.max(top, two.y + awayY * push));
+        }
+      });
     }
   };
 
@@ -164,11 +219,15 @@ if (section) {
     }
   };
 
+  /** How far the sides of the small phone's screen are from the sides of the window. */
+  const inset = () => small * Math.max(width * 0.04, width / 2 - height * 0.193);
+
   /** Reads the scroll position: first the phone grows into the street, then the dot walks. */
   const read = () => {
     if (calmly.matches) {
       walked = 0.5;
       small = 0;
+      scene.style.removeProperty('--fit');
       return;
     }
     const box = section.getBoundingClientRect();
@@ -176,7 +235,8 @@ if (section) {
     const travel = box.height / innerHeight - 1;
     const grown = clamp((gone + 0.55) / 0.85);
     small = 1 - grown;
-    road.parentElement!.style.setProperty('--grown', grown.toFixed(4));
+    scene.style.setProperty('--grown', grown.toFixed(4));
+    scene.style.setProperty('--fit', (1 - (inset() * 2) / width).toFixed(4));
     walked = clamp((gone - 0.3) / (travel - 0.45));
     road.classList.toggle('made', walked > 0.95);
   };
@@ -191,7 +251,7 @@ if (section) {
     x += (within(x, doors[0]) - x) * (1 - clamp((walked - 0.07) / 0.06));
     x += (within(x, doors[1]) - x) * (1 - clamp((1 - walked - 0.07) / 0.06));
     // While the street is still a phone, the dot stays inside its screen.
-    const side = small * Math.max(width * 0.04, width / 2 - height * 0.193) + size * 1.6;
+    const side = inset() + size * 1.6;
     x = within(x, [side, width - side]);
     dot.x += (x - dot.x) * share;
     // On the small phone only the lower part of the pavement shows, so the dot waits there.
@@ -208,13 +268,18 @@ if (section) {
     const sample = sampled >= STEP;
     if (sample) sampled %= STEP;
     for (const rider of riders) {
-      if (playing) rider.x += rider.way * rider.speed * size * seconds;
+      if (playing) rider.x += rider.way * rider.speed * rider.pace * size * seconds;
       rider.y += (rider.aim - rider.y) * swerve;
       if (rider.way * (rider.x - width / 2) > width / 2 + beyond) {
         rider.x -= rider.way * (width + beyond * 2);
         rider.y = middle(rider.lane);
         rider.trail = [];
       }
+    }
+    untangle();
+    for (const rider of riders) {
+      const from = rider.trail[rider.trail.length - 4] ?? { x: rider.x - rider.way, y: rider.y };
+      rider.turn = Math.max(-0.6, Math.min(0.6, Math.atan2(rider.y - from.y, Math.abs(rider.x - from.x) || 1))) * rider.way;
       if (!sample) continue;
       rider.trail.push({ x: rider.x, y: rider.y });
       if (rider.trail.length > TRAIL) rider.trail.shift();
@@ -238,7 +303,7 @@ if (section) {
     c.globalAlpha = 1;
 
     const half = size * 0.45;
-    for (const { x, y, way, trail } of riders) {
+    for (const { x, y, way, turn, trail } of riders) {
       const colour = way < 0 ? '217, 242, 139' : '255, 178, 92';
       const tail = trail[0];
       if (tail && Math.abs(x - tail.x) > 2) {
@@ -254,10 +319,9 @@ if (section) {
         for (let i = trail.length - 1; i > 0; i--) c.lineTo(trail[i].x, trail[i].y + (half * i) / TRAIL);
         c.fill();
       }
-      const from = trail[trail.length - 4] ?? { x: x - way, y };
       c.save();
       c.translate(x, y);
-      c.rotate(Math.max(-0.6, Math.min(0.6, Math.atan2(y - from.y, Math.abs(x - from.x) || 1))) * way);
+      c.rotate(turn);
       c.fillStyle = `rgb(${colour})`;
       c.beginPath();
       c.roundRect(-size * 1.1, -half, size * 2.2, half * 2, half);
@@ -297,6 +361,8 @@ if (section) {
     kerb = section.querySelector<HTMLElement>('.kerb')!.offsetHeight;
     median = island.offsetHeight;
     size = Math.min(34, Math.max(17, Math.min(width, height) * 0.03));
+    // The letters are measured at their full size.
+    scene.style.setProperty('--fit', '1');
     for (const letter of letters) letter.element.style.transform = '';
     const corner = road.getBoundingClientRect();
     for (const letter of letters) {
@@ -319,7 +385,7 @@ if (section) {
       const lane = i % LANES;
       const spot = (Math.floor(i / LANES) + ((lane * 37) % 100) / 100 + (((i * 61) % 100) / 100 - 0.5) * 0.35) / each;
       const x = -beyond + (((spot % 1) + 1) % 1) * (width + beyond * 2);
-      return { lane, way: lane < SIDE ? -1 : 1, side: 1, speed: 7.5 + ((lane * 3) % 4) * 1.3, x, y: middle(lane), aim: middle(lane), trail: [] };
+      return { lane, way: lane < SIDE ? -1 : 1, side: 1, speed: 7.5 + ((lane * 3) % 4) * 1.3, pace: 1, x, y: middle(lane), aim: middle(lane), turn: 0, trail: [] };
     });
     steps = [];
     read();

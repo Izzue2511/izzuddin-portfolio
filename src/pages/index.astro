@@ -54,8 +54,8 @@ const structuredData = {
       <h1><span>Pick an app.</span> <em>Pick it up.</em></h1>
       <div class="opening">
         <p>
-          I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. This phone holds what I’ve built.
-          Five pieces of it really work here, so use them.
+          I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. This phone holds my apps, and five pieces
+          of them really work.
         </p>
       </div>
 
@@ -167,7 +167,7 @@ const structuredData = {
         <h2 id="next">Next</h2>
         <p class="about-group">There’s one place left on the phone.</p>
         <div class="row">
-          <article class="app" style="--tint: #a9a4ff">
+          <article class="app" style="--tint: #c4e070">
             <label class="pick lead">
               <input type="radio" name="app" />
               <span class="title" data-yours>Your app</span>
@@ -198,8 +198,8 @@ const structuredData = {
             attempts.map(({ title, text, outcome, message }) => (
               <li class="step" data-step>
                 <h3>{title}</h3>
-                <p>{text}</p>
                 <span class="outcome">{outcome}</span>
+                <p>{text}</p>
                 <div class="bubble"><Message message={message} timed /></div>
               </li>
             ))
@@ -210,11 +210,10 @@ const structuredData = {
           <p>{rule.text}</p>
           <div class="bubble"><Message message={rule.message} timed /></div>
         </div>
-        <p>
-          It has a cost. Many Malaysians use WhatsApp, not Telegram. But WhatsApp’s service for businesses usually
-          charges for each message, which doesn’t fit a free beta.
+        <p class="aside">
+          Many Malaysians use WhatsApp instead, but it usually charges businesses for each message, which doesn’t fit a
+          free beta. The name, date and times here are examples. The words are what the server really sends.
         </p>
-        <p class="aside">The name, date and times are examples. The words are what the server really sends.</p>
       </div>
       <figure aria-label="The trusted contact’s phone">
         <Device><Alert /></Device>
@@ -242,7 +241,7 @@ const structuredData = {
     <section class="about" id="about" aria-labelledby="about-title">
       <Image
         src={portrait}
-        alt="Portrait of Mohamad Izzuddin in a black jacket, against a dark red background."
+        alt="Portrait of Mohamad Izzuddin in a black jacket, against a dark green background."
         widths={[480, 960, 1440]}
         sizes="(max-width: 860px) 100vw, max(62vw, 100svh)"
       />
@@ -256,22 +255,19 @@ const structuredData = {
           Until September 2026 I volunteered with Impian Kencana, which coaches teenagers from difficult
           backgrounds. I also play video games.
         </p>
+        <ul>
+          {
+            history.map((entry) => (
+              <li>
+                <span>{entry.year}</span>
+                <p>
+                  <strong>{entry.what}</strong> {entry.detail}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
       </div>
-    </section>
-
-    <section class="record" aria-labelledby="record">
-      <h2 id="record">So far</h2>
-      <ul>
-        {
-          history.map((entry) => (
-            <li>
-              <span class="year">{entry.year}</span>
-              <strong>{entry.what}</strong>
-              <span>{entry.detail}</span>
-            </li>
-          ))
-        }
-      </ul>
     </section>
 
     <section class="questions" aria-labelledby="ask">

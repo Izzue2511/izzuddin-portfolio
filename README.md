@@ -1,10 +1,10 @@
 # izzuddin-portfolio
 
 Portfolio website of Mohamad Izzuddin, mobile app developer. One static page, built with
-[Astro](https://astro.build). The idea: "Pick an app. Pick it up." One phone holds every app he has built,
+[Astro](https://astro.build). The idea: "Pick an app. Pick it up." One phone holds the apps,
 and five pieces of SoloSimple really work on its screen. Once, the phone grows until its street fills the
 whole screen, and scrolling walks the visitor across. The last free place on the phone is for the
-visitor's app, and at the end they can name it. It takes 14 KB of JavaScript (6 KB compressed) and no library. Apps can be picked and
+visitor's app, and at the end they can name it. It takes 15 KB of JavaScript (6 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
 
 ## Run it
@@ -29,8 +29,8 @@ so an older Node on the computer still works.
 
 - **Name, email, links and the questions with answers:** `src/data/profile.ts`
 - **SoloSimple's moments, facts and check-in story, and student projects:** `src/data/projects.ts`
-- **Your photo:** `src/assets/profile/izzuddin.webp`, shown across the whole "About" section. The section's
-  dark red in `src/styles/site.css` matches the photo's background, so change both together
+- **Your photo:** `src/assets/profile/izzuddin.webp`, shown across the whole "About" section. Its background
+  was recoloured to the section's dark green in `src/styles/site.css`, so change both together
 - **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
   screenshot is light, so that the clock drawn over it is dark. `lead: true` shows it larger in the list
 - **App icons on the last home screen:** `src/assets/icons/`, 200 × 200
@@ -47,9 +47,9 @@ so an older Node on the computer still works.
 - **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value
 
 SoloSimple's metro screen in `src/assets/solosimple/` was rendered at 393 × 852 by a test in the
-`solosimple-flutter` repository. In `src/assets/work/`, Petsmore, Hup Soon, Apple Baby House and Zetrix
-Wallet+ are original screenshots, 900 wide. The other five, and those in `src/assets/student/`, were cut
-from presentation banners at about 250 wide, then enlarged and sharpened. Replace them with original
+`solosimple-flutter` repository. In `src/assets/work/`, Petsmore, Hup Soon, Maju Home, XiClock, Apple Baby
+House and Zetrix Wallet+ are original screenshots, 900 wide except XiClock's at 647. The other three, and those in
+`src/assets/student/`, were cut from presentation banners at about 250 wide, then enlarged and sharpened. Replace them with original
 screenshots when you have them: keep the file names, and any size from 800 wide will do. Before adding a
 screenshot, remove the phone's own status bar, any test-build label and anyone's personal details.
 

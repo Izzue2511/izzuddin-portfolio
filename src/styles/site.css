@@ -190,10 +190,11 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .opening { grid-column: 1; padding-bottom: 6px; }
 .opening p { max-width: 27em; margin-top: 26px; }
 .group > h2, .about-group, .pick { grid-column: 1; }
+/* The phone's colour shines behind the words, not over them. */
+.stage > h1, .opening, .group > h2, .about-group, .pick { position: relative; z-index: 1; }
 .group > h2 { margin-top: clamp(44px, 4.4vw, 100px); font-size: clamp(26px, 2.2vw, 56px); line-height: 1.1; letter-spacing: -0.035em; }
 .about-group { max-width: 32em; margin-block: 6px 16px; color: var(--soft); font-size: 0.9em; }
 .pick {
-  position: relative;
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -205,14 +206,15 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
   cursor: pointer;
 }
 .pick input { position: absolute; opacity: 0; }
-.pick .title { white-space: nowrap; transition: translate 0.25s; }
+.pick .title { white-space: nowrap; }
+.pick .title, .brief { transition: translate 0.25s; }
 .pick .year { margin-left: auto; font-size: max(14px, 0.8em); letter-spacing: 0; }
 .works { margin-left: auto; padding: 0 10px; border: 1px solid; border-radius: 99px; font-size: max(13px, 0.72em); letter-spacing: 0; }
 /* What to look at first, with the result it had */
 .lead { padding-block: 0.7em; }
 .lead .title { font-size: 1.7em; font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; }
 .brief { font-size: max(15px, 0.85em); font-weight: 500; letter-spacing: 0; }
-.pick:hover .title { translate: 8px 0; }
+.pick:hover :is(.title, .brief) { translate: 8px 0; }
 .pick:has(:checked) .title { font: italic 400 1.5em/0.93 var(--serif); letter-spacing: -0.01em; }
 .lead:has(:checked) .title { font-size: 2em; }
 .pick:has(:checked) .works { border-color: var(--ink); background: var(--ink); color: var(--page); }
@@ -277,29 +279,29 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 }
 
 /* Skip the work for what's below the screen until it's near. The sizes stand in until then. */
-.story, .wall, .about, .record, .questions, footer { content-visibility: auto; contain-intrinsic-size: auto var(--about, 900px); }
-.story { --about: 3400px; }
+.story, .wall, .about, .questions, footer { content-visibility: auto; contain-intrinsic-size: auto var(--about, 900px); }
+.story { --about: 2400px; }
 .wall { --about: 1100px; }
 /* A link to a part of the page needs the real sizes, or it lands in the wrong place. */
-:root:has(:target) :is(.group, .story, .wall, .about, .record, .questions, footer) { content-visibility: visible; }
+:root:has(:target) :is(.group, .story, .wall, .about, .questions, footer) { content-visibility: visible; }
 
 /* One decision, told in full, at night. The phone beside it receives what each step sends. */
-.story { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 clamp(32px, 7vw, 150px); padding: clamp(96px, 12vw, 260px) var(--gutter); background: #17152e; color: var(--white); overflow: clip; }
+.story { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 clamp(32px, 5.4vw, 130px); padding: clamp(88px, 8vw, 180px) var(--gutter); background: #0d1f19; color: var(--white); overflow: clip; }
 .story h2 { max-width: 8.4em; font-size: clamp(44px, 7.4vw, 200px); line-height: 0.94; letter-spacing: -0.055em; }
-.story p:not(.message) { max-width: 34em; }
-.story .large, .step > p { font-size: 1.36em; line-height: 1.38; letter-spacing: -0.015em; }
-.story .large { margin-top: 34px; }
+.story .large, .step > p { font-size: 1.45em; line-height: 1.36; letter-spacing: -0.015em; }
+.story .large { max-width: 30em; margin-block: 30px clamp(36px, 4vw, 90px); }
 .story ol { margin: 0; padding: 0; list-style: none; }
-.step { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 18px; padding-block: 34px; }
+.step { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; gap: 14px 24px; padding-block: 30px; border-top: 1px solid #ffffff33; }
 .step h3 { font-size: clamp(42px, 5.4vw, 150px); line-height: 0.95; letter-spacing: -0.055em; }
 .step:first-child h3 { text-decoration: line-through; text-decoration-thickness: 0.05em; }
-.story .step > p { max-width: 24em; color: #c9c6e4; }
+.step > p { grid-column: 1 / -1; max-width: 27em; color: #c5d6ce; }
 .outcome { padding: 4px 14px; border: 1px solid; border-radius: 99px; font-weight: 600; }
 .bubble { display: none; }
-.story .aside { margin-top: 26px; color: #b9b6d6; font-size: 0.9em; }
+.story .aside { max-width: 44em; padding-top: 24px; border-top: 1px solid #ffffff33; color: #b3c6bd; }
 .story figure { margin: 0; }
-.story .device { --w: min(560px, 28vw, (100svh - 90px) * 0.455); position: sticky; top: calc(50svh - var(--w) * 1.05); justify-self: center; }
-@media (min-width: 861px) and (prefers-reduced-motion: no-preference) { .step { min-height: 68svh; } }
+/* Larger than the window is high. Everything that arrives is in its upper part. */
+.story .device { --w: min(34vw, (100svh - 60px) * 0.55); position: sticky; top: 56px; }
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) { .step { min-height: 33svh; } }
 
 /* A wall of tiles, edge to edge, in SoloSimple's own green */
 .wall { --lime: #d9f28b; --green: #193f33; --tile: light-dark(var(--lime), var(--green)); --on: light-dark(var(--green), var(--lime)); display: grid; grid-template-columns: repeat(12, 1fr); gap: 1px; background: color-mix(in srgb, var(--on) 40%, var(--tile)); color: var(--on); }
@@ -321,35 +323,35 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .spoken + .spoken { margin-top: -18px; }
 
 /* The room goes on where the photo ends, so the portrait has no edge. */
-.about { position: relative; display: grid; align-items: center; min-height: min(100svh, 62vw); padding: clamp(80px, 9vw, 180px) var(--gutter); background: #40070a linear-gradient(#2f0406, #40070a 45%, #44050a); color: var(--white); overflow: clip; }
+.about { position: relative; display: grid; align-items: center; min-height: min(100svh, 62vw); padding: clamp(72px, 6vw, 130px) var(--gutter); background: #0e2b23 linear-gradient(#0c221b, #0e2b23 50%, #0f2e26); color: var(--white); overflow: clip; }
 .about img { position: absolute; bottom: 0; left: 0; width: max(56vw, 100svh); max-width: 64vw; height: 100%; object-fit: cover; object-position: 50% 30%; mask-image: linear-gradient(90deg, #000 66%, transparent 98%); }
 .about > div { position: relative; width: 44%; margin-left: auto; }
-.about h2 { font-size: clamp(44px, 6vw, 164px); line-height: 0.94; letter-spacing: -0.055em; }
-.about p { max-width: 30em; margin-top: 18px; font-size: 1.12em; }
-.about h2 + p { margin-top: 32px; }
+.about h2 { font-size: clamp(44px, 5.2vw, 150px); line-height: 0.94; letter-spacing: -0.055em; }
+.about div > p { max-width: 32em; margin-top: 16px; }
+.about h2 + p { margin-top: 28px; }
+/* Jobs and studies, newest first */
+.about ul { margin-top: clamp(24px, 2.4vw, 56px); border-bottom: 1px solid #ffffff33; }
+.about li { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); padding-block: 0.6em; border-top: 1px solid #ffffff33; line-height: 1.35; }
+.about li span { color: #b3c6bd; font-variant-numeric: tabular-nums; }
+.about li strong { display: block; font-size: 1.2em; font-weight: 600; letter-spacing: -0.02em; }
 
-/* Where he has been, and what he can do */
-.record { padding: clamp(80px, 9vw, 190px) var(--gutter) 0; }
-.record h2, .questions h2 { font-size: clamp(44px, 5.4vw, 150px); line-height: 0.98; letter-spacing: -0.055em; }
-.record ul { margin-top: clamp(28px, 3vw, 64px); border-bottom: 1px solid var(--rule); }
-.record li { display: grid; grid-template-columns: 1fr 2.4fr 2fr; gap: 2px 24px; align-items: baseline; padding-block: clamp(14px, 1.25vw, 28px); border-top: 1px solid var(--rule); }
-.record strong { font-size: clamp(22px, 2.1vw, 54px); font-weight: 600; line-height: 1.15; letter-spacing: -0.035em; }
-.record .year { white-space: nowrap; }
-.questions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px clamp(32px, 7vw, 150px); align-items: start; padding: clamp(80px, 9vw, 190px) var(--gutter); }
-.questions > div:first-child { position: sticky; top: 90px; }
-.questions h2 + p { margin-top: 18px; color: var(--soft); }
+/* Questions. The short answer is said out loud, below the heading. */
+.questions { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px clamp(32px, 7vw, 150px); align-items: start; padding: clamp(72px, 7vw, 150px) var(--gutter); }
+.questions h2 { font-size: clamp(44px, 4.6vw, 130px); line-height: 0.98; letter-spacing: -0.055em; }
+.questions h2 + p { margin-top: 14px; color: var(--soft); }
 .answers { border-bottom: 1px solid var(--rule); }
 details { border-top: 1px solid var(--rule); }
-summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: clamp(58px, 4.8vw, 116px); padding-block: 12px; font-size: clamp(20px, 1.7vw, 42px); letter-spacing: -0.025em; list-style: none; cursor: pointer; }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: clamp(58px, 4.4vw, 110px); padding-block: 12px; font-size: clamp(20px, 1.7vw, 42px); letter-spacing: -0.025em; list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: '+'; font-size: 1.3em; line-height: 1; }
 [open] summary::after { content: '–'; }
 summary:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 details p { max-width: 34em; padding-bottom: 28px; }
-details em { display: block; margin-bottom: 10px; font: italic 400 clamp(60px, 7.6vw, 220px)/1 var(--serif); letter-spacing: -0.02em; }
+details em { display: block; margin-bottom: 10px; font: italic 400 clamp(60px, 10vw, 290px)/0.8 var(--serif); letter-spacing: -0.02em; }
+@media (min-width: 861px) { details em { position: absolute; bottom: clamp(80px, 7.6vw, 160px); left: var(--gutter); width: 38vw; margin: 0; } }
 
 /* The free place on the phone, waiting for the visitor's app. Their first letter picks the colour. */
-footer { --tint: #a9a4ff; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: clamp(28px, 3vw, 70px) clamp(32px, 6vw, 150px); min-height: min(100svh, 62vw); padding: clamp(72px, 8vw, 170px) var(--gutter) clamp(36px, 4vw, 90px); background: var(--tint); color: #121214; }
+footer { --tint: #d9f28b; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: clamp(28px, 3vw, 70px) clamp(32px, 6vw, 150px); min-height: min(100svh, 62vw); padding: clamp(72px, 8vw, 170px) var(--gutter) clamp(36px, 4vw, 90px); background: var(--tint); color: #121214; }
 footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86; letter-spacing: -0.065em; }
 .naming:not([hidden]) { display: grid; gap: 4px; max-width: 26em; }
 .naming label { font-weight: 600; }
@@ -369,6 +371,8 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   footer { transition: background-color 0.35s; }
   .named .icon b { animation: land 0.5s cubic-bezier(0.2, 1.4, 0.35, 1); }
   @keyframes land { from { scale: 0.86; } }
+  [open] em { animation: say 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes say { from { opacity: 0; translate: 0 0.12em; } }
 }
 
 /* Page not found */
@@ -396,16 +400,19 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
 
   /* No room for a list beside the phone, so swipe through the phones. */
   .stage { display: block; padding: 0 0 40px; }
-  .stage > h1 { padding: 92px var(--gutter) 0; font-size: 15.6vw; }
-  .opening { padding-inline: var(--gutter); }
-  .group { display: block; margin-top: 56px; }
+  .stage > h1 { padding: 82px var(--gutter) 0; font-size: 15.6vw; }
+  .opening { padding: 0 var(--gutter); }
+  .opening p { margin-top: 12px; font-size: 16px; line-height: 1.4; }
+  /* The heading and its arrows share a line, and what's about the group goes below, so that the phones come first. */
+  .group { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; margin-top: 48px; }
+  .opening + .group { margin-top: 16px; }
+  .row, .about-group { grid-column: 1 / -1; }
   .group + .group { content-visibility: auto; contain-intrinsic-size: auto 960px; }
-  .group > h2, .about-group { margin: 0 var(--gutter); }
-  .group > h2 { font-size: clamp(40px, 11vw, 64px); line-height: 1; letter-spacing: -0.045em; }
-  .group > .about-group { margin-block: 10px 20px; font-size: 16px; }
-  .pager { display: flex; align-items: center; gap: 8px; margin: 0 var(--gutter) 10px; }
-  .pager p { margin-right: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .pager button { width: 48px; height: 48px; padding: 0; border: 1px solid; border-radius: 50%; background: none; color: inherit; font: inherit; font-size: 20px; cursor: pointer; }
+  .group > h2 { margin: 0 0 0 var(--gutter); font-size: clamp(25px, 8.6vw, 60px); line-height: 1; letter-spacing: -0.05em; }
+  .group > .about-group { order: 1; margin: 6px var(--gutter) 0; font-size: 16px; }
+  .pager { display: flex; align-items: center; gap: 8px; margin-right: var(--gutter); }
+  .pager p { margin-right: 4px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pager button { width: 44px; height: 44px; padding: 0; border: 1px solid; border-radius: 50%; background: none; color: inherit; font: inherit; font-size: 20px; cursor: pointer; }
   .pager button:disabled { opacity: 0.35; cursor: default; }
   .row { display: flex; align-items: stretch; gap: 12px; padding: 4px var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); }
   .app { position: relative; flex: none; display: flex; flex-direction: column; width: min(80vw, 350px); padding: 26px 0 24px; border-radius: 34px; background: color-mix(in oklab, var(--tint) var(--glow), var(--page)); scroll-snap-align: start; }
@@ -414,7 +421,7 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .app > .note, .app:has(> .pick :checked) > .note { display: flex; position: static; height: auto; width: auto; }
   .stage .device { --w: min(68vw, 290px); padding: 0; place-items: center; }
   /* A picture can be larger, as its lower part matters less. */
-  .stage .app > .picture { --w: min(72vw, 316px); height: calc(var(--w) * 1.62); place-items: start center; overflow-y: clip; }
+  .stage .app > .picture { --w: min(72vw, 316px); flex: 1 0 calc(var(--w) * 1.62); min-height: 0; max-height: calc(var(--w) * 2.12); place-items: start center; overflow-y: clip; mask-image: linear-gradient(#000 calc(100% - 72px), transparent); }
   .stage .frame { transform: none; perspective: 900px; }
   .edge, .back { display: none; }
   .front { transform: none; }
@@ -432,18 +439,16 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .story { grid-template-columns: minmax(0, 1fr); }
   .story h2 { font-size: 13.4vw; }
   .story figure { display: none; }
-  .step { padding-block: 40px 28px; }
-  .step h3 { font-size: 12vw; }
-  .bubble { display: block; align-self: stretch; margin-top: 10px; font-size: 15px; }
+  .step { padding-block: 34px 26px; }
+  .step h3 { grid-column: 1 / -1; font-size: 12vw; }
+  .outcome { justify-self: start; }
+  .bubble { display: block; grid-column: 1 / -1; margin-top: 6px; font-size: 15px; }
 
   .about { padding: 0 var(--gutter) 72px; }
   .about img { position: static; width: calc(100% + 2 * var(--gutter)); max-width: none; height: auto; margin-inline: calc(var(--gutter) * -1); aspect-ratio: 1; mask-image: linear-gradient(#000 62%, transparent); }
   .about > div { width: auto; margin: -72px 0 0; }
-  .about h2, .record h2, .questions h2 { font-size: 13.4vw; }
-  .record li { grid-template-columns: 5.6em 1fr; }
-  .record li span:last-child { grid-column: 2; }
+  .about h2, .questions h2 { font-size: 13.4vw; }
   .questions { grid-template-columns: minmax(0, 1fr); }
-  .questions > div:first-child { position: static; }
   footer { grid-template: none / minmax(0, 1fr); }
   footer h2 { font-size: 21vw; }
   .icon { grid-area: auto; justify-self: center; width: min(62vw, 300px); }
@@ -452,6 +457,12 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .lost .device { --w: min(300px, 74vw); justify-self: center; }
   .lost { grid-template-columns: minmax(0, 1fr); padding-top: 90px; }
   .lost .device { margin-bottom: -120px; }
+}
+/* The narrowest phones: the group's name and its arrows still fit on one line. */
+@media (max-width: 350px) {
+  .group > h2 { font-size: 24px; }
+  .pager { gap: 5px; }
+  .pager p { margin-right: 0; font-size: 14px; }
 }
 @media (min-width: 861px) or (scripting: none) { .pager { display: none; } }
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
