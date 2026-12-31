@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Crossing from '../components/Crossing.astro';
 import Device from '../components/Device.astro';
 import Alert from '../components/pieces/Alert.astro';
 import CheckIn from '../components/pieces/CheckIn.astro';
@@ -48,8 +49,8 @@ const structuredData = {
 
   <main>
     <div class="stage" id="apps">
+      <h1><span>Pick an app.</span> <em>Pick it up.</em></h1>
       <div class="opening">
-        <h1>Pick an app. <em>Pick it up.</em></h1>
         <p>
           I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. This phone holds what I’ve built.
           Five pieces of it really work here, so use them.
@@ -74,7 +75,7 @@ const structuredData = {
                     {Working && <span class="works">works here</span>}
                   </label>
                   <Device mark="S">
-                    {Working ? <Working /> : entry.image && <Image src={entry.image} alt={entry.alt ?? ''} widths={[320, entry.image.width]} sizes={sizes} />}
+                    {Working ? <Working /> : entry.image && <Image src={entry.image} alt={entry.alt ?? ''} widths={[320, 480, entry.image.width]} sizes={sizes} />}
                   </Device>
                   <div class="note">
                     <h3>{entry.name}</h3>
@@ -101,7 +102,8 @@ const structuredData = {
                   <span class="year">{app.year}</span>
                 </label>
                 <Device mark={app.name[0]}>
-                  <Image src={app.image} alt={app.alt} widths={[250, app.image.width]} sizes={sizes} />
+                  <Image src={app.image} alt={app.alt} widths={[280, 480, app.image.width].filter((width) => width <= app.image.width)} sizes={sizes} />
+                  <p class:list={['status', { dark: app.lightTop }]} aria-hidden="true"><span class="clock">9:41</span><i></i></p>
                 </Device>
                 <div class="note">
                   <h3>{app.name}</h3>
@@ -175,6 +177,8 @@ const structuredData = {
       </section>
     </div>
 
+    <Crossing />
+
     <section class="story" aria-labelledby="story" style="--tint: #7d78e8">
       <div>
         <h2 id="story">Who notices if you don’t <em>come back?</em></h2>
@@ -185,7 +189,7 @@ const structuredData = {
         <ol>
           {
             attempts.map(({ way, text, outcome }) => (
-              <li>
+              <li data-step>
                 <h3>{way}</h3>
                 <p>{text}</p>
                 <span>{outcome}</span>
@@ -193,18 +197,23 @@ const structuredData = {
             ))
           }
         </ol>
-        <p>
-          <strong>One rule held all the way: never fail quietly.</strong> If no alert can go out, the app says so,
-          instead of letting the traveler believe someone will be told.
-        </p>
+        <div class="rule" data-step>
+          <h3>Never fail quietly</h3>
+          <p>
+            That rule held all the way. If no alert can go out, the app says so, instead of letting the traveler believe
+            someone will be told. And when they’re safe, the contact hears that too.
+          </p>
+        </div>
         <p>
           It has a cost. Many Malaysians use WhatsApp, not Telegram. But WhatsApp’s service for businesses usually
           charges for each message, which doesn’t fit a free beta.
         </p>
       </div>
       <figure>
-        <Device><Alert /></Device>
-        <figcaption>The trusted contact’s phone. The name and date are examples. The words are what the server really sends.</figcaption>
+        <div class="hold">
+          <Device><Alert /></Device>
+          <figcaption>The trusted contact’s phone. The name, date and times are examples. The words are what the server really sends.</figcaption>
+        </div>
       </figure>
     </section>
 
@@ -217,8 +226,9 @@ const structuredData = {
         facts.map((fact) => (
           <div class="tile fact">
             <h3>
-              <b>{fact.figure}</b> {fact.title}
+              <b>{fact.figure}{fact.sign && <sup>{fact.sign}</sup>}</b> {fact.title}
             </h3>
+            {fact.spoken?.map(({ lang, words }) => <p class="spoken" lang={lang}>{words}</p>)}
             <p>{fact.text}</p>
           </div>
         ))
@@ -279,6 +289,8 @@ const structuredData = {
     <Device><Home /></Device>
   </footer>
   <script>
+    import '../scripts/arrivals';
+    import '../scripts/crossing';
     import '../scripts/nav';
     import '../scripts/pieces';
     import '../scripts/scrollers';

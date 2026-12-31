@@ -84,8 +84,18 @@ export const attempts = [
   },
 ];
 
+export interface Fact {
+  figure: string;
+  /** A small sign after the figure. */
+  sign?: string;
+  title: string;
+  text: string;
+  /** The same words from the app in each language. */
+  spoken?: { lang: string; words: string }[];
+}
+
 /** What holds SoloSimple up. The figure and the title read as one line. */
-export const facts = [
+export const facts: Fact[] = [
   {
     figure: '0',
     title: 'bars of signal needed',
@@ -97,7 +107,8 @@ export const facts = [
     text: 'Trips are encrypted on the phone with a key made from the traveler’s restore code. There’s no account, and the server only stores sealed bytes.',
   },
   {
-    figure: '1,500+',
+    figure: '1,500',
+    sign: '+',
     title: 'tests on every pull request',
     text: 'One of them checks the architecture itself, so a layer can’t import what it shouldn’t.',
   },
@@ -105,6 +116,10 @@ export const facts = [
     figure: '2',
     title: 'languages',
     text: 'English and Bahasa Melayu, with halal food, mosques and prayer times for travelers who want them.',
+    spoken: [
+      { lang: 'en', words: 'They’ll go around you.' },
+      { lang: 'ms', words: 'Mereka akan mengelak.' },
+    ],
   },
 ];
 

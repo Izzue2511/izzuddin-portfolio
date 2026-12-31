@@ -2,9 +2,10 @@
 
 Portfolio website of Mohamad Izzuddin, mobile app developer. One static page, built with
 [Astro](https://astro.build). The idea: "Pick an app. Pick it up." One phone holds every app he has built,
-and five pieces of SoloSimple really work on its screen. The last free place on the phone is for the
-visitor's app. It takes about 5 KB of JavaScript and no library. Apps can be picked and everything can be
-read without it.
+and five pieces of SoloSimple really work on its screen. Once, the phone grows until its street fills the
+whole screen, and scrolling walks the visitor across. The last free place on the phone is for the
+visitor's app. It takes 10 KB of JavaScript (4 KB compressed) and no library. Apps can be picked and
+everything can be read without it.
 
 ## Run it
 
@@ -29,18 +30,25 @@ so an older Node on the computer still works.
 - **Name, email, links and the questions with answers:** `src/data/profile.ts`
 - **SoloSimple's moments, facts and check-in story, and student projects:** `src/data/projects.ts`
 - **Your photo:** `src/assets/profile/izzuddin.webp`, shown by `src/components/pieces/Poster.astro`
-- **Work apps, jobs and education:** `src/data/work.ts`
+- **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
+  screenshot is light, so that the clock drawn over it is dark
+- **App icons on the last home screen:** `src/assets/icons/`, 200 × 200
 - **Everything else on the page:** `src/pages/index.astro`
 - **The phone:** `src/components/Device.astro`. How it turns and opens apps is in `src/scripts/stage.ts`
+- **The full-screen street:** `src/components/Crossing.astro` and `src/scripts/crossing.ts`
+- **The check-in messages that arrive as you scroll:** `src/components/pieces/Alert.astro` and
+  `src/scripts/arrivals.ts`
 - **The working pieces:** `src/components/pieces/`, with their behaviour in `src/scripts/pieces.ts`. Their
   words and price rules come from the SoloSimple app, so change both together
 - **Page not found:** `src/pages/404.astro`
 - **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value
 
 SoloSimple's metro screen in `src/assets/solosimple/` was rendered at 393 × 852 by a test in the
-`solosimple-flutter` repository. The screens in `src/assets/work/` and `src/assets/student/` were cut from
-presentation banners at about 250 wide, then doubled and sharpened. Replace them with original
-screenshots when you have them: keep the file names, and any size from 800 wide will do.
+`solosimple-flutter` repository. In `src/assets/work/`, Petsmore, Hup Soon, Apple Baby House and Zetrix
+Wallet+ are original screenshots, 900 wide. The other five, and those in `src/assets/student/`, were cut
+from presentation banners at about 250 wide, then enlarged and sharpened. Replace them with original
+screenshots when you have them: keep the file names, and any size from 800 wide will do. Before adding a
+screenshot, remove the phone's own status bar, any test-build label and anyone's personal details.
 
 `public/preview.png` (1200 × 630) is the picture shown when someone shares the link.
 

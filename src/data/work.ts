@@ -1,4 +1,13 @@
 import type { ImageMetadata } from 'astro';
+import appleBabyHouseIcon from '../assets/icons/apple-baby-house.webp';
+import eLeaveIcon from '../assets/icons/e-leave.webp';
+import hupSoonIcon from '../assets/icons/hup-soon.webp';
+import majuHomeIcon from '../assets/icons/maju-home.webp';
+import petsmoreIcon from '../assets/icons/petsmore.webp';
+import stockOperationIcon from '../assets/icons/stock-operation.webp';
+import xiClockIcon from '../assets/icons/xiclock.webp';
+import xiMobileIcon from '../assets/icons/ximobile.webp';
+import zetrixWalletIcon from '../assets/icons/zetrix-wallet.webp';
 import appleBabyHouse from '../assets/work/apple-baby-house.webp';
 import eLeave from '../assets/work/e-leave.webp';
 import hupSoon from '../assets/work/hup-soon.webp';
@@ -20,8 +29,11 @@ export interface WorkApp {
   /** A result, or what changed. */
   result?: string;
   text: string;
+  icon: ImageMetadata;
   image: ImageMetadata;
   alt: string;
+  /** The top of the screen is light, so the clock on it has to be dark. */
+  lightTop?: true;
   /** The colour behind the phone. */
   tint: string;
   url?: string;
@@ -36,6 +48,7 @@ export const workApps: WorkApp[] = [
     year: 'Now',
     employer: 'ZETRIX',
     text: 'A crypto wallet for the Zetrix, Ethereum and Astron blockchains. It’s what I work on today.',
+    icon: zetrixWalletIcon,
     image: zetrixWallet,
     alt: 'The Zetrix Wallet+ home screen with a balance and a list of test assets.',
     tint: '#e4558c',
@@ -47,8 +60,10 @@ export const workApps: WorkApp[] = [
     figure: '18%',
     result: 'more renewals',
     text: 'I built the membership system, which upgrades and renews by itself, and the QR codes members redeem in store.',
+    icon: petsmoreIcon,
     image: petsmore,
-    alt: 'A Petsmore membership card with a QR code and barcode to scan in store.',
+    alt: 'The Petsmore home screen, with a search field, a grooming offer and categories for cats, dogs and small animals.',
+    lightTop: true,
     tint: '#ff6a4a',
     url: play('com.xeersoft.petsmore'),
     downloads: '10,000+',
@@ -60,8 +75,9 @@ export const workApps: WorkApp[] = [
     figure: '25%',
     result: 'more daily users',
     text: 'I built daily check-in coins and a place to spend them, then bulk-buy offers, live delivery tracking and e‑wallet payment.',
+    icon: hupSoonIcon,
     image: hupSoon,
-    alt: 'A list of Hup Soon vouchers, each with a button to claim it.',
+    alt: 'The Hup Soon home screen, with a delivery notice and categories of fresh meat and ready-made dishes.',
     tint: '#f7a21e',
   },
   {
@@ -71,8 +87,10 @@ export const workApps: WorkApp[] = [
     figure: '40%',
     result: 'fewer data errors',
     text: 'I fixed how the app saves customer details, connected it to e‑invoicing, and built a search for finding the right tradesperson.',
+    icon: majuHomeIcon,
     image: majuHome,
     alt: 'A Maju Home Improvement purchase history with an e-invoice button on every receipt.',
+    lightTop: true,
     tint: '#9aa3ad',
     url: play('com.xeersoft.kimheng'),
     downloads: '1,000+',
@@ -82,8 +100,10 @@ export const workApps: WorkApp[] = [
     year: '2024–25',
     employer: 'Xeersoft',
     text: 'Staff attendance. I designed and built sign-in, the monthly record each person sees, and the admin side for phone and web.',
+    icon: xiClockIcon,
     image: xiClock,
     alt: 'The XiClock home screen with a clock-in button and a week of attendance.',
+    lightTop: true,
     tint: '#ffb347',
   },
   {
@@ -93,6 +113,7 @@ export const workApps: WorkApp[] = [
     figure: '20%',
     result: 'fewer crashes',
     text: 'Sales reports for managers. I built the reporting, then fixed how the app handles sessions and loading.',
+    icon: xiMobileIcon,
     image: xiMobile,
     alt: 'A weekly XiMobile sales report with totals for each week.',
     tint: '#6f8bff',
@@ -105,8 +126,10 @@ export const workApps: WorkApp[] = [
     employer: 'Xeersoft',
     result: 'Browse before you join',
     text: 'I added a guest login so parents can look around first, and made sure orders paid fully by voucher go through correctly.',
+    icon: appleBabyHouseIcon,
     image: appleBabyHouse,
-    alt: 'The Apple Baby House login screen, decorated for Hari Raya.',
+    alt: 'The Apple Baby House home screen, with a search field and categories such as baby food, bath care and clothing.',
+    lightTop: true,
     tint: '#64cf6f',
     url: play('com.xeersoft.applebaby'),
     downloads: '10,000+',
@@ -116,6 +139,7 @@ export const workApps: WorkApp[] = [
     year: '2023–24',
     employer: 'Xeersoft',
     text: 'Receiving and moving stock by scanning codes. I built the transfer and receiving steps, and improved scanning on iPhones.',
+    icon: stockOperationIcon,
     image: stockOperation,
     alt: 'A Stock Operation screen for receiving goods, with a scan button and quantities.',
     tint: '#5a83d6',
@@ -127,8 +151,10 @@ export const workApps: WorkApp[] = [
     year: '2023–24',
     employer: 'Xeersoft',
     text: 'Leave requests. I fixed half-day leave and an approval page that opened blank.',
+    icon: eLeaveIcon,
     image: eLeave,
     alt: 'An E-Leave request form with dates, half-day choice and a reason.',
+    lightTop: true,
     tint: '#ff7d45',
     url: play('com.xeersoft.leavesystem'),
     downloads: '1,000+',

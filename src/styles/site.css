@@ -60,7 +60,7 @@ body {
 ::selection { background: var(--ink); color: var(--page); }
 h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
-p { text-wrap: pretty; }
+p, td, dd { text-wrap: pretty; }
 h1, h2, h3 { font-weight: 600; text-wrap: balance; }
 h1 { font-size: clamp(46px, 5.3vw, 136px); line-height: 0.98; letter-spacing: -0.045em; }
 h2 { font-size: clamp(40px, 5.6vw, 92px); line-height: 1; letter-spacing: -0.045em; }
@@ -93,9 +93,19 @@ nav a:focus-visible { outline-offset: -2px; }
 nav.away:not(:focus-within) { translate: 0 -84px; }
 @media (prefers-reduced-motion: no-preference) { nav { transition: translate 0.35s cubic-bezier(0.3, 0, 0.2, 1); } }
 
+/* The light an app throws on the room. It fades out before the edges, so that no line shows where a part ends. */
+.hold::before, .document::before, footer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(48vw 50% at var(--lamp, 80%) 50%, color-mix(in oklab, var(--tint) var(--glow), transparent), color-mix(in oklab, var(--tint) 30%, transparent) 55%, transparent);
+  pointer-events: none;
+}
+
 /* The phone. Its width comes from --w, and its colour from --tint. */
 .device { --w: min(560px, (100svh - 84px) * 0.452, 26vw); position: relative; }
-.device::before {
+.stage .device::before, .lost .device::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -159,6 +169,9 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .piece .top { position: relative; padding: 3.4em 1.2em 1.4em; border-radius: 0 0 1.7em 1.7em; background: #193f33; color: #fff; }
 .status { position: absolute; top: 1em; left: 1.8em; right: 1.8em; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
 .status i { width: 1.7em; height: 0.8em; border-radius: 0.25em; background: linear-gradient(90deg, currentColor 74%, #ffffff66 0); }
+/* Laid over a picture, the clock can't take its colour from the page */
+.screen > .status { color: #fff; }
+.screen > .status.dark { color: #1b1b1f; }
 .piece .label { color: #d9f28b; font-size: 0.86em; font-weight: 600; }
 .piece .say { margin: 0.25em 0 0.3em; font-size: 1.6em; font-weight: 700; line-height: 1.18; letter-spacing: -0.02em; }
 .piece .card { margin: 0.9em; padding: 1em; border-radius: 1.2em; background: #fff; }
@@ -172,14 +185,18 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr);
-  grid-template-rows: repeat(40, max-content) 1fr;
+  grid-template-rows: repeat(41, max-content) 1fr;
   column-gap: clamp(28px, 4.6vw, 88px);
   padding: 0 var(--gutter) 9vh;
   overflow-x: clip;
 }
 .group, .row, .app { display: contents; }
-.opening { grid-column: 1; padding-block: clamp(104px, 15vh, 168px) 6px; }
-.opening p { max-width: 27em; margin-top: 20px; }
+/* One line on each side of the phone */
+.stage > h1 { grid-area: 1 / 1 / auto / -1; display: grid; grid-template-columns: subgrid; padding-top: clamp(84px, 11.5svh, 150px); font-size: min(7.9vw, 17svh); line-height: 0.9; letter-spacing: -0.06em; pointer-events: none; }
+.stage > h1 em { grid-column: 3; }
+.stage > h1 > * { pointer-events: auto; }
+.opening { grid-column: 1; padding-bottom: 6px; }
+.opening p { max-width: 27em; margin-top: 26px; }
 .group > h2, .about-group, .pick { grid-column: 1; }
 .group > h2 { margin-top: 38px; font-size: 1em; line-height: 1.4; letter-spacing: 0; }
 .about-group { max-width: 32em; margin-bottom: 12px; color: var(--soft); font-size: 0.9em; }
@@ -238,15 +255,6 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
   @keyframes bloom { from { opacity: 0; scale: 0.35; } }
   @keyframes arrive { from { opacity: 0; translate: 0 16px; } }
 }
-@media (prefers-reduced-motion: no-preference) {
-  /* The messages drop in as the phone comes into view. */
-  @supports (animation-timeline: view()) {
-    .alert li { animation: drop linear both; }
-    .story figure .alert li { animation-timeline: view(); animation-range: entry 0% cover 34%; }
-    .story figure .alert li + li { animation-range: entry 60% cover 46%; }
-    @keyframes drop { from { opacity: 0; translate: 0 -2.4em; scale: 0.92; } }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .stage .frame { transition: none; }
@@ -256,7 +264,8 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 }
 
 /* Skip the work for what's below the screen until it's near. The sizes stand in until then. */
-.wall, .document, .story { content-visibility: auto; contain-intrinsic-size: auto 1700px; }
+.wall, .document { content-visibility: auto; contain-intrinsic-size: auto 1700px; }
+.story { content-visibility: auto; contain-intrinsic-size: auto 3800px; }
 footer { content-visibility: auto; contain-intrinsic-size: auto 700px; }
 /* A link to a part of the page needs the real sizes, or it lands in the wrong place. */
 :root:has(:target) :is(.group, .story, .wall, .document, footer) { content-visibility: visible; }
@@ -264,6 +273,9 @@ footer { content-visibility: auto; contain-intrinsic-size: auto 700px; }
 /* A wall of tiles, edge to edge */
 .wall { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 1px; padding-block: 1px; background: #2b2b30; color: var(--white); }
 .tile { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: clamp(20px, 2.2vw, 36px); background: var(--black); }
+/* Tiles at the sides line up with the rest of the page. */
+.heading, .fact:nth-child(4) { padding-left: var(--gutter); }
+.fact:nth-child(3), .fact:nth-child(5) { padding-right: var(--gutter); }
 .heading { grid-column: span 6; }
 .heading h2 { font-size: clamp(40px, 5.2vw, 132px); }
 .heading p { max-width: 27em; }
@@ -271,27 +283,35 @@ footer { content-visibility: auto; contain-intrinsic-size: auto 700px; }
 .fact:nth-child(4), .fact:nth-child(5) { grid-column: span 6; }
 .tile h3 { font-size: 1.24em; line-height: 1.2; letter-spacing: -0.02em; }
 .fact b { display: block; margin-bottom: 14px; font: italic 400 clamp(110px, 12.5vw, 320px)/0.9 var(--serif); letter-spacing: -0.03em; }
+.fact sup { font: 600 0.34em/1 'Onest Variable', 'Onest Fallback', sans-serif; vertical-align: 1.05em; }
 .fact p { max-width: 24em; color: #c9c9ce; }
+.fact .spoken { max-width: none; color: #d9f28b; font-size: clamp(24px, 2.7vw, 66px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; }
+.spoken + .spoken { margin-top: -18px; }
 
-/* One decision, told in full, beside the phone it ends on */
-.story { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px clamp(32px, 7vw, 150px); align-items: center; padding: clamp(80px, 10vw, 190px) var(--gutter); overflow: clip; }
-.story h2 { max-width: 9em; }
+/* One decision, told in full. The phone beside it receives what each step sends. */
+.story { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px clamp(32px, 7vw, 150px); padding: clamp(80px, 10vw, 190px) var(--gutter); overflow: clip; }
+.story h2 { max-width: 8em; font-size: clamp(44px, 7vw, 190px); line-height: 0.95; }
 .story p { max-width: 34em; }
-.story .large { margin-top: 30px; font-size: 1.36em; line-height: 1.38; letter-spacing: -0.015em; }
-.story ol { margin: 40px 0 34px; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
-.story ol li { display: grid; grid-template-columns: 10.4em 1fr auto; gap: 2px 20px; align-items: baseline; padding-block: 16px; border-top: 1px solid var(--rule); }
-.story h3 { white-space: nowrap; font: italic 400 1.6em/1.1 var(--serif); }
-.story ol li:first-child h3 { text-decoration: line-through; text-decoration-thickness: 2px; }
-.story ol span { color: var(--soft); font-size: 0.9em; }
-.story ol + p { margin-bottom: 14px; }
-.story strong { font-weight: 600; }
-.story figure { display: grid; justify-items: center; gap: 30px; margin: 0; }
-.story .device { --w: min(480px, 27vw, (100svh - 150px) * 0.45); }
-.story .frame { transform: perspective(1500px) rotateY(-16deg) rotateX(4deg); }
+.story .large { margin-top: 34px; font-size: 1.36em; line-height: 1.38; letter-spacing: -0.015em; }
+.story ol { margin: 0; padding: 0; list-style: none; }
+.story ol li, .rule { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 18px; padding-block: 34px; }
+.story h3 { font: italic 400 clamp(46px, 6.2vw, 170px)/0.95 var(--serif); letter-spacing: -0.025em; }
+.story ol li:first-child h3 { text-decoration: line-through; text-decoration-thickness: 0.045em; }
+.story ol p, .rule p { max-width: 24em; font-size: 1.36em; line-height: 1.38; letter-spacing: -0.015em; }
+.story ol span { padding: 4px 14px; border: 1px solid; border-radius: 99px; font-weight: 600; }
+.story figure { margin: 0; }
+.hold::before { inset: 0 -26vw; background: radial-gradient(50% 50%, color-mix(in oklab, var(--tint) var(--glow), transparent), transparent); }
+.hold { position: sticky; top: 0; display: grid; justify-items: center; align-content: center; gap: 26px; height: 100svh; }
+.story .device { --w: min(520px, 27vw, (100svh - 150px) * 0.45); }
+.story figcaption { max-width: 34em; }
+.story .frame { transform: perspective(1500px) rotateY(-14deg) rotateX(4deg); }
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .story ol li, .rule { min-height: 68svh; }
+}
 figcaption { max-width: 22em; color: var(--soft); font-size: 0.9em; text-align: center; }
 
 /* About and answers, set like a page of text, beside his contact card */
-.document { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px clamp(32px, 7vw, 150px); align-items: start; padding: clamp(80px, 11vw, 200px) var(--gutter); overflow-x: clip; }
+.document { --lamp: 20%; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px clamp(32px, 7vw, 150px); align-items: start; padding: clamp(80px, 11vw, 200px) var(--gutter); overflow-x: clip; }
 .document .device { --w: min(480px, 27vw, (100svh - 110px) * 0.45); position: sticky; top: 55px; justify-self: center; }
 .document .frame { transform: perspective(1500px) rotateY(16deg) rotateX(4deg); }
 .text { max-width: 44em; }
@@ -313,10 +333,11 @@ details p { padding-bottom: 24px; }
 details em { display: block; margin-bottom: 8px; font: italic 400 clamp(60px, 9vw, 112px)/1 var(--serif); letter-spacing: -0.02em; }
 
 /* The free place on the phone */
-footer { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; padding: clamp(40px, 6vw, 96px) calc(var(--gutter) * 1.6) 0 var(--gutter); overflow: clip; }
+footer { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; padding: clamp(60px, 8vw, 140px) calc(var(--gutter) * 1.6) 0 var(--gutter); overflow: clip; }
 footer h2 { font-size: clamp(64px, 12.5vw, 330px); line-height: 0.88; letter-spacing: -0.06em; }
-footer .device { --w: min(560px, 27vw); height: calc(var(--w) * 1.62); }
-footer .device::before { top: 62%; width: calc(var(--w) * 2.5); }
+footer .device { --w: min(620px, 30vw); height: calc(var(--w) * 1.5); }
+/* Only the page's end may cut this light. */
+footer::before { bottom: -60%; }
 .email { display: inline-block; margin-top: 28px; padding-block: 6px; font-size: clamp(20px, 2.2vw, 32px); font-weight: 600; overflow-wrap: anywhere; }
 .links { display: flex; gap: 26px; }
 .links a { padding-block: 8px; }
@@ -332,6 +353,8 @@ footer .home .write { display: none; } /* It would be below the edge of the page
 
 @media (max-width: 1100px) {
   .stage { grid-template-columns: minmax(0, 1fr) auto; }
+  .stage > h1 { display: block; grid-area: auto; }
+  .stage > h1 em { display: block; }
   .stage .device { --w: min(340px, (100svh - 330px) * 0.446, 34vw); place-items: start center; padding-top: 84px; }
   .note { grid-column: 2; width: min(340px, 40vw); justify-self: center; padding-bottom: 4vh; pointer-events: none; }
   .note a { pointer-events: auto; }
@@ -340,19 +363,19 @@ footer .home .write { display: none; } /* It would be below the edge of the page
   .result b { display: inline; font-size: 1.6em; }
 }
 @media (max-width: 860px) {
-  /* Within reach of the thumb */
-  nav { top: auto; right: auto; bottom: 14px; left: 50%; translate: -50%; }
-  nav.away:not(:focus-within) { translate: -50% 84px; }
+  nav { font-size: 14px; }
+  nav a { padding-inline: 13px; }
 
   /* No room for a list beside the phone, so swipe through the phones. */
   .stage { display: block; padding: 0 0 40px; }
-  .opening { padding: 96px var(--gutter) 0; }
+  .stage > h1 { padding: 92px var(--gutter) 0; font-size: 15.6vw; }
+  .opening { padding-inline: var(--gutter); }
   .group { display: block; margin-top: 56px; }
   .group + .group { content-visibility: auto; contain-intrinsic-size: auto 960px; }
   .group > h2, .about-group { margin: 0 var(--gutter); }
   .group > h2 { font-size: clamp(40px, 11vw, 64px); line-height: 1; letter-spacing: -0.045em; }
   .group > .about-group { margin-block: 10px 20px; font-size: 16px; }
-  .row { display: flex; gap: 12px; padding: 4px var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); }
+  .row { display: flex; align-items: flex-start; gap: 12px; padding: 4px var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); }
   .app { position: relative; flex: none; display: flex; flex-direction: column; width: min(82vw, 350px); padding: 26px 0 24px; border-radius: 34px; background: color-mix(in oklab, var(--tint) var(--glow), var(--page)); scroll-snap-align: start; }
   .pick, .stage .device::before { display: none; }
   .app > .device, .app:has(> .pick :checked) > .device { display: grid; position: static; height: auto; width: auto; }
@@ -367,11 +390,16 @@ footer .home .write { display: none; } /* It would be below the edge of the page
   .result b { display: block; font-size: 72px; }
 
   .wall > * { grid-column: 1 / -1 !important; }
+  .tile { padding-inline: var(--gutter) !important; }
   .fact { min-height: 260px; }
   .story, .document { grid-template-columns: minmax(0, 1fr); }
-  .story .device, .document .device { --w: min(68vw, 300px); position: relative; top: 0; }
-  .story ol li { grid-template-columns: 1fr auto; }
-  .story ol li p { grid-column: 1 / -1; grid-row: 2; }
+  .document, footer { --lamp: 50%; }
+  .hold::before { inset: 0 calc(var(--gutter) * -1); background: radial-gradient(70% 50%, color-mix(in oklab, var(--tint) var(--glow), transparent), transparent); }
+  .document::before, footer::before { background: radial-gradient(110vw 50% at 50% 50%, color-mix(in oklab, var(--tint) var(--glow), transparent), transparent); }
+  .document::before { bottom: auto; height: 900px; }
+  .document .device { --w: min(68vw, 300px); position: relative; top: 0; }
+  .story .device { --w: min(72vw, (100svh - 170px) * 0.45); }
+  .story h2 { font-size: 13.4vw; }
   .history li { grid-template-columns: 5.6em 1fr; }
   .history li span:last-child { grid-column: 2; }
   footer { grid-template-columns: minmax(0, 1fr); padding-right: var(--gutter); }
@@ -379,6 +407,13 @@ footer .home .write { display: none; } /* It would be below the edge of the page
   footer .device { height: calc(var(--w) * 1.75); }
   .lost { grid-template-columns: minmax(0, 1fr); padding-top: 90px; }
   .lost .device { margin-bottom: -120px; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /* The phone holds still while the messages arrive. */
+  .story figure { height: 230svh; }
+}
+@media (max-width: 480px) {
+  nav a:first-child { display: none; } /* The apps are the first thing on the page. */
 }
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
   /* Each phone turns to face the reader as it's swiped into place. */

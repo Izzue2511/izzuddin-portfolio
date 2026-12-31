@@ -1,0 +1,67 @@
+---
+/**
+ * The street from SoloSimple, at full size, and the words the app says there. It starts as a phone and grows
+ * into the whole screen, then scrolling walks the reader across. With reduced motion it's a still picture.
+ */
+---
+
+<section class="crossing" aria-labelledby="crossing">
+  <div class="scene">
+    <div class="road">
+      <div class="kerb">
+        <p class="sign">Your turn.</p>
+        <p class="how"><span>Scroll to walk.</span> <span>Move to steer.</span></p>
+      </div>
+      <h2 id="crossing"><span>Slow and steady.</span> <span>They’ll go <em>around</em> you.</span></h2>
+      <div class="kerb far">
+        <p class="sign">You made it.</p>
+        <button type="button" hidden>Stop the traffic</button>
+      </div>
+      <canvas role="img" aria-label="Scooters steer around a white dot, marked You, as it crosses the road."></canvas>
+      <span class="you" aria-hidden="true" hidden>You</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .scene { --grown: 1; --small: calc(1 - var(--grown)); position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  /* The phone's rim and black edge. They thin to nothing as the street reaches the sides of the screen. */
+  .scene::before, .scene::after, .road { content: ''; position: absolute; inset: 0; }
+  .scene::before { background: linear-gradient(#77777e, #3a3a40); clip-path: inset(calc(var(--small) * 6.5svh) calc(var(--small) * max(4vw - 1.5svh, 50% - 20.8svh)) round calc(var(--small) * 6.9svh)); }
+  .scene::after { background: #0a0a0b; clip-path: inset(calc(var(--small) * 6.7svh) calc(var(--small) * max(4vw - 1.3svh, 50% - 20.6svh)) round calc(var(--small) * 6.7svh)); }
+  .road { z-index: 1; }
+  .road { background: linear-gradient(#ffffff40, #ffffff40) 50% / 100% 2px no-repeat, #193f33; color: #193f33; clip-path: inset(calc(var(--small) * 8svh) calc(var(--small) * max(4vw, 50% - 19.3svh)) round calc(var(--small) * 5.4svh)); touch-action: pan-y; }
+  .kerb { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; height: 13svh; padding-inline: var(--gutter); background: repeating-linear-gradient(90deg, #c7cebb 0 1px, transparent 1px 6svh), #edf1e7; }
+  .far { inset: auto 0 0; }
+  .sign, .how { padding-inline: 0.3em; background: #edf1e7; white-space: nowrap; }
+  .sign { margin-left: -0.3em; font: italic 400 clamp(22px, min(6.4svh, 6.6vw), 92px)/1.1 var(--serif); letter-spacing: -0.02em; }
+  .how { display: none; font-weight: 600; }
+  /* The traffic passes behind the words, and the reader walks over them. */
+  h2 { position: absolute; z-index: 2; inset: 13svh var(--gutter); display: grid; grid-template-rows: 1fr 1fr; align-items: center; font-size: min(8.9vw, 25svh); line-height: 0.95; letter-spacing: -0.055em; color: #f3f2ee; }
+  canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .you { position: absolute; z-index: 3; top: 0; left: 0; width: 2.8em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.3em #193f33, 0 0.3em 1.4em 0.3em #0006; color: #193f33; font-weight: 600; line-height: 2.8em; text-align: center; will-change: transform; pointer-events: none; }
+  .you[hidden] { display: none; }
+  button { position: relative; z-index: 4; padding: 12px 20px; border: 1px solid transparent; border-radius: 99px; background: #193f33; color: #fff; font: 600 16px/1.2 'Onest Variable', 'Onest Fallback', system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+  button:hover { background: #0f2a21; }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .crossing { height: 340svh; }
+    .scene { --grown: 0; }
+    .how { display: block; }
+    /* The words are painted on once there's room for them. */
+    h2, .how, button, .kerb:not(.far) .sign { opacity: calc(var(--grown) * 5 - 4); }
+    .scene:has(:focus-visible) { --grown: 1 !important; }
+    .far .sign { opacity: 0; translate: 0 0.3em; transition: opacity 0.35s, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .made .far .sign { opacity: 1; translate: none; }
+  }
+  @media (max-width: 860px) {
+    h2 { font-size: min(17.4vw, 12svh); }
+    .how { font-size: 14px; line-height: 1.35; }
+    .how span { display: block; }
+    button { padding: 10px 14px; font-size: 14px; }
+  }
+  @media (max-width: 359px) {
+    .sign { font-size: 19px; }
+    button { padding-inline: 10px; font-size: 13px; }
+  }
+</style>
