@@ -6,8 +6,9 @@ and SoloSimple's six main features work on its screen: home, trip planning, the 
 health preparation, getting around by metro and bus, and halal places and mosques. On larger screens, scrolling through the list opens
 its ten places in order. After the last one, the same phone opens a street, grows until it fills the whole screen, and scrolling
 walks the visitor across. The last free place on the phone is for the
-visitor's app, and at the end they can name it. The other apps are further down, under "More apps": three large ones, then a plain list. It takes
-23 KB of JavaScript (10 KB compressed) and no library. Apps can be picked and
+visitor's app, and at the end they can name it. In "Under the glass", visitors can write a note and see it encrypted the way SoloSimple
+encrypts a trip. The other apps are further down, under "More apps": three large ones, then a home screen of icons to open. The page takes
+26 KB of JavaScript (11 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
 
 ## Run it
@@ -31,7 +32,8 @@ so an older Node on the computer still works.
 ## Change the content
 
 - **Name, email and links:** `src/data/profile.ts`
-- **SoloSimple's six features in the list, its facts and check-in story, and student projects:** `src/data/projects.ts`
+- **SoloSimple's six features in the list, its facts and check-in story, and student projects:** `src/data/projects.ts`.
+  A student project with a `figure` gets one of the large pictures under "More apps"
 - **What SoloSimple's screens show:** the example trip, its checklist, health steps and halal places are in
   `src/data/trip.ts`. The metro line and the two bus routes are in `src/data/rides.ts`
 - **Your photo:** `src/assets/profile/izzuddin.webp`, shown across the whole "About" section. Its background
@@ -39,8 +41,9 @@ so an older Node on the computer still works.
 - **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
   screenshot is light, so that the clock drawn over it is dark. `lead: true` puts it in the main list. The others
   go under "More apps": `large: true` gives an app one of the large pictures there, and it then needs a `figure`,
-  a number or a few words. The rest are a plain list
-- **App icons on the last home screen:** `src/assets/icons/`, 200 × 200
+  a number or a few words. The rest are icons that open. The number of icons is written out in
+  `src/pages/index.astro` ("Eight more"), so change it when you add or remove an app
+- **App icons on the last home screen and under "More apps":** `src/assets/icons/`, 200 × 200
 - **Everything else on the page:** `src/pages/index.astro`
 - **The phone:** `src/components/Device.astro`. How scrolling picks an app, and how the
   phone turns and opens it, is in `src/scripts/stage.ts`
@@ -48,6 +51,8 @@ so an older Node on the computer still works.
   turning into it is in `src/scripts/hand-over.ts`
 - **The check-in messages that arrive as you scroll:** `src/components/Message.astro`, shown beside each step
   on phones and by `src/components/pieces/Alert.astro` on larger screens, with `src/scripts/arrivals.ts`
+- **The note that gets encrypted:** `src/scripts/seal.ts` for the page, `src/scripts/sealing.ts` for the encryption.
+  It all happens in the browser, and nothing is sent
 - **"1 of 4" and its arrows on phones:** `src/components/Pager.astro` and `src/scripts/scrollers.ts`
 - **How the menu steps aside while scrolling:** `src/scripts/nav.ts`
 - **Naming your app at the end:** `src/scripts/yours.ts`. The name goes into the email's subject and nowhere else

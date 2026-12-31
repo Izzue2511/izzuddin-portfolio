@@ -189,8 +189,10 @@ const tools = [
   .on i { background: #edf1e7; }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-when] { transition: opacity 0.35s, visibility 0.35s; }
-    .prayer { transition: opacity 0.35s, visibility 0.35s, grid-template-rows 0.45s cubic-bezier(0.3, 0, 0.2, 1), margin 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+    /* One day leaves before the other arrives, so their words never lie on top of each other. */
+    [data-when] { transition: opacity 0.3s 0.14s, visibility 0s 0.14s; }
+    .start[data-day='before'] [data-when='during'], .start[data-day='during'] [data-when='before'] { transition: opacity 0.14s, visibility 0s 0.14s; }
+    .start .prayer[data-when] { transition: opacity 0.14s, visibility 0s 0.14s, grid-template-rows 0.45s cubic-bezier(0.3, 0, 0.2, 1), margin 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
     .prayer .card { transition: padding 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
   }
 </style>

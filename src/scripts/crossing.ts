@@ -20,6 +20,44 @@ interface Rider {
   trail: { x: number; y: number }[];
 }
 
+/** A scooter and its rider from above, riding to the right. It is 2.2 long and 0.9 wide. */
+const scooter = (c: CanvasRenderingContext2D, colour: string) => {
+  const shape = (fill: string, x: number, y: number, long: number, wide: number, round = Math.min(long, wide) / 2) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.roundRect(x, y - wide / 2, long, wide, round);
+    c.fill();
+  };
+  // The light it throws ahead
+  const beam = c.createLinearGradient(1, 0, 2.6, 0);
+  beam.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+  beam.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  c.fillStyle = beam;
+  c.beginPath();
+  c.moveTo(1, -0.09);
+  c.lineTo(2.6, -0.46);
+  c.lineTo(2.6, 0.46);
+  c.lineTo(1, 0.09);
+  c.fill();
+  shape('#ffffff', -1.1, 0, 0.5, 0.2);
+  shape('#ffffff', 0.7, 0, 0.4, 0.18);
+  shape(colour, -0.95, 0, 0.95, 0.5, 0.2);
+  shape(colour, -0.2, 0, 1.1, 0.34);
+  shape(colour, 0.44, 0, 0.14, 0.9);
+  // The rider: shoulders, arms and helmet
+  c.strokeStyle = '#0c211a';
+  c.lineWidth = 0.17;
+  c.lineCap = c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(0.44, -0.34);
+  c.lineTo(-0.12, -0.33);
+  c.lineTo(-0.12, 0.33);
+  c.lineTo(0.44, 0.34);
+  c.stroke();
+  shape('#0c211a', -0.38, 0, 0.44, 0.74, 0.2);
+  shape('#ffffff', -0.36, 0, 0.5, 0.46);
+};
+
 interface Letter {
   left: number;
   right: number;
@@ -283,9 +321,10 @@ if (section && stage) {
     }
   };
 
-  /** Opens the words at the reader. The letters beside the gap squeeze up, so that none of them overlap. */
+  /** Opens the words at the reader. The letters beside the gap squeeze up, so that none of them overlap and none leave the page. */
   const part = (share: number) => {
     const reach = (letters[0].bottom - letters[0].top) * 2.4;
+    const margin = Math.min(...lines.map(({ letters: line }) => Math.min(line[0].left, width - line[line.length - 1].right)));
     for (const { letters: line, gap } of lines) {
       const { top, bottom } = line[0];
       const off = Math.max(top - dot.y, dot.y - bottom, 0) / size;
@@ -293,8 +332,13 @@ if (section && stage) {
       line.forEach((letter, i) => {
         const way = i < gap.before ? -1 : 1;
         const edge = way < 0 ? line[gap.before - 1].right : (line[gap.before]?.left ?? 0);
-        const need = Math.min(reach * 0.55, Math.max(0, size * HOLE + (dot.x - edge) * way)) * open;
-        const shift = (x: number) => way * need * Math.exp(-Math.abs(x - edge) / reach);
+        // The far end of the line can move only as far as the margin.
+        const end = way < 0 ? line[0].left : line[line.length - 1].right;
+        const spare = way < 0 ? end - margin : width - margin - end;
+        const rest = Math.exp(-Math.abs(end - edge) / reach);
+        const need = Math.min(reach * 0.55, spare + reach * 0.6 * (1 - rest), Math.max(0, size * HOLE + (dot.x - edge) * way)) * open;
+        const least = Math.min(need * rest, spare);
+        const shift = (x: number) => way * (least + ((need - least) * (Math.exp(-Math.abs(x - edge) / reach) - rest)) / (1 - rest));
         const from = letter.from + (shift(letter.left) - letter.from) * share;
         const to = letter.to + (shift(letter.right) - letter.to) * share;
         if (Math.abs(from) + Math.abs(to) + Math.abs(letter.from) + Math.abs(letter.to) < 0.1) return;
@@ -337,6 +381,7 @@ if (section && stage) {
     set('--clip', cut([top, right, bottom, left], round));
     set('--seen', clamp(open * 6).toFixed(3));
     set('--grown', grown.toFixed(4));
+    set('--tilt', wide ? '0deg' : `${(small * 58).toFixed(2)}deg`);
     // The phone keeps its clock and its battery until the street outgrows it.
     em = ((width - screen.left - screen.right) / 393) * 16;
     bar = clamp(open * 3 - 2) * clamp(1 - grown * 5);
@@ -433,6 +478,8 @@ if (section && stage) {
       if (!sample) continue;
       rider.trail.push({ x: rider.x, y: rider.y });
       if (rider.trail.length > TRAIL) rider.trail.shift();
+      // The light left behind drifts smooth, so a sudden swerve leaves a curve and not a corner.
+      for (let i = 1; i < rider.trail.length - 1; i++) rider.trail[i].y += ((rider.trail[i - 1].y + rider.trail[i + 1].y) / 2 - rider.trail[i].y) * 0.7;
     }
     // Footsteps, one side then the other. Walking back picks them up again.
     while (steps.length && steps[steps.length - 1].y > dot.y) steps.pop();
@@ -475,10 +522,8 @@ if (section && stage) {
       c.save();
       c.translate(x, y);
       c.rotate(turn);
-      c.fillStyle = `rgb(${colour})`;
-      c.beginPath();
-      c.roundRect(-size * 1.1, -half, size * 2.2, half * 2, half);
-      c.fill();
+      c.scale(way * size, size);
+      scooter(c, `rgb(${colour})`);
       c.restore();
     }
 
@@ -523,6 +568,7 @@ if (section && stage) {
     // The letters are measured at their full size and in their place.
     scene.style.setProperty('--fit', '1');
     scene.style.setProperty('--aside', '0px');
+    scene.style.setProperty('--tilt', '0deg');
     for (const letter of letters) letter.element.style.transform = '';
     const corner = road.getBoundingClientRect();
     for (const letter of letters) {

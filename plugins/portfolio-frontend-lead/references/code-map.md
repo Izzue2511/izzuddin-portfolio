@@ -13,6 +13,7 @@ Read the files each time. Do not rely on a remembered copy.
 | What those screens show: the example trip, and the metro and bus lines | `src/data/trip.ts`, `src/data/rides.ts` |
 | The full-screen street, walked by scrolling | `src/components/Crossing.astro`, `src/scripts/crossing.ts` |
 | Check-in messages arriving with the story | `src/components/Message.astro`, `src/components/pieces/Alert.astro`, `src/scripts/arrivals.ts` |
+| The note that is encrypted in the page | `src/scripts/seal.ts` for the page, `src/scripts/sealing.ts` for the encryption |
 | Naming the visitor's app at the end | `src/scripts/yours.ts` |
 | The menu: scrolls away with the headline, then hides going down and returns going up | `src/scripts/nav.ts` |
 | Rows that scroll sideways: position, arrows and keyboard focus | `src/components/Pager.astro`, `src/scripts/scrollers.ts` |
@@ -33,6 +34,10 @@ Live site: https://izzuddin-portfolio.web.app
 - Every place in the list gets an equal part of the scroll, larger than one click of a mouse wheel, so that none is skipped. Test it with single wheel clicks of 100 px and more, never only with small steps.
 - In the full-size street, the dot passes only between whole words. Splitting a word made the headline look misspelled.
 - In the street, scooters are kept apart, and away from the dot, by `untangle` in `crossing.ts`. It limits how fast it may push and turn a scooter, because without those limits they jump. They also slow down behind others early enough not to bunch up, and the dot waits instead of stepping into a scooter beside it. After a change, measure overlaps, bunching and sudden moves over several minutes of traffic, never only in one picture.
+- On small windows the street's phone rises from below, lying down. `crossing.ts` tilts it with `--tilt`, and stands it up as it fills the screen. Its near end is then wider than the window, so `.crossing` clips it sideways. Without that, the whole page scrolls sideways on phones.
+- `part()` in `crossing.ts` moves the headline's words aside for the dot, and keeps them inside the page margin.
+- The note under the glass uses the browser's own encryption (HKDF-SHA256, then AES-256-GCM), which exists only on a secure address or on localhost. Anywhere else, and without JavaScript, the example from `src/data/projects.ts` stays. The page has its own salt and label: never copy the app's into this public repository.
+- The icons under "More apps" are checkboxes in labels, so they open without JavaScript and work with the keyboard.
 - While the street opens, `crossing.ts` sets `--gone` on the stage. The words beside the phone and the clock on it fade with it, so that the street never cuts through them. The other app icons fade earlier, with `--flat`, while the phone lies down.
 - The pictures beside the list are drawn ahead in `load` in `stage.ts`, and shown together with the phone (`decoding = 'sync'`). Without that, a busy computer showed an empty phone for about half a second.
 - The phone's working screens have their own short class names, such as `.card` and `.big`, and `.tile` belongs to the wall of facts. Styles in `site.css` reach them all, so search `src` for a name before using it for something new.

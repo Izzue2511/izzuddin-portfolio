@@ -13,9 +13,11 @@ const start = document.querySelector<HTMLElement>('.start');
 if (start) {
   const date = start.querySelector('.date')!;
   const say = start.querySelector('.say')!;
+  const hint = document.querySelector<HTMLElement>('[data-again]')!;
   const change = () => {
     const during = start.dataset.day === 'before';
     start.dataset.day = during ? 'during' : 'before';
+    [hint.textContent, hint.dataset.again] = [hint.dataset.again!, hint.textContent!];
     date.setAttribute(
       'aria-label',
       during ? 'Saigon, Tuesday 22 December. Go back to before the trip' : 'Hanoi, Friday 20 November. Go to day 9 of the trip',

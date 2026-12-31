@@ -14,24 +14,27 @@ import SoloHome from '../components/pieces/SoloHome.astro';
 import Trip from '../components/pieces/Trip.astro';
 import portrait from '../assets/profile/izzuddin.webp';
 import { profile } from '../data/profile';
-import { attempts, facts, pieces, projects, rule } from '../data/projects';
+import { attempts, example, facts, pieces, projects, rule } from '../data/projects';
 import { history, workApps } from '../data/work';
 import Page from '../layouts/Page.astro';
+import { makeKey, seal } from '../scripts/sealing';
 
 /** The phone stays with the apps to try, the strongest from work and the visitor's. The rest are further down. */
 const lead = workApps.filter((app) => app.lead);
 const student = projects.map((project) => ({ ...project, meta: `Student work. ${project.stack}` }));
 const others = workApps.filter((app) => !app.lead).map((app) => ({ ...app, meta: app.employer }));
 /** The ones with something to show large. */
-const large = [...student.filter((project) => project.figure), ...others.filter((app) => app.large).reverse()];
+const large = [...student.filter((project) => project.figure), ...others.filter((app) => app.large)];
 const rest = [...others.filter((app) => !app.large), ...student.filter((project) => !project.figure)];
+/** What the server would keep of the example. Always the same, so that the page is too. */
+const sealed = await seal(example.note, await makeKey(example.code), Uint8Array.from({ length: 12 }, (_, i) => i * 19 + 40));
 
 const screens = { home: SoloHome, trip: Trip, checklist: Checklist, health: Health, around: Around, halal: Halal };
 /** How wide a screen is drawn: beside the list on large windows, in a row to swipe on small ones. */
 const sizes = '(max-width: 860px) 264px, 26vw';
-/** On the phones further down, and in the list below them. */
-const medium = '(max-width: 860px) 230px, 21vw';
-const small = '(max-width: 860px) 64px, 11vw';
+/** On the phones further down, and opened from the icons below them. */
+const medium = '(max-width: 860px) 230px, 25vw';
+const small = '(max-width: 860px) 80vw, 21vw';
 
 const title = `${profile.name}, mobile app developer`;
 const description =
@@ -94,7 +97,7 @@ const structuredData = {
                   <div class="note">
                     <h3>{entry.name}</h3>
                     <p>{entry.text}</p>
-                    <p class="hint">{entry.hint}</p>
+                    <p class="hint" data-again={entry.again}>{entry.hint}</p>
                   </div>
                 </article>
               );
@@ -103,7 +106,7 @@ const structuredData = {
         </div>
       </section>
 
-      <section class="group" aria-labelledby="work">
+      <section class="group work" aria-labelledby="work">
         <h2 id="work">At work</h2>
         <p class="about-group">ZETRIX today, and Xeersoft before that, where I built apps for Malaysian shops and offices. <a href="#more">See the others</a></p>
         <Pager count={lead.length} of="Apps from work" />
@@ -206,18 +209,35 @@ const structuredData = {
       <div class="tile heading">
         <h2 id="glass">Under the glass</h2>
         <p>What a SoloSimple traveler never sees. Flutter, Riverpod and go_router in the app, Dart and PostgreSQL on the server.</p>
+        <div class="write-note">
+          <label for="note">Write a note for your trip</label>
+          <input id="note" type="text" maxlength="40" value={example.note} readonly autocomplete="off" spellcheck="false" enterkeyhint="done" />
+          <p>Your restore code: <span class="code">{example.code}</span></p>
+        </div>
       </div>
-      {
-        facts.map((fact) => (
-          <div class="tile fact">
-            <h3>
-              <b>{fact.figure}{fact.sign && <sup>{fact.sign}</sup>}</b> {fact.title}
-            </h3>
-            {fact.spoken?.map(({ lang, words }) => <p class="spoken" lang={lang}>{words}</p>)}
-            <p>{fact.text}</p>
-          </div>
-        ))
-      }
+      <div class="tile keys">
+        <h3>{facts.keys.title}</h3>
+        <div>
+          <p>All it would keep of your note:</p>
+          <p class="bytes" role="img" aria-label="Encrypted bytes that can’t be read">{sealed}</p>
+        </div>
+        <p>{facts.keys.text}</p>
+      </div>
+      <div class="tile languages">
+        <h3>{facts.languages.title}</h3>
+        <div class="says">{facts.languages.spoken.map(({ lang, words }) => <p lang={lang}>{words}</p>)}</div>
+        <p>{facts.languages.text}</p>
+      </div>
+      <div class="tile tests">
+        <h3>{facts.tests.title}</h3>
+        <div aria-hidden="true"><div class="dots"><i></i></div></div>
+        <p>{facts.tests.text}</p>
+      </div>
+      <div class="tile signal">
+        <h3>{facts.signal.title}</h3>
+        <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p>{facts.signal.text}</p>
+      </div>
     </section>
 
     <section class="archive" id="more" aria-labelledby="more-title">
@@ -229,7 +249,7 @@ const structuredData = {
             <article class="feature" style={`--tint: ${app.tint}`}>
               <h3>{app.name}</h3>
               <p class="claim">
-                <b class:list={{ short: app.figure!.length < 5 }}>{app.figure}</b> {app.result}
+                <b>{app.figure}</b> {app.result}
               </p>
               <div>
                 <p>{app.text}</p>
@@ -238,7 +258,8 @@ const structuredData = {
                   {'url' in app && app.url && (
                     <>
                       <br />
-                      <a href={app.url} aria-label={`${app.name} on Google Play`}>Google Play</a>, {app.downloads} downloads
+                      <a href={app.url} aria-label={`${app.name} on Google Play`}>Google Play</a>
+                      {app.downloads !== app.figure && <>, {app.downloads} downloads</>}
                     </>
                   )}
                 </p>
@@ -251,15 +272,20 @@ const structuredData = {
           ))
         }
       </div>
-      <p class="about-group">The rest, newest first, back to the student work that came before my first job.</p>
+      <p class="intro">Eight more, newest first. Pick an icon to open the app.</p>
       <ul class="rest">
         {
           rest.map((app) => (
-            <li>
+            <li style={`--tint: ${app.tint}`}>
+              <label class="peek">
+                <input type="checkbox" aria-label={`Open ${app.name}`} />
+                {'icon' in app ? <Image src={app.icon} alt="" width={app.icon.width} /> : <b aria-hidden="true">{app.name[0]}</b>}
+                <Image class="shot" src={app.image} alt={app.alt} widths={[240, 480, app.image.width].filter((width) => width <= app.image.width)} sizes={small} />
+              </label>
               <h3>{app.name}</h3>
               <p class="year">{app.year}</p>
-              <p>{app.text}</p>
-              <p class="meta">
+              <p class="more">{app.text}</p>
+              <p class="more meta">
                 {app.meta}
                 {'url' in app && app.url && (
                   <>
@@ -268,9 +294,6 @@ const structuredData = {
                   </>
                 )}
               </p>
-              <div class="peek">
-                <Image src={app.image} alt={app.alt ?? ''} widths={[160, 320, 480].filter((width) => width <= app.image.width)} sizes={small} />
-              </div>
             </li>
           ))
         }
@@ -339,6 +362,7 @@ const structuredData = {
     import '../scripts/nav';
     import '../scripts/pieces';
     import '../scripts/scrollers';
+    import '../scripts/seal';
     import '../scripts/yours';
   </script>
 </Page>

@@ -24,7 +24,7 @@ export interface WorkApp {
   name: string;
   /** In the main list. The others are further down the page. */
   lead?: true;
-  /** One of the large ones further down the page. The rest are in a plain list. */
+  /** One of the large ones further down the page. The rest are icons that open. */
   large?: true;
   year: string;
   employer: string;
@@ -85,7 +85,6 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'Maju Home',
-    lead: true,
     year: '2024–25',
     employer: 'Xeersoft',
     figure: '40%',
@@ -114,7 +113,7 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'XiMobile',
-    large: true,
+    lead: true,
     year: '2023–24',
     employer: 'Xeersoft',
     figure: '20%',
@@ -129,8 +128,11 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'Apple Baby House',
+    large: true,
     year: '2023–24',
     employer: 'Xeersoft',
+    figure: '10,000+',
+    result: 'downloads on Google Play',
     text: 'I added a guest login so parents can look around first, and made sure orders paid fully by voucher go through correctly.',
     icon: appleBabyHouseIcon,
     image: appleBabyHouse,

@@ -14,6 +14,8 @@ export interface Piece {
   text: string;
   /** What to try. */
   hint: string;
+  /** The hint once they have tried it. */
+  again?: string;
   /** The colour behind the phone. */
   tint: string;
 }
@@ -26,6 +28,7 @@ export const pieces: Piece[] = [
     brief: 'Your next step, every day',
     text: 'It opens on the one thing to do next. The weather, the prayer times and the guides follow the day of the trip.',
     hint: 'Tap the date to jump to day 9.',
+    again: 'Tap the date again to go back.',
     tint: '#e6b04c',
   },
   {
@@ -120,43 +123,38 @@ export const rule: Step = {
 };
 
 export interface Fact {
-  figure: string;
-  /** A small sign after the figure. */
-  sign?: string;
   title: string;
   text: string;
   /** The same words from the app in each language. */
   spoken?: { lang: string; words: string }[];
 }
 
-/** What holds SoloSimple up. The figure and the title read as one line. */
-export const facts: Fact[] = [
-  {
-    figure: '0',
-    title: 'bars of signal needed',
-    text: 'Guides, prices and phrases ship inside the app as a content pack. The server can publish a newer pack without an app release.',
+/** What holds SoloSimple up. Each one is shown as well as told. */
+export const facts = {
+  keys: {
+    title: '0 keys on my server',
+    text: 'There’s no account. SoloSimple encrypts trips on the phone, with a key made from the restore code. Your note was sealed the same way, in this page, and wasn’t sent anywhere.',
   },
-  {
-    figure: '0',
-    title: 'keys on my server',
-    text: 'Trips are encrypted on the phone with a key made from the traveler’s restore code. There’s no account, and the server only stores sealed bytes.',
-  },
-  {
-    figure: '1,500',
-    sign: '+',
-    title: 'tests on every pull request',
-    text: 'One of them checks the architecture itself, so a layer can’t import what it shouldn’t.',
-  },
-  {
-    figure: '2',
-    title: 'languages',
-    text: 'English and Bahasa Melayu, with halal food, mosques and prayer times for travelers who want them. One rule for crossing the street, raising a hand, came from a traveler on Reddit.',
+  languages: {
+    title: '2 languages',
+    text: 'English and Bahasa Melayu. One rule for crossing the street, raising a hand, came from a traveler on Reddit.',
     spoken: [
       { lang: 'en', words: 'They’ll go around you.' },
       { lang: 'ms', words: 'Mereka akan mengelak.' },
     ],
   },
-];
+  tests: {
+    title: '1,500+ tests on every pull request',
+    text: 'The large orange one checks the architecture itself, so a layer can’t import what it shouldn’t.',
+  },
+  signal: {
+    title: '0 bars of signal needed',
+    text: 'Guides, prices and phrases ship inside the app. The server can publish newer ones without an app release.',
+  },
+} satisfies Record<string, Fact>;
+
+/** The note that's sealed until the visitor writes their own, with a restore code like the app's. */
+export const example = { note: 'Passport copy is in the blue bag.', code: '7KQ2M-XC9TR-H4WPA-Z6E3B' };
 
 export interface Project {
   name: string;
