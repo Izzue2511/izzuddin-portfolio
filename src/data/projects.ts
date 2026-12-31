@@ -65,24 +65,54 @@ export const pieces: Piece[] = [
   },
 ];
 
+export interface Message {
+  via: string;
+  /** The contact's clock when it arrives. */
+  time: string;
+  title?: string;
+  text: string;
+  /** Nothing was ever sent this way. */
+  never?: true;
+}
+
+export interface Step {
+  title: string;
+  text: string;
+  outcome?: string;
+  /** What reaches the trusted contact. The words are what SoloSimple's server sends. */
+  message: Message;
+}
+
+const missed = 'Aisyah planned to confirm they were safe by 00:00 on 8 Dec (UTC+7) and hasn’t yet. Please try to reach them.';
+
 /** How the check-in alert found its way to a phone. From the server's decision records 0002 and 0003. */
-export const attempts = [
+export const attempts: Step[] = [
   {
-    way: 'Text message',
+    title: 'Text message',
     text: 'It costs money every time, and the free trials wouldn’t verify my number.',
     outcome: 'Dropped',
+    message: { via: 'Text message', time: '00:10', text: 'Nothing arrives.', never: true },
   },
   {
-    way: 'Email',
+    title: 'Email',
     text: 'Free, so it came first. But people see email late, and it can land in spam.',
     outcome: 'Kept as a second way',
+    message: { via: 'Email', time: '00:10', title: 'Aisyah hasn’t checked in', text: missed },
   },
   {
-    way: 'Telegram',
+    title: 'Telegram',
     text: 'Free, and it arrives like a text. The contact taps one link, once.',
     outcome: 'Added a day later',
+    message: { via: 'Telegram', time: '00:10', title: 'SoloSimple', text: missed },
   },
 ];
+
+/** The rule that held through every attempt. */
+export const rule: Step = {
+  title: 'Never fail quietly',
+  text: 'That rule held all the way. If no alert can go out, the app says so, instead of letting the traveler believe someone will be told. And when they’re safe, the contact hears that too.',
+  message: { via: 'Telegram', time: '00:24', title: 'SoloSimple', text: 'Aisyah has now confirmed they’re safe.' },
+};
 
 export interface Fact {
   figure: string;
@@ -128,6 +158,8 @@ export interface Project {
   year: number;
   text: string;
   award?: string;
+  /** The award in two words, for the list. */
+  prize?: string;
   stack: string;
   image: ImageMetadata;
   alt: string;
@@ -141,6 +173,7 @@ export const projects: Project[] = [
     name: 'MechanicPro',
     year: 2023,
     text: 'Fair prices and honest advice for car repairs, designed with my university team.',
+    prize: 'Gold medal',
     award: 'Gold Medal and third prize, Virtual Asia Innovation Show 2023',
     stack: 'Figma prototype',
     image: mechanicPro,

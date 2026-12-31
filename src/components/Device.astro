@@ -3,12 +3,14 @@
 interface Props {
   /** The large letter on the back, seen when the phone turns around. */
   mark?: string;
+  /** The screen is a picture, so a small window may show it larger and cut it off below. */
+  picture?: boolean;
 }
-const { mark = '' } = Astro.props;
+const { mark = '', picture } = Astro.props;
 const layers = [0, 1, 2, 3, 4, 5, 6];
 ---
 
-<div class="device">
+<div class:list={['device', { picture }]}>
   <div class="frame">
     <div class="body">
       {layers.map((layer) => <i class="edge" style={`--layer: ${layer}`} />)}

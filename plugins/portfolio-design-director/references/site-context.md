@@ -35,10 +35,12 @@ system. The smaller apps show range, not depth. Treat them accordingly.
 
 ## Technical ground
 - One static Astro page. Its idea is "Pick an app. Pick it up.": one phone holds every app, turns to face the visitor, and runs five working pieces of SoloSimple (`src/components/pieces/`, `src/scripts/pieces.ts`, no library). It lies on the table at first, is picked up, and turns around to come back as the next app. Student work is on it too, as clean screens and never as banners. The last free place is for the visitor's app. Protect that idea and spend new effort inside it.
-- The signature moment is the street at full size (`src/components/Crossing.astro`): the phone grows into the whole screen once, the visitor is the white dot, scrolling walks them across and the scooters go around them. It happens only once. Keep everything after it quieter.
-- "Who notices if you don't come back?" tells one real decision, from `solosimple-backend/docs/adr/` 0002 and 0003. The messages on the phone are what the server sends, and they arrive one by one as the reader reaches each step. A story from a real tester is still missing: `[needs: what a tester struggled with, and what changed]`.
+- The signature moment is the street at full size (`src/components/Crossing.astro`): the phone grows into the whole screen once, the visitor is the white dot, scrolling walks them across and the scooters go around them. It happens only once. Its headline has a strip of its own that no scooter crosses, because the words promise exactly that.
+- "Who notices if you don't come back?" tells one real decision, from `solosimple-backend/docs/adr/` 0002 and 0003. The messages on the phone are what the server sends, and they arrive one by one as the reader reaches each step. On phones each one appears beside its step. A story from a real tester is still missing: `[needs: what a tester struggled with, and what changed]`.
 - The working pieces use the SoloSimple app's own words and price rules. Check the app before changing them.
-- The page itself stays neutral. Each app colours the room behind the phone through its `tint`.
+- The apps' part of the page stays neutral, and each app colours the room behind the phone through its `tint`. After the street, every section has its own look: the check-in story at night, a lime and green wall of facts, the photo edge to edge in dark red, a plain record, and one flat colour at the end. Do not bring back a tilted phone with a glow there: two reviewers called that repetition the site's weakest point.
+- The list leads with four work apps. The rest and the student work are smaller on purpose.
+- At the end the visitor can name their own app. The name becomes the icon, its colour and the email's subject, and is not sent or kept anywhere.
 - Keep the page complete without JavaScript, the street stoppable, and still under reduced motion. Say what any new script costs.
 - Light and dark themes both ship. Review and design both.
 - Content belongs in `src/data/`. Move copy there when it repeats or grows.

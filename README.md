@@ -4,7 +4,7 @@ Portfolio website of Mohamad Izzuddin, mobile app developer. One static page, bu
 [Astro](https://astro.build). The idea: "Pick an app. Pick it up." One phone holds every app he has built,
 and five pieces of SoloSimple really work on its screen. Once, the phone grows until its street fills the
 whole screen, and scrolling walks the visitor across. The last free place on the phone is for the
-visitor's app. It takes 10 KB of JavaScript (4 KB compressed) and no library. Apps can be picked and
+visitor's app, and at the end they can name it. It takes 14 KB of JavaScript (6 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
 
 ## Run it
@@ -29,15 +29,18 @@ so an older Node on the computer still works.
 
 - **Name, email, links and the questions with answers:** `src/data/profile.ts`
 - **SoloSimple's moments, facts and check-in story, and student projects:** `src/data/projects.ts`
-- **Your photo:** `src/assets/profile/izzuddin.webp`, shown by `src/components/pieces/Poster.astro`
+- **Your photo:** `src/assets/profile/izzuddin.webp`, shown across the whole "About" section. The section's
+  dark red in `src/styles/site.css` matches the photo's background, so change both together
 - **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
-  screenshot is light, so that the clock drawn over it is dark
+  screenshot is light, so that the clock drawn over it is dark. `lead: true` shows it larger in the list
 - **App icons on the last home screen:** `src/assets/icons/`, 200 × 200
 - **Everything else on the page:** `src/pages/index.astro`
 - **The phone:** `src/components/Device.astro`. How it turns and opens apps is in `src/scripts/stage.ts`
 - **The full-screen street:** `src/components/Crossing.astro` and `src/scripts/crossing.ts`
-- **The check-in messages that arrive as you scroll:** `src/components/pieces/Alert.astro` and
-  `src/scripts/arrivals.ts`
+- **The check-in messages that arrive as you scroll:** `src/components/Message.astro`, shown beside each step
+  on phones and by `src/components/pieces/Alert.astro` on larger screens, with `src/scripts/arrivals.ts`
+- **"1 of 9" and its arrows on phones:** `src/components/Pager.astro` and `src/scripts/scrollers.ts`
+- **Naming your app at the end:** `src/scripts/yours.ts`. The name goes into the email's subject and nowhere else
 - **The working pieces:** `src/components/pieces/`, with their behaviour in `src/scripts/pieces.ts`. Their
   words and price rules come from the SoloSimple app, so change both together
 - **Page not found:** `src/pages/404.astro`

@@ -1,0 +1,18 @@
+---
+/**
+ * "1 of 9" and two arrows, for a row that scrolls sideways on small screens. It goes right before its row.
+ * It's in the page from the start so that nothing moves when the script arrives, and hidden without scripts.
+ */
+interface Props {
+  count: number;
+  of: string;
+}
+
+const { count, of } = Astro.props;
+---
+
+<div class="pager">
+  <p>1 of {count}</p>
+  <button type="button" aria-label={`Previous, ${of}`} disabled>←</button>
+  <button type="button" aria-label={`Next, ${of}`}>→</button>
+</div>

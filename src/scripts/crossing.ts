@@ -1,4 +1,4 @@
-/** The street at full size. Scrolling walks the reader across, and the traffic goes around them. */
+/** The street at full size. Scrolling walks the reader across, and the traffic and the words go around them. */
 
 interface Rider {
   lane: number;
@@ -9,11 +9,26 @@ interface Rider {
   speed: number;
   x: number;
   y: number;
+  /** Where they want to be: in their lane, or out of it to make room. */
+  aim: number;
   /** Where the rider has just been, newest last. */
   trail: { x: number; y: number }[];
 }
 
+interface Letter {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  /** How far the left and right edges have moved to make room. */
+  from: number;
+  to: number;
+  element: HTMLElement;
+}
+
 const LANES = 8;
+/** Lanes in one direction. */
+const SIDE = LANES / 2;
 const TRAIL = 26;
 const STEP = 1 / 60;
 const calmly = matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,6 +40,8 @@ if (section) {
   const canvas = section.querySelector('canvas')!;
   const button = section.querySelector('button')!;
   const you = section.querySelector<HTMLElement>('.you')!;
+  const heading = section.querySelector('h2')!;
+  const island = section.querySelector<HTMLElement>('.island')!;
   const c = canvas.getContext('2d')!;
 
   let playing = !calmly.matches;
@@ -34,48 +51,151 @@ if (section) {
   /** Where the pointer wants the dot, from 0 to 1 across the road. */
   let steer = 0.5;
   let walked = 0.5;
-  let [width, height, kerb, size] = [0, 0, 0, 0];
+  /** How small the phone still is, from 1 to 0 when the street fills the screen. */
+  let small = 0;
+  let [width, height, kerb, median, size] = [0, 0, 0, 0, 0];
   let [frame, last, sampled, settled] = [0, 0, 0, 0];
+  /** The space between the words on each pavement: where the reader sets off, and where they arrive. */
+  let doors = [
+    [0, 0],
+    [0, 0],
+  ];
 
-  const middle = (lane: number) => kerb + ((height - kerb * 2) / LANES) * (lane + 0.5);
-  /** Where the rider wants to be: in their lane, or as far out of it as the reader needs. */
-  const target = (rider: Rider) => {
-    const lane = middle(rider.lane);
-    const room = size * 2.7;
-    const ahead = (rider.x + rider.way * size - dot.x) / (size * 4.6);
-    const spare = () => (lane - dot.y) * rider.side;
-    if (Math.abs(ahead) > 1.8 || spare() < -room * 1.3) rider.side = lane < dot.y ? -1 : 1;
-    // Nobody rides on the pavement. If there's too little road on that side, they take the other
-    // while there's still time, and squeeze past if there isn't.
-    const there = dot.y + rider.side * (room + size * 0.5);
-    const blocked = rider.side > 0 ? there > height - kerb : there < kerb;
-    if (blocked && (ahead * rider.way < -0.65 || ahead * rider.way > 1.2)) rider.side = rider.side > 0 ? -1 : 1;
-    const clear = (spare() + room + Math.sqrt((spare() - room) ** 2 + room * room * 0.15)) / 2;
-    const y = lane + (dot.y + rider.side * clear - lane) * Math.exp(-ahead * ahead);
-    const edge = kerb + size * 0.7;
-    return Math.min(height - edge, Math.max(edge, y));
+  /** The top and bottom of the road in one direction. */
+  const bounds = (lane: number) => (lane < SIDE ? [kerb, (height - median) / 2] : [(height + median) / 2, height - kerb]);
+  const middle = (lane: number) => {
+    const [top, bottom] = bounds(lane);
+    return top + ((bottom - top) / SIDE) * ((lane % SIDE) + 0.5);
+  };
+  /** Decides where everyone wants to be: in their lane, or as far out of it as the reader needs. */
+  const plan = () => {
+    const room = size * 2.45;
+    const gap = size * 1.2;
+    const rows = (space: number) => (space < 0 ? 0 : Math.floor(space / gap) + 1);
+    for (const start of [0, SIDE]) {
+      const [top, bottom] = bounds(start).map((edge, i) => edge + size * (i ? -0.65 : 0.65));
+      // How many lanes pass above the reader. Nobody rides on the pavement or on the words.
+      let above = 0;
+      while (above < SIDE && middle(start + above) < dot.y) above++;
+      above = Math.max(SIDE - rows(bottom - dot.y - room), Math.min(above, rows(dot.y - room - top)));
+      const near: Rider[] = [];
+      for (const rider of riders) {
+        if (rider.lane < start || rider.lane >= start + SIDE) continue;
+        const lane = rider.lane - start;
+        const ahead = ((rider.x - dot.x) * rider.way) / size;
+        if (Math.abs(ahead) > 8) rider.side = lane < above ? -1 : 1;
+        else if (Math.abs(ahead) < 2.5 && Math.abs(rider.y - dot.y) > size) rider.side = rider.y < dot.y ? -1 : 1;
+        const base = middle(rider.lane);
+        const rank = Math.max(0, rider.side < 0 ? above - 1 - lane : lane - above);
+        const clear = dot.y + rider.side * (room + rank * gap);
+        const wide = rider.side < 0 ? Math.max(top, Math.min(base, clear)) : Math.min(bottom, Math.max(base, clear));
+        rider.aim = base + (wide - base) * Math.exp(-(((ahead + 0.6) / 5.6) ** 2));
+        if (Math.abs(ahead) < 14) near.push(rider);
+      }
+      // Side by side they keep apart from each other as well.
+      near.sort((a, b) => a.aim - b.aim || a.lane - b.lane);
+      for (let round = 0; round < 3; round++) {
+        near.forEach((upper, i) => {
+          for (const lower of near.slice(i + 1)) {
+            const short = gap - (lower.aim - upper.aim);
+            if (short <= 0 || Math.abs(upper.x - lower.x) > size * 3) continue;
+            upper.aim = Math.max(top, upper.aim - short / 2);
+            lower.aim = Math.min(bottom, lower.aim + short / 2);
+          }
+        });
+      }
+    }
+  };
+
+  /** Each letter on its own, so that the words can open where the reader walks. Read aloud, they stay whole. */
+  const letters: Letter[] = [];
+  const split = (parent: Node) => {
+    for (const node of [...parent.childNodes]) {
+      if (!(node instanceof Text)) {
+        split(node);
+        continue;
+      }
+      const parts = node.data.split(/(\s+)/).map((part) => {
+        if (!part.trim()) return part;
+        const word = document.createElement('span');
+        word.className = 'word';
+        for (const character of part) {
+          const element = document.createElement('span');
+          element.className = 'letter';
+          element.textContent = character;
+          letters.push({ left: 0, right: 0, top: 0, bottom: 0, from: 0, to: 0, element });
+          word.append(element);
+        }
+        return word;
+      });
+      node.replaceWith(...parts);
+    }
+  };
+  heading.setAttribute('aria-label', heading.textContent!.trim());
+  split(island);
+  for (const part of heading.children) part.setAttribute('aria-hidden', 'true');
+
+  /** Opens the words at the reader. The letters beside the gap squeeze up, so that none of them overlap. */
+  const part = (share: number) => {
+    const hole = size * 1.6;
+    const reach = (letters[0].bottom - letters[0].top) * 2.4;
+    for (let start = 0; start < letters.length; ) {
+      let end = start;
+      while (end < letters.length && letters[end].top === letters[start].top) end++;
+      const line = letters.slice(start, end);
+      start = end;
+      const { top, bottom } = line[0];
+      const off = Math.max(top - dot.y, dot.y - bottom, 0) / size;
+      const open = clamp(2 - off / 1.1);
+      const seam = line.filter(({ left, right }) => (left + right) / 2 < dot.x).length;
+      const edge = seam ? line[seam - 1].right : line[0].left;
+      line.forEach((letter, i) => {
+        const way = i < seam ? -1 : 1;
+        const need = Math.max(0, hole + (dot.x - edge) * way) * open;
+        const shift = (x: number) => way * need * Math.exp(-Math.abs(x - edge) / reach);
+        const from = letter.from + (shift(letter.left) - letter.from) * share;
+        const to = letter.to + (shift(letter.right) - letter.to) * share;
+        if (Math.abs(from) + Math.abs(to) + Math.abs(letter.from) + Math.abs(letter.to) < 0.1) return;
+        letter.from = from;
+        letter.to = to;
+        const stretch = 1 + (to - from) / (letter.right - letter.left);
+        letter.element.style.transform = `translateX(${from.toFixed(1)}px) scaleX(${stretch.toFixed(3)})`;
+      });
+    }
   };
 
   /** Reads the scroll position: first the phone grows into the street, then the dot walks. */
   const read = () => {
     if (calmly.matches) {
       walked = 0.5;
+      small = 0;
       return;
     }
     const box = section.getBoundingClientRect();
     const gone = -box.top / innerHeight;
     const travel = box.height / innerHeight - 1;
-    road.parentElement!.style.setProperty('--grown', clamp((gone + 0.55) / 0.85).toFixed(4));
+    const grown = clamp((gone + 0.55) / 0.85);
+    small = 1 - grown;
+    road.parentElement!.style.setProperty('--grown', grown.toFixed(4));
     walked = clamp((gone - 0.3) / (travel - 0.45));
     road.classList.toggle('made', walked > 0.95);
   };
 
+  /** The nearest place to x that is between two edges, or halfway if there's no room between them. */
+  const within = (x: number, [left, right]: number[]) => (left > right ? (left + right) / 2 : Math.min(right, Math.max(left, x)));
+
   const place = (share: number) => {
     const room = size * 2;
-    // There are words at both ends of the pavement, so the dot keeps nearer the middle there.
-    const free = 0.3 + 0.7 * clamp(Math.min(walked / 0.08, (1 - walked) / 0.1));
-    dot.x += (room + (0.5 + (steer - 0.5) * free) * (width - room * 2) - dot.x) * share;
-    dot.y += (kerb / 2 + walked * (height - kerb) - dot.y) * share;
+    let x = room + steer * (width - room * 2);
+    // There are words at both ends of each pavement, so the dot keeps between them until it's on the road.
+    x += (within(x, doors[0]) - x) * (1 - clamp((walked - 0.07) / 0.06));
+    x += (within(x, doors[1]) - x) * (1 - clamp((1 - walked - 0.07) / 0.06));
+    // While the street is still a phone, the dot stays inside its screen.
+    const side = small * Math.max(width * 0.04, width / 2 - height * 0.193) + size * 1.6;
+    x = within(x, [side, width - side]);
+    dot.x += (x - dot.x) * share;
+    // On the small phone only the lower part of the pavement shows, so the dot waits there.
+    dot.y += (kerb / 2 + walked * (height - kerb) + small * height * 0.04 - dot.y) * share;
   };
 
   const move = (seconds: number) => {
@@ -83,14 +203,16 @@ if (section) {
     const swerve = 1 - Math.exp(-seconds * 11);
     const beyond = size * 9;
     sampled += seconds;
+    plan();
+    part(1 - Math.exp(-seconds * 14));
     const sample = sampled >= STEP;
     if (sample) sampled %= STEP;
     for (const rider of riders) {
       if (playing) rider.x += rider.way * rider.speed * size * seconds;
-      rider.y += (target(rider) - rider.y) * swerve;
+      rider.y += (rider.aim - rider.y) * swerve;
       if (rider.way * (rider.x - width / 2) > width / 2 + beyond) {
         rider.x -= rider.way * (width + beyond * 2);
-        rider.y = target(rider);
+        rider.y = middle(rider.lane);
         rider.trail = [];
       }
       if (!sample) continue;
@@ -107,7 +229,7 @@ if (section) {
     c.clearRect(0, 0, width, height);
     c.fillStyle = '#ffffff';
     steps.forEach((step, i) => {
-      if (step.y > dot.y - size * 0.9) return;
+      if (step.y > Math.min(dot.y - size * 0.9, height - kerb)) return;
       c.globalAlpha = step.y < kerb ? 0 : 0.5;
       c.beginPath();
       c.ellipse(step.x + (i % 2 ? 1 : -1) * size * 0.3, step.y, size * 0.13, size * 0.24, 0, 0, Math.PI * 2);
@@ -143,7 +265,7 @@ if (section) {
       c.restore();
     }
 
-    you.style.transform = `translate(${(dot.x - size).toFixed(1)}px, ${(dot.y - size).toFixed(1)}px)`;
+    you.style.transform = `translate(${(dot.x - size).toFixed(1)}px, ${(dot.y - size).toFixed(1)}px) scale(${(1 - small * 0.55).toFixed(3)})`;
   };
 
   const tick = (now: number) => {
@@ -173,15 +295,31 @@ if (section) {
     canvas.height = height * density;
     c.setTransform(density, 0, 0, density, 0, 0);
     kerb = section.querySelector<HTMLElement>('.kerb')!.offsetHeight;
+    median = island.offsetHeight;
     size = Math.min(34, Math.max(17, Math.min(width, height) * 0.03));
+    for (const letter of letters) letter.element.style.transform = '';
+    const corner = road.getBoundingClientRect();
+    for (const letter of letters) {
+      const box = letter.element.getBoundingClientRect();
+      Object.assign(letter, { left: box.left - corner.left, right: box.right - corner.left, from: 0, to: 0 });
+      // Letters on one line share its top, whichever typeface they are in.
+      const line = letters.find((other) => Math.abs(other.top - (box.top - corner.top)) < box.height / 2 && other !== letter && other.bottom);
+      letter.top = line?.top ?? box.top - corner.top;
+      letter.bottom = line?.bottom ?? box.bottom - corner.top;
+    }
     you.style.fontSize = `${size / 1.4}px`;
+    const edge = (selector: string, side: 'left' | 'right') => section.querySelector(selector)!.getBoundingClientRect()[side] - corner.left;
+    doors = [
+      [edge('h2 .sign', 'right') + size * 1.2, edge('.how', 'left') - size * 1.2],
+      [edge('.far .sign', 'right') + size * 1.2, edge('button', 'left') - size * 1.2],
+    ];
     const beyond = size * 9;
     const each = Math.max(3, Math.round((width + beyond * 2) / (size * 10.5)));
     riders = Array.from({ length: LANES * each }, (_, i) => {
       const lane = i % LANES;
       const spot = (Math.floor(i / LANES) + ((lane * 37) % 100) / 100 + (((i * 61) % 100) / 100 - 0.5) * 0.35) / each;
       const x = -beyond + (((spot % 1) + 1) % 1) * (width + beyond * 2);
-      return { lane, way: lane < LANES / 2 ? -1 : 1, side: 1, speed: 7.5 + ((lane * 3) % 4) * 1.3, x, y: middle(lane), trail: [] };
+      return { lane, way: lane < SIDE ? -1 : 1, side: 1, speed: 7.5 + ((lane * 3) % 4) * 1.3, x, y: middle(lane), aim: middle(lane), trail: [] };
     });
     steps = [];
     read();
@@ -223,6 +361,8 @@ if (section) {
     fill();
   });
   new ResizeObserver(fill).observe(canvas);
+  // The words are measured again if their typefaces arrive late.
+  if (document.fonts.status !== 'loaded') document.fonts.ready.then(fill);
   label();
   button.hidden = false;
   you.hidden = false;

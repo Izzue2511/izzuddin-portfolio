@@ -22,6 +22,8 @@ const play = (id: string) => `https://play.google.com/store/apps/details?id=${id
 
 export interface WorkApp {
   name: string;
+  /** Stands out in the list. The others stay small. */
+  lead?: true;
   year: string;
   employer: string;
   /** The number to show large, if there is one. It reads as one line with the result. */
@@ -45,6 +47,7 @@ export interface WorkApp {
 export const workApps: WorkApp[] = [
   {
     name: 'Zetrix Wallet+',
+    lead: true,
     year: 'Now',
     employer: 'ZETRIX',
     text: 'A crypto wallet for the Zetrix, Ethereum and Astron blockchains. It’s what I work on today.',
@@ -55,6 +58,7 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'Petsmore',
+    lead: true,
     year: '2024–25',
     employer: 'Xeersoft',
     figure: '18%',
@@ -70,6 +74,7 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'Hup Soon',
+    lead: true,
     year: '2024–25',
     employer: 'Xeersoft',
     figure: '25%',
@@ -82,6 +87,7 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'Maju Home',
+    lead: true,
     year: '2024–25',
     employer: 'Xeersoft',
     figure: '40%',

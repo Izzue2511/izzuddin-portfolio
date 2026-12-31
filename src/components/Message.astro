@@ -1,0 +1,21 @@
+---
+/** One message on the trusted contact's phone. */
+import type { Message } from '../data/projects';
+interface Props {
+  message: Message;
+  /** Says when it came, for a message that stands on its own. */
+  timed?: boolean;
+}
+const { message, timed } = Astro.props;
+const { via, time, title, text, never } = message;
+---
+
+<p class:list={['message', { never }]}><small>{timed && !never ? `${via}, ${time}` : via}</small>{title && <b>{title}</b>} {text}</p>
+
+<style>
+  .message { max-width: none; margin: 0; padding: 0.75em 1em 0.85em; border-radius: 1.25em; background: #f3f2ee; color: #121214; font-size: 1.14em; line-height: 1.32; letter-spacing: 0; text-align: left; }
+  small { float: right; margin-left: 1em; color: #5b5b60; font-size: 0.82em; line-height: 1.6; }
+  b { display: block; }
+  .never { border: 1.5px dashed #ffffff8c; background: none; color: #fff; }
+  .never small { color: inherit; }
+</style>

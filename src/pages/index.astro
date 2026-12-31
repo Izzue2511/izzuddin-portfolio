@@ -2,16 +2,18 @@
 import { Image } from 'astro:assets';
 import Crossing from '../components/Crossing.astro';
 import Device from '../components/Device.astro';
+import Message from '../components/Message.astro';
+import Pager from '../components/Pager.astro';
 import Alert from '../components/pieces/Alert.astro';
 import CheckIn from '../components/pieces/CheckIn.astro';
 import Driver from '../components/pieces/Driver.astro';
 import Home from '../components/pieces/Home.astro';
 import Phrase from '../components/pieces/Phrase.astro';
-import Poster from '../components/pieces/Poster.astro';
 import Price from '../components/pieces/Price.astro';
 import Street from '../components/pieces/Street.astro';
+import portrait from '../assets/profile/izzuddin.webp';
 import { answers, profile } from '../data/profile';
-import { attempts, facts, pieces, projects } from '../data/projects';
+import { attempts, facts, pieces, projects, rule } from '../data/projects';
 import { history, workApps } from '../data/work';
 import Page from '../layouts/Page.astro';
 
@@ -63,6 +65,7 @@ const structuredData = {
           My own app, for a first solo trip to Vietnam. I designed and built the app, its API and its content
           system. It’s now in Android beta.
         </p>
+        <Pager count={pieces.length} of="SoloSimple screens" />
         <div class="row" tabindex="0" role="group" aria-label="SoloSimple screens">
           {
             pieces.map((entry, i) => {
@@ -74,7 +77,7 @@ const structuredData = {
                     <span class="title">{entry.name}</span>
                     {Working && <span class="works">works here</span>}
                   </label>
-                  <Device mark="S">
+                  <Device mark="S" picture={!Working}>
                     {Working ? <Working /> : entry.image && <Image src={entry.image} alt={entry.alt ?? ''} widths={[320, 480, entry.image.width]} sizes={sizes} />}
                   </Device>
                   <div class="note">
@@ -92,16 +95,18 @@ const structuredData = {
       <section class="group" aria-labelledby="work">
         <h2 id="work">At work</h2>
         <p class="about-group">ZETRIX today, and Xeersoft before that, where I built apps for Malaysian shops and offices.</p>
+        <Pager count={workApps.length} of="Apps from work" />
         <div class="row" tabindex="0" role="group" aria-label="Apps from work">
           {
             workApps.map((app) => (
               <article class="app" style={`--tint: ${app.tint}`}>
-                <label class="pick">
+                <label class:list={['pick', { lead: app.lead }]}>
                   <input type="radio" name="app" />
                   <span class="title">{app.name}</span>
+                  {app.lead && app.figure && <span class="brief">{app.figure} {app.result}</span>}
                   <span class="year">{app.year}</span>
                 </label>
-                <Device mark={app.name[0]}>
+                <Device mark={app.name[0]} picture>
                   <Image src={app.image} alt={app.alt} widths={[280, 480, app.image.width].filter((width) => width <= app.image.width)} sizes={sizes} />
                   <p class:list={['status', { dark: app.lightTop }]} aria-hidden="true"><span class="clock">9:41</span><i></i></p>
                 </Device>
@@ -132,16 +137,18 @@ const structuredData = {
       <section class="group" aria-labelledby="student">
         <h2 id="student">Before my first job</h2>
         <p class="about-group">Student work, from 2021 to 2023. The first one won.</p>
+        <Pager count={projects.length} of="Student apps" />
         <div class="row" tabindex="0" role="group" aria-label="Student apps">
           {
             projects.map((project) => (
               <article class="app" style={`--tint: ${project.tint}`}>
-                <label class="pick">
+                <label class:list={['pick', { lead: project.prize }]}>
                   <input type="radio" name="app" />
                   <span class="title">{project.name}</span>
+                  {project.prize && <span class="brief">{project.prize}</span>}
                   <span class="year">{project.year}</span>
                 </label>
-                <Device mark={project.name[0]}>
+                <Device mark={project.name[0]} picture>
                   <Image src={project.image} alt={project.alt} widths={[250, project.image.width]} sizes={sizes} />
                 </Device>
                 <div class="note">
@@ -161,14 +168,14 @@ const structuredData = {
         <p class="about-group">There’s one place left on the phone.</p>
         <div class="row">
           <article class="app" style="--tint: #a9a4ff">
-            <label class="pick">
+            <label class="pick lead">
               <input type="radio" name="app" />
-              <span class="title">Your app</span>
+              <span class="title" data-yours>Your app</span>
               <span class="year">Free</span>
             </label>
             <Device mark="?"><Home /></Device>
             <div class="note">
-              <h3>Your app</h3>
+              <h3 data-yours>Your app</h3>
               <p>From the first sketch to the server behind it. I work on site, hybrid or remote.</p>
               <p class="hint">Tap the empty place.</p>
             </div>
@@ -179,47 +186,44 @@ const structuredData = {
 
     <Crossing />
 
-    <section class="story" aria-labelledby="story" style="--tint: #7d78e8">
+    <section class="story" aria-labelledby="story">
       <div>
-        <h2 id="story">Who notices if you don’t <em>come back?</em></h2>
+        <h2 id="story">Who notices if you don’t come back?</h2>
         <p class="large">
           When you travel alone, nobody expects you at breakfast. So SoloSimple can check on you. Set a time, and if you
           don’t say you’re safe, someone you trust gets a message. Getting that message out was the hard part.
         </p>
         <ol>
           {
-            attempts.map(({ way, text, outcome }) => (
-              <li data-step>
-                <h3>{way}</h3>
+            attempts.map(({ title, text, outcome, message }) => (
+              <li class="step" data-step>
+                <h3>{title}</h3>
                 <p>{text}</p>
-                <span>{outcome}</span>
+                <span class="outcome">{outcome}</span>
+                <div class="bubble"><Message message={message} timed /></div>
               </li>
             ))
           }
         </ol>
-        <div class="rule" data-step>
-          <h3>Never fail quietly</h3>
-          <p>
-            That rule held all the way. If no alert can go out, the app says so, instead of letting the traveler believe
-            someone will be told. And when they’re safe, the contact hears that too.
-          </p>
+        <div class="step" data-step>
+          <h3>{rule.title}</h3>
+          <p>{rule.text}</p>
+          <div class="bubble"><Message message={rule.message} timed /></div>
         </div>
         <p>
           It has a cost. Many Malaysians use WhatsApp, not Telegram. But WhatsApp’s service for businesses usually
           charges for each message, which doesn’t fit a free beta.
         </p>
+        <p class="aside">The name, date and times are examples. The words are what the server really sends.</p>
       </div>
-      <figure>
-        <div class="hold">
-          <Device><Alert /></Device>
-          <figcaption>The trusted contact’s phone. The name, date and times are examples. The words are what the server really sends.</figcaption>
-        </div>
+      <figure aria-label="The trusted contact’s phone">
+        <Device><Alert /></Device>
       </figure>
     </section>
 
     <section class="wall" aria-labelledby="glass">
       <div class="tile heading">
-        <h2 id="glass">Under the <em>glass</em></h2>
+        <h2 id="glass">Under the glass</h2>
         <p>What a SoloSimple traveler never sees. Flutter, Riverpod and go_router in the app, Dart and PostgreSQL on the server.</p>
       </div>
       {
@@ -235,10 +239,15 @@ const structuredData = {
       }
     </section>
 
-    <section class="document" id="about" aria-labelledby="about-title" style="--tint: #a3182c">
-      <Device><Poster /></Device>
-      <div class="text">
-        <h2 id="about-title">First machines, then <em>mobile</em></h2>
+    <section class="about" id="about" aria-labelledby="about-title">
+      <Image
+        src={portrait}
+        alt="Portrait of Mohamad Izzuddin in a black jacket, against a dark red background."
+        widths={[480, 960, 1440]}
+        sizes="(max-width: 860px) 100vw, max(62vw, 100svh)"
+      />
+      <div>
+        <h2 id="about-title">First machines, then mobile</h2>
         <p>
           I began in mechanical engineering, then crossed over to software. I’ve been building mobile apps
           professionally for more than three years, starting as an intern at Xeersoft. They kept me on.
@@ -247,46 +256,59 @@ const structuredData = {
           Until September 2026 I volunteered with Impian Kencana, which coaches teenagers from difficult
           backgrounds. I also play video games.
         </p>
-        <ul class="history">
-          {
-            history.map((entry) => (
-              <li>
-                <span class="year">{entry.year}</span>
-                <strong>{entry.what}</strong>
-                <span>{entry.detail}</span>
-              </li>
-            ))
-          }
-        </ul>
+      </div>
+    </section>
 
+    <section class="record" aria-labelledby="record">
+      <h2 id="record">So far</h2>
+      <ul>
+        {
+          history.map((entry) => (
+            <li>
+              <span class="year">{entry.year}</span>
+              <strong>{entry.what}</strong>
+              <span>{entry.detail}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="questions" aria-labelledby="ask">
+      <div>
         <h2 id="ask">Ask me. It’s usually <em>boleh.</em></h2>
         <p>That’s Malay for “can”.</p>
-        <div class="answers">
-          {
-            answers.map(({ question, answer, text }, i) => (
-              <details name="ask" open={i === 0}>
-                <summary>{question}</summary>
-                <p>
-                  <em>{answer}</em> {text}
-                </p>
-              </details>
-            ))
-          }
-        </div>
+      </div>
+      <div class="answers">
+        {
+          answers.map(({ question, answer, text }, i) => (
+            <details name="ask" open={i === 0}>
+              <summary>{question}</summary>
+              <p>
+                <em>{answer}</em> {text}
+              </p>
+            </details>
+          ))
+        }
       </div>
     </section>
   </main>
 
-  <footer id="contact" style="--tint: #a9a4ff">
-    <div>
-      <h2>Yours <em>next?</em></h2>
-      <p><a class="email" href={`mailto:${profile.email}`}>{profile.email}</a></p>
-      <p class="links">
-        <a href={profile.github}>GitHub</a>
+  <footer id="contact">
+    <h2>Yours <em>next?</em></h2>
+    <p class="naming" hidden>
+      <label for="yours">What should we call it?</label>
+      <input id="yours" type="text" maxlength="16" placeholder="Your app" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+    </p>
+    <div class="icon" aria-hidden="true"><b>+</b><span data-yours>Your app</span></div>
+    <div class="reach">
+      <a class="write" href={`mailto:${profile.email}`}>Email me</a>
+      <p>
+        <span class="address">{profile.email}</span>
         <a href={profile.linkedin}>LinkedIn</a>
+        <a href={profile.github}>GitHub</a>
       </p>
     </div>
-    <Device><Home /></Device>
   </footer>
   <script>
     import '../scripts/arrivals';
@@ -295,5 +317,6 @@ const structuredData = {
     import '../scripts/pieces';
     import '../scripts/scrollers';
     import '../scripts/stage';
+    import '../scripts/yours';
   </script>
 </Page>

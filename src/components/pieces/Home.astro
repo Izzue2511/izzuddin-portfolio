@@ -17,7 +17,7 @@ const icons = [{ name: 'SoloSimple', icon: solosimple }, ...workApps];
         </li>
       ))
     }
-    <li><a href={`mailto:${profile.email}`}><span class="free" aria-hidden="true">+</span>Your app</a></li>
+    <li><a href={`mailto:${profile.email}`}><span class="free" aria-hidden="true">+</span><span data-yours>Your app</span></a></li>
   </ul>
   <a class="write" href={`mailto:${profile.email}`}>Email me</a>
 </div>
@@ -25,7 +25,7 @@ const icons = [{ name: 'SoloSimple', icon: solosimple }, ...workApps];
 <style>
   .home { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 4em 1.3em 1.4em; background: linear-gradient(170deg, #4b4a80, #211f3d 55%, #12111f); color: #fff; }
   ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5em 0.4em; margin: 0; padding: 0; list-style: none; }
-  li { font-size: 0.86em; line-height: 1.25; text-align: center; }
+  li { font-size: 0.86em; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
   img, .free { display: grid; place-items: center; box-sizing: border-box; width: 5.6em; height: 5.6em; margin: 0 auto 0.5em; border-radius: 1.35em; }
   .free { border: 2px dashed #ffffffb3; font: 400 3.2em/1 var(--serif); width: 1.75em; height: 1.75em; margin-bottom: 0.156em; border-radius: 0.42em; }
   li a { color: inherit; font-weight: 600; text-decoration: none; }
