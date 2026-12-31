@@ -1,4 +1,5 @@
 /** The street at full size. Scrolling walks the reader across, and the traffic and the words go around them. */
+import { FLAT, GROW, joined, locate, OPEN, type Box } from './hand-over';
 
 interface Rider {
   lane: number;
@@ -38,8 +39,13 @@ const STEP = 1 / 60;
 const calmly = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
+const mix = (a: Box, b: Box, share: number) =>
+  Object.fromEntries(Object.entries(a).map(([side, value]) => [side, value + (b[side as keyof Box] - value) * share])) as unknown as Box;
+const FULL: Box = { top: 0, right: 0, bottom: 0, left: 0, round: 0 };
+
 const section = document.querySelector<HTMLElement>('.crossing');
-if (section) {
+const stage = document.querySelector<HTMLElement>('.stage');
+if (section && stage) {
   const scene = section.querySelector<HTMLElement>('.scene')!;
   const road = section.querySelector<HTMLElement>('.road')!;
   const canvas = section.querySelector('canvas')!;
@@ -58,6 +64,10 @@ if (section) {
   let walked = 0.5;
   /** How small the phone still is, from 1 to 0 when the street fills the screen. */
   let small = 0;
+  /** The phone's screen, where the street starts, and what it opens from there. */
+  let start: ReturnType<typeof locate> = null;
+  /** How much of the window the street has. */
+  let shown = FULL;
   let [width, height, kerb, median, size] = [0, 0, 0, 0, 0];
   let [frame, last, sampled, settled] = [0, 0, 0, 0];
   /** The space between the words on each pavement: where the reader sets off, and where they arrive. */
@@ -219,25 +229,48 @@ if (section) {
     }
   };
 
-  /** How far the sides of the small phone's screen are from the sides of the window. */
-  const inset = () => small * Math.max(width * 0.04, width / 2 - height * 0.193);
-
-  /** Reads the scroll position: first the phone grows into the street, then the dot walks. */
+  /** Reads the scroll position: the street opens on the phone, the phone grows into the street, then the dot walks. */
   const read = () => {
-    if (calmly.matches) {
-      walked = 0.5;
-      small = 0;
-      scene.style.removeProperty('--fit');
-      return;
-    }
+    const still = calmly.matches;
     const box = section.getBoundingClientRect();
     const gone = -box.top / innerHeight;
     const travel = box.height / innerHeight - 1;
-    const grown = clamp((gone + 0.55) / 0.85);
+    const wide = joined.matches;
+    const flat = wide ? clamp(gone / FLAT + 1) : 0;
+    const open = wide ? clamp(gone / OPEN) : 1;
+    // On a small window the phone rises from below, and grows on the way.
+    const grown = still ? 1 : wide ? clamp((gone - OPEN) / GROW) : clamp((gone + 0.55) / 0.85);
+    const begin = wide ? OPEN + GROW : 0.3;
+    walked = still ? 0.5 : clamp((gone - begin) / (travel - begin - 0.15));
     small = 1 - grown;
-    scene.style.setProperty('--grown', grown.toFixed(4));
-    scene.style.setProperty('--fit', (1 - (inset() * 2) / width).toFixed(4));
-    walked = clamp((gone - 0.3) / (travel - 0.45));
+
+    stage.style.setProperty('--flat', flat.toFixed(4));
+    stage.classList.toggle('flat', flat > 0);
+    stage.classList.toggle('handed', wide && grown > 0);
+    if (wide && flat > 0) start ??= locate(width, height);
+    const rest = { top: height * 0.08, bottom: height * 0.08, left: 0, right: 0, round: height * 0.054 };
+    rest.left = rest.right = Math.max(width * 0.04, width / 2 - height * 0.193);
+    const { screen, icon, rim } = (wide && start) || { screen: rest, icon: rest, rim: height * 0.0135 };
+    shown = mix(screen, FULL, grown);
+    // It opens the way an app does: out of its icon, fast at first.
+    const { top, right, bottom, left, round } = open < 1 ? mix(icon, screen, 1 - (1 - open) ** 3) : shown;
+    const set = (name: string, value: string) => scene.style.setProperty(name, value);
+    const cut = (sides: number[], corner: number) => `inset(${sides.map((side) => `${side.toFixed(1)}px`).join(' ')} round ${corner.toFixed(1)}px)`;
+    set('--clip', cut([top, right, bottom, left], round));
+    set('--seen', clamp(open * 6).toFixed(3));
+    set('--grown', grown.toFixed(4));
+    set('--fit', (1 - (left + right) / width).toFixed(4));
+    set('--aside', `${((left - right) / 2).toFixed(1)}px`);
+    // The phone around it, which takes the place of the one beside the list. Its edges are cut out rather than resized, because browsers count a box that resizes as the page jumping.
+    const held = small > 0 && (!wide || grown > 0);
+    scene.classList.toggle('held', held);
+    if (held) {
+      for (const [name, by] of [['--edge', 0], ['--ring', 1.5], ['--body', 4]] as const) {
+        const sides = [shown.top, shown.right, shown.bottom, shown.left].map((side) => side - rim * small + by);
+        set(name, cut(sides, Math.max(0, shown.round * 1.25 - by)));
+      }
+    }
+    road.classList.toggle('open', open > 0);
     road.classList.toggle('made', walked > 0.95);
   };
 
@@ -251,11 +284,10 @@ if (section) {
     x += (within(x, doors[0]) - x) * (1 - clamp((walked - 0.07) / 0.06));
     x += (within(x, doors[1]) - x) * (1 - clamp((1 - walked - 0.07) / 0.06));
     // While the street is still a phone, the dot stays inside its screen.
-    const side = inset() + size * 1.6;
-    x = within(x, [side, width - side]);
+    x = within(x, [shown.left + size * 1.6, width - shown.right - size * 1.6]);
     dot.x += (x - dot.x) * share;
-    // On the small phone only the lower part of the pavement shows, so the dot waits there.
-    dot.y += (kerb / 2 + walked * (height - kerb) + small * height * 0.04 - dot.y) * share;
+    const y = Math.max(kerb / 2 + walked * (height - kerb), small && shown.top + size * 1.3);
+    dot.y += (y - dot.y) * share;
   };
 
   const move = (seconds: number) => {
@@ -361,8 +393,10 @@ if (section) {
     kerb = section.querySelector<HTMLElement>('.kerb')!.offsetHeight;
     median = island.offsetHeight;
     size = Math.min(34, Math.max(17, Math.min(width, height) * 0.03));
-    // The letters are measured at their full size.
+    start = null;
+    // The letters are measured at their full size and in their place.
     scene.style.setProperty('--fit', '1');
+    scene.style.setProperty('--aside', '0px');
     for (const letter of letters) letter.element.style.transform = '';
     const corner = road.getBoundingClientRect();
     for (const letter of letters) {

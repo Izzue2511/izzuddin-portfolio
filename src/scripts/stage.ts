@@ -1,52 +1,157 @@
-/** The phone turns to face the pointer, and an app opens when the pointer rests on its name. */
+/**
+ * Picks the app on the phone. Scrolling goes down the list, and a pointer resting on a name, a click or the arrow
+ * keys pick one directly. The phone also turns to face the pointer.
+ */
+import { FLAT, joined } from './hand-over';
 
 const stage = document.querySelector<HTMLElement>('.stage');
+const street = document.querySelector<HTMLElement>('.crossing');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/** Smaller windows show the phones in rows to swipe, with nothing to pick. */
+const wide = matchMedia('(min-width: 861px)');
 
-if (stage) {
+/** How long one screen takes to push the other away. The stylesheet has the same. */
+const PUSH = 420;
+/** The first app stays until the page has moved this far. */
+const START = 60;
+
+if (stage && street) {
   const inputs = [...stage.querySelectorAll<HTMLInputElement>('.pick input')];
+  const apps = inputs.map((input) => input.closest<HTMLElement>('.app')!);
+  const room = stage.querySelector<HTMLElement>('.room')!;
   let current = inputs.findIndex((input) => input.checked);
-  stage.addEventListener('change', () => {
-    const next = inputs.findIndex((input) => input.checked);
+  let [pushing, changed, waiting, resting] = [0, 0, 0, 0];
+
+  const settle = () => {
+    clearTimeout(pushing);
+    stage.querySelector('.leaving')?.classList.remove('leaving');
+  };
+
+  /** Opens an app. Picked by hand, the phone turns all the way around. While scrolling, its screen is pushed on. */
+  const show = (next: number, scrolled = false) => {
     if (next === current) return;
-    // Down the list it turns one way, up the list the other.
+    settle();
     stage.style.setProperty('--way', next > current ? '1' : '-1');
-    stage.classList.add('turning');
+    stage.classList.toggle('turning', !scrolled);
+    stage.classList.toggle('sliding', scrolled);
+    if (scrolled && !calm.matches) {
+      apps[current].classList.add('leaving');
+      pushing = window.setTimeout(settle, PUSH);
+    }
+    room.style.setProperty('--was', room.style.getPropertyValue('--tint'));
+    room.style.setProperty('--tint', apps[next].style.getPropertyValue('--tint'));
+    if (!calm.matches) {
+      const timing = { duration: 600, easing: 'ease' };
+      room.animate({ opacity: [0, 1] }, { ...timing, pseudoElement: '::before' });
+      room.animate({ opacity: [1, 0] }, { ...timing, pseudoElement: '::after' });
+    }
+    inputs[next].checked = true;
     current = next;
+    changed = performance.now();
+  };
+
+  /* By hand. What's picked stays until the page has clearly moved on. */
+  let held: number | null = null;
+  let following = 0;
+  const choose = (next: number) => {
+    show(next);
+    held = scrollY;
+    // The arrow keys may scroll the page to the name they reach.
+    following = inputs[next].matches(':focus-visible') ? performance.now() + 700 : 0;
+  };
+  stage.addEventListener('change', (event) => {
+    const next = inputs.indexOf(event.target as HTMLInputElement);
+    if (next >= 0) choose(next);
   });
 
-  // The other screens aren't needed for the first view. Fetch them once the page has settled.
-  addEventListener('load', () => {
-    if (innerWidth <= 860) return;
-    setTimeout(() => {
-      for (const image of stage.querySelectorAll('img')) image.loading = 'eager';
-    }, 1500);
-  });
+  /** The name the pointer is on. */
+  let over: Element | null = null;
 
-  let resting = 0;
-  for (const label of stage.querySelectorAll<HTMLLabelElement>('.pick')) {
-    label.addEventListener('pointerenter', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      // Wait a moment, so that crossing the list on the way to the phone changes nothing.
-      resting = window.setTimeout(() => {
-        const input = label.querySelector('input')!;
-        if (input.checked) return;
-        input.checked = true;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      }, 110);
+  /* By scrolling. A line moves down the list with the page, and the nearest name to it is picked. */
+  let names: number[] = [];
+  const measure = () => {
+    const { top } = stage.getBoundingClientRect();
+    names = inputs.map((input) => {
+      const box = input.parentElement!.getBoundingClientRect();
+      return (box.top + box.bottom) / 2 - top;
     });
-    label.addEventListener('pointerleave', () => clearTimeout(resting));
-  }
+  };
+  const follow = () => {
+    if (!wide.matches) return;
+    // The last app has to be open before the phone lies flat.
+    const end = street.offsetTop - innerHeight * (joined.matches ? FLAT : 1);
+    const now = performance.now();
+    if (held !== null && scrollY < end) {
+      if (now < following) held = scrollY;
+      if (Math.abs(scrollY - held) < START) return;
+    }
+    held = null;
+    const share = Math.min(1, Math.max(0, (scrollY - START) / (end - START)));
+    const line = names[0] + (names[names.length - 1] - names[0]) * share;
+    let next = 0;
+    names.forEach((name, i) => {
+      if (Math.abs(name - line) < Math.abs(names[next] - line)) next = i;
+    });
+    // Scrolling fast skips some, so that each one that opens can be seen.
+    const early = changed + PUSH * 0.62 - now;
+    clearTimeout(waiting);
+    if (early > 0 && scrollY < end) waiting = window.setTimeout(follow, early);
+    else show(next, true);
+  };
 
+  let ready = false;
+  /** The other screens aren't needed for the first view. */
+  const load = () => {
+    if (ready || !wide.matches) return;
+    ready = true;
+    for (const image of stage.querySelectorAll('img')) image.loading = 'eager';
+  };
+  addEventListener('load', () => setTimeout(load, 1500));
+  addEventListener(
+    'scroll',
+    () => {
+      load();
+      // The names move under a pointer that rests, and that picks nothing.
+      clearTimeout(resting);
+      over = null;
+      follow();
+    },
+    { passive: true },
+  );
+  new ResizeObserver(() => {
+    measure();
+    follow();
+  }).observe(stage);
+  // Coming back to the page, the browser may bring back the app that was picked.
+  addEventListener('pageshow', () => {
+    current = inputs.findIndex((input) => input.checked);
+    follow();
+  });
+
+  let [lastX, lastY] = [-1, -1];
   stage.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || calm.matches) return;
+    if (event.pointerType !== 'mouse' || (event.clientX === lastX && event.clientY === lastY)) return;
+    [lastX, lastY] = [event.clientX, event.clientY];
+    const target = event.target as Element;
+    const label = target.closest('.pick');
+    if (label !== over) {
+      over = label;
+      clearTimeout(resting);
+      // Wait a moment, so that crossing the list on the way to the phone changes nothing.
+      if (label && scrollY <= street.offsetTop - innerHeight * FLAT) resting = window.setTimeout(() => choose(inputs.indexOf(label.querySelector('input')!)), 110);
+    }
+    if (calm.matches) return;
     // Over the phone it lies flat and comes closer, so that it's easy to use.
-    const held = (event.target as Element).closest('.frame');
-    const across = held ? 0 : event.clientX / innerWidth - 0.5;
-    const down = held ? 0 : event.clientY / innerHeight - 0.5;
+    const near = target.closest('.frame');
+    const across = near ? 0 : event.clientX / innerWidth - 0.5;
+    const down = near ? 0 : event.clientY / innerHeight - 0.5;
     stage.style.setProperty('--turn', `${(across * 34).toFixed(1)}deg`);
     stage.style.setProperty('--lean', `${(down * -18).toFixed(1)}deg`);
-    stage.style.setProperty('--near', held ? '1.03' : '1');
+    stage.style.setProperty('--near', near ? '1.03' : '1');
     stage.style.setProperty('--shine', `${(50 - across * 90).toFixed(0)}%`);
+  });
+  stage.addEventListener('pointerleave', () => {
+    clearTimeout(resting);
+    over = null;
   });
 }

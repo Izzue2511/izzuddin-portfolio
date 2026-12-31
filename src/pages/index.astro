@@ -10,14 +10,13 @@ import Driver from '../components/pieces/Driver.astro';
 import Home from '../components/pieces/Home.astro';
 import Phrase from '../components/pieces/Phrase.astro';
 import Price from '../components/pieces/Price.astro';
-import Street from '../components/pieces/Street.astro';
 import portrait from '../assets/profile/izzuddin.webp';
-import { answers, profile } from '../data/profile';
+import { profile } from '../data/profile';
 import { attempts, facts, pieces, projects, rule } from '../data/projects';
 import { history, workApps } from '../data/work';
 import Page from '../layouts/Page.astro';
 
-const working = { street: Street, driver: Driver, price: Price, phrase: Phrase, checkin: CheckIn };
+const working = { price: Price, driver: Driver, phrase: Phrase, checkin: CheckIn };
 /** How wide a screen is drawn: beside the list on large windows, in a row to swipe on small ones. */
 const sizes = '(max-width: 860px) 264px, 26vw';
 
@@ -51,11 +50,12 @@ const structuredData = {
 
   <main>
     <div class="stage" id="apps">
+      <div class="room" style={`--tint: ${pieces[0].tint}`} aria-hidden="true"></div>
       <h1><span>Pick an app.</span> <em>Pick it up.</em></h1>
       <div class="opening">
         <p>
-          I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. This phone holds my apps, and five pieces
-          of them really work.
+          I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. This phone holds my apps, and parts of
+          them really work.
         </p>
       </div>
 
@@ -163,7 +163,7 @@ const structuredData = {
         </div>
       </section>
 
-      <section class="group" aria-labelledby="next">
+      <section class="group last" aria-labelledby="next">
         <h2 id="next">Next</h2>
         <p class="about-group">There’s one place left on the phone.</p>
         <div class="row">
@@ -249,7 +249,12 @@ const structuredData = {
         <h2 id="about-title">First machines, then mobile</h2>
         <p>
           I began in mechanical engineering, then crossed over to software. I’ve been building mobile apps
-          professionally for more than three years, starting as an intern at Xeersoft. They kept me on.
+          professionally for more than three years. I started as an intern at Xeersoft, where almost a third of my
+          tasks were finding and fixing bugs. They kept me on.
+        </p>
+        <p>
+          I write Flutter and Dart for both phones, and Kotlin or Java for native Android. On the server it’s Dart,
+          Python or PHP Laravel, with PostgreSQL or Firebase.
         </p>
         <p>
           Until September 2026 I volunteered with Impian Kencana, which coaches teenagers from difficult
@@ -267,25 +272,6 @@ const structuredData = {
             ))
           }
         </ul>
-      </div>
-    </section>
-
-    <section class="questions" aria-labelledby="ask">
-      <div>
-        <h2 id="ask">Ask me. It’s usually <em>boleh.</em></h2>
-        <p>That’s Malay for “can”.</p>
-      </div>
-      <div class="answers">
-        {
-          answers.map(({ question, answer, text }, i) => (
-            <details name="ask" open={i === 0}>
-              <summary>{question}</summary>
-              <p>
-                <em>{answer}</em> {text}
-              </p>
-            </details>
-          ))
-        }
       </div>
     </section>
   </main>
@@ -307,12 +293,13 @@ const structuredData = {
     </div>
   </footer>
   <script>
-    import '../scripts/arrivals';
+    // First, because the street opens out of the app that the scrolling has picked.
+    import '../scripts/stage';
     import '../scripts/crossing';
+    import '../scripts/arrivals';
     import '../scripts/nav';
     import '../scripts/pieces';
     import '../scripts/scrollers';
-    import '../scripts/stage';
     import '../scripts/yours';
   </script>
 </Page>

@@ -16,7 +16,7 @@ const { title, description, unlisted = false, structuredData } = Astro.props;
 const site = unlisted ? undefined : Astro.site;
 const preview = site && new URL('/preview.png', site).href;
 const previewAlt =
-  'The words “Pick an app. Pick it up.” on either side of a phone showing how traffic flows around someone crossing a street.';
+  'The words “Pick an app. Pick it up.” on either side of a phone checking whether the price of a cyclo ride is fair.';
 ---
 
 <!doctype html>

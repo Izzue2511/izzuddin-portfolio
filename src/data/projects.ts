@@ -8,7 +8,7 @@ import xpFit from '../assets/student/xp-fit.webp';
 
 export interface Piece {
   /** Names the component in `src/components/pieces/` that works on the page. Without one, it's a picture. */
-  piece?: 'street' | 'driver' | 'price' | 'phrase' | 'checkin';
+  piece?: 'price' | 'driver' | 'phrase' | 'checkin';
   name: string;
   text: string;
   /** What to try. */
@@ -22,11 +22,11 @@ export interface Piece {
 /** Moments from SoloSimple. The working ones are rebuilt for the page with the app's own words and rules. */
 export const pieces: Piece[] = [
   {
-    piece: 'street',
-    name: 'Crossing the street',
-    text: 'An animation of how traffic flows around someone who keeps walking, and five rules to follow. One of them, raising a hand, came from a traveler on Reddit.',
-    hint: 'Be the white dot.',
-    tint: '#9ccf6c',
+    piece: 'price',
+    name: 'Checking a price',
+    text: 'Enter what you were quoted and see how it compares with the usual range.',
+    hint: 'Slide the quote up.',
+    tint: '#e6b04c',
   },
   {
     piece: 'driver',
@@ -34,13 +34,6 @@ export const pieces: Piece[] = [
     text: 'Four things to check before getting in, and what to ask in Vietnamese.',
     hint: 'Tick all four.',
     tint: '#4fae8b',
-  },
-  {
-    piece: 'price',
-    name: 'Checking a price',
-    text: 'Enter what you were quoted and see how it compares with the usual range.',
-    hint: 'Slide the quote up.',
-    tint: '#e6b04c',
   },
   {
     piece: 'phrase',
@@ -145,7 +138,7 @@ export const facts: Fact[] = [
   {
     figure: '2',
     title: 'languages',
-    text: 'English and Bahasa Melayu, with halal food, mosques and prayer times for travelers who want them.',
+    text: 'English and Bahasa Melayu, with halal food, mosques and prayer times for travelers who want them. One rule for crossing the street, raising a hand, came from a traveler on Reddit.',
     spoken: [
       { lang: 'en', words: 'They’ll go around you.' },
       { lang: 'ms', words: 'Mereka akan mengelak.' },

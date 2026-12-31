@@ -1,13 +1,14 @@
 ---
 /**
- * The street from SoloSimple, at full size, and the words the app says there. It starts as a phone and grows
- * into the whole screen, then scrolling walks the reader across. The large words stand between the two
+ * The street from SoloSimple, at full size, and the words the app says there. It opens on the phone beside the
+ * list and grows into the whole window, then scrolling walks the reader across. The large words stand between the two
  * directions, where nobody rides, and make room for the reader too. With reduced motion it's a still picture.
  */
 ---
 
 <section class="crossing" aria-labelledby="crossing">
   <div class="scene">
+    <i class="rim" aria-hidden="true"></i>
     <div class="road">
       <div class="kerb near">
         <p class="how"><span>Scroll to walk.</span> <span>Move to steer.</span></p>
@@ -25,24 +26,28 @@
 
 <style>
   .crossing { --pavement: light-dark(#edf1e7, #0d1a16); --joint: light-dark(#c7cebb, #21362e); --on-pavement: light-dark(#193f33, #edf1e7); }
-  .scene { --grown: 1; --small: calc(1 - var(--grown)); position: sticky; top: 0; height: 100svh; overflow: hidden; }
-  /* The phone's rim and black edge. They thin to nothing as the street reaches the sides of the screen. */
-  .scene::before, .scene::after, .road { content: ''; position: absolute; inset: 0; }
-  .scene::before { background: linear-gradient(#77777e, #3a3a40); clip-path: inset(calc(var(--small) * 6.5svh) calc(var(--small) * max(4vw - 1.5svh, 50% - 20.8svh)) round calc(var(--small) * 6.9svh)); }
-  .scene::after { background: #0a0a0b; clip-path: inset(calc(var(--small) * 6.7svh) calc(var(--small) * max(4vw - 1.3svh, 50% - 20.6svh)) round calc(var(--small) * 6.7svh)); }
-  .road { z-index: 1; }
-  .road { background: #193f33; color: var(--on-pavement); clip-path: inset(calc(var(--small) * 8svh) calc(var(--small) * max(4vw, 50% - 19.3svh)) round calc(var(--small) * 5.4svh)); touch-action: pan-y; }
+  /* Until the street has opened, what's behind it can still be used. */
+  .crossing { position: relative; z-index: 1; pointer-events: none; }
+  .scene { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  /* The rest of the phone, the same as in site.css. It thins to nothing as the street reaches the sides of the window. */
+  .rim { visibility: hidden; }
+  .rim, .rim::before, .rim::after { position: absolute; inset: 0; background: #77777d; clip-path: var(--edge); }
+  .rim::before { content: ''; background: #1d1d20; clip-path: var(--ring); }
+  .rim::after { content: ''; background: #0a0a0b; clip-path: var(--body); }
+  .held .rim { visibility: visible; }
+  .road { position: absolute; inset: 0; background: #193f33; color: var(--on-pavement); clip-path: var(--clip, none); opacity: var(--seen, 1); touch-action: pan-y; }
+  .road.open { pointer-events: auto; }
   .kerb { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; height: 13svh; padding-inline: var(--gutter); background: repeating-linear-gradient(90deg, var(--joint) 0 1px, transparent 1px 6svh), var(--pavement); }
   .near { justify-content: flex-end; }
   .far { inset: auto 0 0; }
   .sign, .how { padding-inline: 0.3em; background: var(--pavement); white-space: nowrap; }
   .sign { margin-left: -0.3em; font: italic 400 clamp(22px, min(6.4svh, 6.6vw), 92px)/1.1 var(--serif); letter-spacing: -0.02em; }
-  .how { display: none; font-weight: 600; }
+  .how { display: none; margin-right: -0.3em; font-weight: 600; }
   h2 { font-size: min(8.9vw, 25svh); letter-spacing: normal; }
   h2 .sign { position: absolute; z-index: 2; top: 0; left: var(--gutter); line-height: 13svh; }
   .island { position: absolute; z-index: 2; inset: 50% 0 auto; translate: 0 -50%; padding: 0.13em var(--gutter) 0.19em; border-block: 2px solid #ffffff40; line-height: 0.95; letter-spacing: -0.048em; color: #f3f2ee; }
   /* While the street is still a phone, the words are small enough to fit its screen. */
-  .fit { display: block; transform: scale(var(--fit, 1)); }
+  .fit { display: block; transform: translateX(var(--aside, 0)) scale(var(--fit, 1)); }
   /* The script takes the words apart, so that each letter can step aside. */
   .island :global(.word) { display: inline-block; white-space: nowrap; }
   .island :global(.letter) { display: inline-block; transform-origin: 0 50%; }
@@ -54,13 +59,16 @@
 
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .crossing { height: 340svh; }
-    .scene { --grown: 0; }
     .how { display: block; }
     /* The pavements say what to do once there's room for it. */
-    h2 .sign, .how, button { opacity: calc((var(--grown) - 0.93) * 15); }
-    .scene:has(:focus-visible) { --grown: 1 !important; --fit: 1 !important; }
+    h2 .sign, .how, button { opacity: calc((var(--grown, 1) - 0.93) * 15); }
+    .scene:has(:focus-visible) { --clip: none !important; --seen: 1 !important; --grown: 1 !important; --fit: 1 !important; --aside: 0px !important; }
     .far .sign { opacity: 0; translate: 0 0.3em; transition: opacity 0.35s, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .made .far .sign { opacity: 1; translate: none; }
+  }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+    /* It starts over the end of the list, while the phone there is still in place. */
+    .crossing { height: 400svh; margin-top: -130svh; }
   }
   @media (max-width: 860px) {
     h2 { font-size: min(17.4vw, 12svh); }
@@ -71,6 +79,7 @@
   }
   @media (max-width: 359px) {
     .sign { font-size: 19px; }
+    .how { font-size: 13px; }
     button { padding-inline: 10px; font-size: 13px; }
   }
 </style>

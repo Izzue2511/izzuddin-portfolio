@@ -7,7 +7,8 @@ Read the files each time. Do not rely on a remembered copy.
 | Content as typed data | `src/data/` |
 | Pages | `src/pages/` |
 | Shared head and page shell | `src/layouts/Page.astro` |
-| The phone, and how it opens apps | `src/components/Device.astro`, `src/scripts/stage.ts` |
+| The phone, how scrolling picks an app and how it opens | `src/components/Device.astro`, `src/scripts/stage.ts` |
+| The phone beside the list turning into the street | `src/scripts/hand-over.ts`, used by `stage.ts` and `crossing.ts` |
 | Working pieces of SoloSimple | `src/components/pieces/`, `src/scripts/pieces.ts` |
 | The full-screen street, walked by scrolling | `src/components/Crossing.astro`, `src/scripts/crossing.ts` |
 | Check-in messages arriving with the story | `src/components/Message.astro`, `src/components/pieces/Alert.astro`, `src/scripts/arrivals.ts` |
@@ -23,9 +24,12 @@ Live site: https://izzuddin-portfolio.web.app
 
 ## Decisions to respect
 - Keep `animation-timeline` in a rule with its own selector. The minifier folds it into `animation`, which browsers reject.
-- The street reads the scroll position and never takes it over. It stops drawing off screen, has a stop button, and is a still picture under reduced motion. Its cost, measured in desktop Chrome at phone size with the CPU slowed 4x: 1.4 ms a frame, 3.1 ms at the 95th percentile.
+- The street reads the scroll position and never takes it over. It stops drawing off screen, has a stop button, and is a still picture under reduced motion. Its cost, measured in desktop Chrome at phone size with the CPU slowed 4x: 1.8 ms a frame, 3.6 ms at the 95th percentile.
 - Anything a script reveals must already have its place in the HTML. Adding the pager from a script moved the page on slow phones.
-- Sections after the street use `content-visibility: auto`. They look empty in full-page screenshots taken without scrolling.
+- Sections after the street use `content-visibility: auto`. They look empty in full-page screenshots taken without scrolling. Their estimated heights (`--likely` in `site.css`) must stay close to the real ones, or links to a section land in the wrong place. Measure them again after changing a section's content.
+- Two phones look like one at the hand-over: the one beside the list and the one the street draws. They must match in size and place when one replaces the other. `hand-over.ts` works that out, and its timing has to match the overlap of the two sections in the stylesheets.
+- Resize the street's window and the phone's rim with `clip-path`, never with `inset` or `width`. Browsers count those as the page jumping.
+- A row in the list keeps its height when it is chosen. Without that, the list twitches as scrolling changes the app.
 - The clock over a work screenshot takes its colour from `lightTop` in `src/data/work.ts`, never from the page's theme.
 - Static Astro, no framework runtime. Interaction is plain TypeScript.
 - The idea is "Pick an app. Pick it up." Engineering serves it.
