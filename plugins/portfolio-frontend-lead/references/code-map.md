@@ -25,7 +25,7 @@ Read the files each time. Do not rely on a remembered copy.
 | Hosting headers | `firebase.json` |
 | Commands and publishing | `README.md` |
 
-Live site: https://izzuddin-portfolio.web.app
+Live site: https://mohamadizzueddin.web.app
 
 ## Decisions to respect
 - Keep `animation-timeline` in a rule with its own selector. The minifier folds it into `animation`, which browsers reject.

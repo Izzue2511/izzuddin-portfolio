@@ -87,7 +87,7 @@ This repository has two Claude Code plugins of its own:
 
 ## Publish
 
-The site is live at https://izzuddin-portfolio.web.app, on Firebase Hosting's free plan
+The site is live at https://mohamadizzueddin.web.app, on Firebase Hosting's free plan
 (Firebase project `izzuddin-portfolio`). Pushing to GitHub doesn't publish. To publish:
 
 ```bash
@@ -101,4 +101,9 @@ this site only. To add anything from elsewhere, such as analytics or a video, al
 No local server sends that header, so a blocked file only shows once the site is online. After
 publishing a change like that, open the live page and look for errors in the browser's console.
 
-If the address changes, update `site` in `astro.config.mjs`.
+The old address, https://izzuddin-portfolio.web.app, is a second site in the same project. It holds no
+files and redirects every page to the new address. Keep it, so that old links still work: Firebase
+never lets a deleted site's name be used again.
+
+If the address changes, update `site` in `astro.config.mjs`, and the site name and the redirect in
+`firebase.json`.

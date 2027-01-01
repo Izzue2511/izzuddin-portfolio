@@ -15,7 +15,7 @@ Read these files each time. Do not rely on a remembered copy.
 | App screenshots | `src/assets/` |
 | Commands and publishing | `README.md` |
 
-Live site: https://izzuddin-portfolio.web.app
+Live site: https://mohamadizzueddin.web.app
 
 ## Who it is for
 Working assumption until the owner says otherwise:

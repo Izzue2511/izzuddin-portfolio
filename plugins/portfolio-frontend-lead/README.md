@@ -22,7 +22,7 @@ Node 22 or newer and installs nothing.
 
 ```bash
 npm run build
-node plugins/portfolio-frontend-lead/scripts/audit-build.mjs dist https://izzuddin-portfolio.web.app
+node plugins/portfolio-frontend-lead/scripts/audit-build.mjs dist https://mohamadizzueddin.web.app
 ```
 
 ## Limits
