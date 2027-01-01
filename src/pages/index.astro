@@ -187,8 +187,8 @@ const structuredData = {
       </div>
       <div>
         <p class="large">
-          That’s the question before a first solo trip. I built SoloSimple so that more people can answer yes. It helps
-          before they fly, on the way, and when something feels wrong.
+          That’s the question before a first solo trip. I built SoloSimple so that more people can answer yes. It gets
+          them ready, plans the trip, and finds rides on a budget and places to eat halal and pray. It also answers these.
         </p>
         <ol data-safe>
           {
@@ -202,8 +202,7 @@ const structuredData = {
           }
         </ol>
         <p class="aside">
-          The trip, names, dates and times here are examples. Ride prices are the app’s estimates from published fares,
-          not live prices.
+          The trip and its dates are examples.
         </p>
       </div>
       {/* The answers again, one at a time. They're already in the list for a screen reader. */}
@@ -258,11 +257,17 @@ const structuredData = {
                   <p>{app.text}</p>
                   <p class="meta">
                     {app.year}. {app.meta}
-                    {'url' in app && app.url && (
+                    {app.url && (
                       <>
                         <br />
-                        <a href={app.url} aria-label={`${app.name} on Google Play`}>Google Play</a>
-                        {app.downloads !== app.figure && <>, {app.downloads} downloads</>}
+                        {'stack' in app ? (
+                          <a href={app.url} aria-label={`See the ${app.name} design in Figma`}>See the design in Figma</a>
+                        ) : (
+                          <>
+                            <a href={app.url} aria-label={`${app.name} on Google Play`}>Google Play</a>
+                            {app.downloads !== app.figure && <>, {app.downloads} downloads</>}
+                          </>
+                        )}
                       </>
                     )}
                   </p>

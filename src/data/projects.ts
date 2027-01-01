@@ -65,8 +65,8 @@ export const pieces: Piece[] = [
     brief: 'Vaccines, medicines',
     figure: '16',
     result: 'things to arrange and pack',
-    text: 'What to ask a clinic, what to pack, and what to show a pharmacist in Vietnamese if you feel unwell.',
-    hint: 'Try “Feeling unwell?”',
+    text: 'What to ask a travel clinic and how early to go, then what to pack, from prescriptions to mosquito repellent.',
+    hint: 'Tick a few, then try Medicines.',
     tint: '#ee8e74',
   },
   {
@@ -103,6 +103,8 @@ export const facts = {
 /** The note that's sealed until the visitor writes their own, with a restore code like the app's. */
 export const example = { note: 'Passport copy is in the blue bag.', code: '7KQ2M-XC9TR-H4WPA-Z6E3B' };
 
+const figma = (file: string) => `https://www.figma.com/design/${file}?node-id=0-1`;
+
 export interface Project {
   name: string;
   year: number;
@@ -117,6 +119,8 @@ export interface Project {
   alt: string;
   /** The colour behind the phone. */
   tint: string;
+  /** The design file, open to anyone with the link. */
+  url: string;
 }
 
 /** Student work from before the first job, strongest evidence first. */
@@ -132,6 +136,7 @@ export const projects: Project[] = [
     image: mechanicPro,
     alt: 'The MechanicPro home screen, with repair services to choose from and workshops nearby.',
     tint: '#f2c73d',
+    url: figma('6FbUBjuIb95UB2Ac6DywoR/MechanicPro'),
   },
   {
     name: 'HomeCampus',
@@ -142,6 +147,7 @@ export const projects: Project[] = [
     image: homeCampus,
     alt: 'The HomeCampus home screen, listing two houses for rent with their prices.',
     tint: '#a48bf0',
+    url: figma('XEbBseXOFkiEknfTizAJte/HomeCampus'),
   },
   {
     name: 'Street Food',
@@ -152,6 +158,7 @@ export const projects: Project[] = [
     image: streetFood,
     alt: 'The Street Food home screen, with a search field, kinds of food and popular dishes.',
     tint: '#ff7a52',
+    url: figma('N0Ab7pUMWGmGrzqQnaF8ZF/Street-Food-Mobile-Application'),
   },
   {
     name: 'XP Fit',
@@ -162,6 +169,7 @@ export const projects: Project[] = [
     image: xpFit,
     alt: 'The XP Fit home screen, with an avatar at level 23, heart rate, calories and quests to complete.',
     tint: '#c96f7d',
+    url: figma('fNXvCrOQrNDYYn3hW4FncL/XP-Fit-App'),
   },
   {
     name: 'Sleepy',
@@ -172,5 +180,6 @@ export const projects: Project[] = [
     image: sleepy,
     alt: 'The Sleepy home screen, with the time to sleep, an alarm to set and a forest sound playing.',
     tint: '#7f8cf5',
+    url: figma('6B0TJrhIFS5fwqZoDoIgt2/Sleepy-App'),
   },
 ];

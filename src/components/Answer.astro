@@ -4,20 +4,18 @@ import type { Card } from '../data/story';
 interface Props {
   card: Card;
 }
-const { tone, dark, big, label, title, text, rows, qibla, offline } = Astro.props.card;
+const { tone, dark, big, label, title, text, rows, offline } = Astro.props.card;
 ---
 
 <div class:list={['answer', { dark, big }]} style={`--tone: ${tone}`}>
-  <p class="status" aria-hidden="true"><span>{/^\d\d:/.test(title) ? '' : '9:41'}</span>{offline ? <span>No signal</span> : <i></i>}</p>
+  <p class="status" aria-hidden="true"><span>9:41</span>{offline ? <span>No signal</span> : <i></i>}</p>
   <p class="label">{label}</p>
   <p class="title">{title}</p>
   {text && <p class="text">{text}</p>}
-  {qibla && <p class="dial" aria-hidden="true" style={`--turn: ${qibla}deg`}><b>N</b><i></i></p>}
   <ul>
     {
-      rows.map(({ name, text, value, done }) => (
-        <li class:list={{ done }}>
-          {done !== undefined && <i class="box" role="img" aria-label={done ? 'Done' : 'To do'} />}
+      rows.map(({ name, text, value }) => (
+        <li>
           <span><b>{name}</b>{text && <small>{text}</small>}</span>
           {value && <em>{value}</em>}
         </li>
@@ -37,19 +35,10 @@ const { tone, dark, big, label, title, text, rows, qibla, offline } = Astro.prop
   .text { margin-top: 0.8em; font-size: 1.1em; margin-inline: 0.75em; }
   ul { display: grid; gap: 1px; margin: 1.5em 0 0; padding: 0; border-radius: 1.2em; background: #d9ded5; overflow: hidden; list-style: none; }
   li { display: flex; align-items: center; gap: 0.8em; min-height: 3.5em; padding: 0.6em 1em; background: #fff; color: #121214; }
-  .dial + ul li { min-height: 3em; padding-block: 0.3em; }
   li > span { flex: 1; }
   b { display: block; font-weight: 600; }
   small { display: block; color: #55605a; font-size: 0.9em; }
   em { font-style: normal; font-weight: 600; white-space: nowrap; }
-  .box { display: grid; flex: none; place-items: center; width: 1.6em; aspect-ratio: 1; border: 2px solid #66736a; border-radius: 0.45em; }
-  .done .box { border-color: #193f33; background: #193f33; }
-  .done .box::after { content: ''; width: 0.75em; height: 0.35em; margin-top: -0.2em; border: solid #d9f28b; border-width: 0 0 0.17em 0.17em; rotate: -45deg; }
-  /* The needle points to Makkah. */
-  .dial { position: relative; display: grid; place-items: center; width: 8.5em; aspect-ratio: 1; margin: 1.1em auto 0; border: 2px solid; border-radius: 50%; background: repeating-conic-gradient(currentColor 0 0.8deg, #0000 0 30deg); }
-  .dial::before { content: ''; grid-area: 1 / 1; width: 86%; aspect-ratio: 1; border-radius: 50%; background: var(--tone); }
-  .dial b { position: absolute; top: 0.55em; }
-  .dial i { grid-area: 1 / 1; z-index: 1; width: 1.4em; height: 6.2em; background: linear-gradient(#121214 50%, #1212143b 0); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); rotate: var(--turn); }
   /* On the phone */
   :global(.screen) .answer { position: absolute; inset: 0; padding-top: 3.9em; border-radius: 0; font-size: 1.22em; }
   :global(.screen) .status { display: flex; margin: 0; font-size: 0.82em; }

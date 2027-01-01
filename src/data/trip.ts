@@ -134,7 +134,7 @@ export const health: { name: string; tasks: Task[] }[] = [
       { title: 'Save your insurer’s 24/7 help number', text: 'Check the policy covers hospital stays' },
       { title: 'Medical ID on your phone', text: 'Allergies, medicines and blood type, on the lock screen' },
       { title: 'Allergies? Save the Vietnamese card', text: 'Ready to show at restaurants and pharmacies' },
-      { title: 'Know the health basics', text: 'When to see a doctor, and symptom cards in Vietnamese' },
+      { title: 'Know the health basics', text: 'When to see a doctor' },
     ],
   },
   {
@@ -152,15 +152,6 @@ export const health: { name: string; tasks: Task[] }[] = [
       { title: 'Period products and contraception' },
     ],
   },
-];
-
-/** Large enough to hold up to someone. */
-export const symptoms = [
-  { vi: 'Em cần bác sĩ.', en: 'I need a doctor.' },
-  { vi: 'Em bị sốt.', en: 'I have a fever.' },
-  { vi: 'Em bị đau bụng.', en: 'I have a stomach ache.' },
-  { vi: 'Em bị chóng mặt.', en: 'I feel dizzy.' },
-  { vi: 'Nhà thuốc ở đâu?', en: 'Where is a pharmacy?' },
 ];
 
 export interface Place {

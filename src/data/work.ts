@@ -41,13 +41,13 @@ export interface WorkApp {
   /** The colour behind the phone. */
   tint: string;
   url?: string;
-  /** Google Play's own rounded count, checked on 31 December 2026. */
+  /** Google Play's own rounded count, checked on 1 January 2027. */
   downloads?: string;
 }
 
 /**
- * Apps from paid work, strongest evidence first after the current one. Results are from Izzuddin's own work record,
- * and the two in the main list were read from the graphs in Google Play Console.
+ * Apps from paid work, those in the main list first. Results are from Izzuddin's own work record, and XiMobile's was
+ * read from the graphs in Google Play Console. Never add a figure that nobody measured.
  */
 export const workApps: WorkApp[] = [
   {
@@ -57,11 +57,12 @@ export const workApps: WorkApp[] = [
     employer: 'ZETRIX',
     figure: '3',
     result: 'blockchains in one wallet',
-    text: 'Zetrix, Ethereum and Astron. It’s what I work on today.',
-    source: 'This is a test build with a test account, so the balance isn’t real money.',
+    text: 'Zetrix, Ethereum and Astron, with a chat between wallets. It’s what I work on today.',
+    source: 'This is a test build, with test accounts and test chats.',
     icon: zetrixWalletIcon,
     image: zetrixWallet,
-    alt: 'The Zetrix Wallet+ home screen with a balance and a list of test assets.',
+    alt: 'The Zetrix Wallet+ chat screen: a search by name or wallet address, and a list of test chats.',
+    lightTop: true,
     tint: '#e4558c',
   },
   {
@@ -69,10 +70,8 @@ export const workApps: WorkApp[] = [
     lead: true,
     year: '2024–25',
     employer: 'Xeersoft',
-    figure: '18%',
-    result: 'more renewals',
-    source: 'Based on user engagement in Google Play Console, from when I started on the app until my changes were out.',
-    text: 'I built the membership system, which upgrades and renews by itself, and the QR codes members redeem in store.',
+    result: 'Memberships that renew themselves',
+    text: 'I built the membership system, with several types of membership and automatic upgrades, and the QR codes members redeem in store.',
     icon: petsmoreIcon,
     image: petsmore,
     alt: 'A Petsmore membership card with a QR code and a barcode to scan in store.',
@@ -89,6 +88,8 @@ export const workApps: WorkApp[] = [
     image: hupSoon,
     alt: 'A Hup Soon account, with orders to pay, receive and review, vouchers and reward points.',
     tint: '#f7a21e',
+    url: play('com.xeersoft.hupsoonecommerce'),
+    downloads: '10,000+',
   },
   {
     name: 'Maju Home',
@@ -116,6 +117,8 @@ export const workApps: WorkApp[] = [
     alt: 'A month of attendance in XiClock: hours and days at a glance, then a calendar.',
     lightTop: true,
     tint: '#ffb347',
+    url: play('com.xeersoft.xiclock'),
+    downloads: '500+',
   },
   {
     name: 'XiMobile',

@@ -391,13 +391,13 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 
 /* Skip the work for what's below the screen until it's near. The sizes stand in until then. */
 .story, .wall, .archive, .about, footer { content-visibility: auto; contain-intrinsic-size: auto var(--likely); }
-.story { --likely: calc(420px + 320svh + var(--night, 100svh)); }
+.story { --likely: calc(420px + 119svh + var(--night, 100svh)); }
 .wall { --likely: calc(240px + 39vw); }
 .archive { --likely: calc(60px + 61vw); }
 .about { --likely: 1000px; }
 footer { --likely: calc(100svh - 12vw); }
 @media (max-width: 860px) {
-  .story { --likely: calc(5800px + var(--night, 100svh)); }
+  .story { --likely: calc(2340px + var(--night, 100svh)); }
   .wall { --likely: 960px; }
   .archive { --likely: 1380px; }
   .about { --likely: 1440px; }

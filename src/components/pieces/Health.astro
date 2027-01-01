@@ -1,6 +1,6 @@
 ---
-/** Getting ready for health in SoloSimple, and what to show when you feel unwell. */
-import { health, symptoms } from '../../data/trip';
+/** Getting ready for health in SoloSimple: what to arrange, and what to pack. */
+import { health } from '../../data/trip';
 import Bar from './Bar.astro';
 import Choice from './Choice.astro';
 import Symbol from './Symbol.astro';
@@ -11,7 +11,7 @@ import Tick from './Tick.astro';
   <Bar label="Health · <span data-done>0</span> of 16 done">
     <p class="say">Ask early.<br />Pack your medicines.</p>
   </Bar>
-  <Choice name="health" label="Part of health" options={[...health.map(({ name }) => ({ name })), { name: 'Feeling unwell?' }]} />
+  <Choice name="health" label="Part of health" options={health.map(({ name }) => ({ name }))} />
   {
     health.map(({ name, tasks }, i) => (
       <div class="card tasks" role="group" aria-label={name} data-panel={i}>
@@ -19,23 +19,6 @@ import Tick from './Tick.astro';
       </div>
     ))
   }
-  <div class="unwell" data-panel="2">
-    <div class="card show" aria-live="polite">
-      <span class="lime">Tiếng Việt</span>
-      {symptoms.map(({ vi, en }) => <p><b lang="vi">{vi}</b> {en}</p>)}
-    </div>
-    <div class="ask" role="radiogroup" aria-label="What to say">
-      {
-        symptoms.map(({ en }, i) => (
-          <label>
-            <input type="radio" name="symptom" value={i} checked={i === 0} />
-            <span>{en}</span>
-          </label>
-        ))
-      }
-    </div>
-    <p class="call"><Symbol name="heart" /> Call an ambulance <b>115</b></p>
-  </div>
   <div class="foot"><button class="cta" type="button" data-open="checklist">Back to the checklist <Symbol name="arrow" /></button></div>
 </div>
 
@@ -45,22 +28,4 @@ import Tick from './Tick.astro';
   .health .tasks { display: flex; flex: 1; flex-direction: column; padding: 0.35em 0; }
   .tasks :global(label) { flex: 1 0 auto; }
   .tasks :global(label + label) { border-top: 1px solid #e6eae0; }
-
-  .unwell { display: flex; flex: 1; flex-direction: column; }
-  .health .show { display: flex; flex: 1; flex-direction: column; padding: 1.2em; }
-  .lime { align-self: start; padding: 0.3em 0.7em; border-radius: 0.5em; background: #d9f28b; font-size: 0.86em; font-weight: 600; }
-  .show p { display: none; margin-block: auto; color: #5a665e; }
-  .show b { display: block; margin-bottom: 0.35em; color: #193f33; font-size: 2.5em; line-height: 1.18; letter-spacing: -0.02em; }
-  .ask { display: grid; gap: 0.4em; margin: 0.7em 0.9em 0; }
-  .ask label { position: relative; display: grid; align-items: center; min-height: 2.75em; padding: 0.3em 1.1em; border-radius: 0.9em; background: #fff; font-weight: 600; cursor: pointer; }
-  .ask label:has(:checked) { background: #193f33; color: #fff; }
-  .ask label:has(:focus-visible) { outline: 3px solid #193f33; outline-offset: 2px; }
-  .ask input { position: absolute; opacity: 0; }
-  .health:has([name='symptom'][value='0']:checked) .show p:nth-of-type(1),
-  .health:has([name='symptom'][value='1']:checked) .show p:nth-of-type(2),
-  .health:has([name='symptom'][value='2']:checked) .show p:nth-of-type(3),
-  .health:has([name='symptom'][value='3']:checked) .show p:nth-of-type(4),
-  .health:has([name='symptom'][value='4']:checked) .show p:nth-of-type(5) { display: block; }
-  .call { display: flex; align-items: center; gap: 0.6em; margin: 0.7em 0.9em 0; padding: 0.75em 1.1em; border-radius: 0.9em; background: #f8ded6; color: #7c2316; font-weight: 600; }
-  .call b { margin-left: auto; font-size: 1.3em; }
 </style>

@@ -8,7 +8,7 @@ its ten places in order. After the last one, the same phone opens a street, grow
 walks the visitor across. The last free place on the phone is for the
 visitor's app, and at the end they can name it. In "Under the glass", visitors can write a note and see it encrypted the way SoloSimple
 encrypts a trip. The white dot that crossed the street walks on into the story of why
-SoloSimple exists, told as eight questions of somebody about to travel alone, and ends in the free place at the bottom. The other eleven apps
+SoloSimple exists, told as three questions of somebody about to travel alone, and ends in the free place at the bottom. The other eleven apps
 are further down, under "More apps": a home screen of icons, with one phone that shows the app you pick. The page takes
 30 KB of JavaScript (12 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
@@ -35,9 +35,8 @@ so an older Node on the computer still works.
 
 - **Name, email and links:** `src/data/profile.ts`
 - **SoloSimple's six features in the list, its facts, and student projects:** `src/data/projects.ts`
-- **The story of SoloSimple:** the eight questions, their answers and what the phone shows are in `src/data/story.ts`. The words before
-  them are in `src/pages/index.astro`. Fares, counts and phrases come from the app's content, so change both together. Two HCMC bus routes
-  are shown as free, which ends on 31 December 2027
+- **The story of SoloSimple:** the three questions, their answers and what the phone shows are in `src/data/story.ts`. The words before
+  them are in `src/pages/index.astro`. Counts and phrases come from the app's content, so change both together
 - **What SoloSimple's screens show:** the example trip, its checklist, health steps and halal places are in
   `src/data/trip.ts`. The metro line and the two bus routes are in `src/data/rides.ts`
 - **Your photo:** `src/assets/profile/izzuddin.webp`, shown across the whole "About" section. Its background
@@ -45,7 +44,7 @@ so an older Node on the computer still works.
 - **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
   screenshot is light, so that the clock drawn over it is dark. `lead: true` puts it in the main list. The others
   go under "More apps", as icons beside a phone that shows the one that's picked. Apps with a `figure`, a number or a few words,
-  come first there. The number of icons is written out in `src/pages/index.astro` ("Eleven more"), so change it when you add or remove an app
+  come first there. `url` links an app to Google Play, and a student project to its Figma file. The number of icons is written out in `src/pages/index.astro` ("Eleven more"), so change it when you add or remove an app
 - **App icons on the last home screen and under "More apps":** `src/assets/icons/`, 200 × 200. Those of MechanicPro,
   Street Food, XP Fit and Sleepy were drawn for this page from the apps' screens. Replace them if the real ones turn up
 - **Everything else on the page:** `src/pages/index.astro`
