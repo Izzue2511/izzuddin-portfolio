@@ -117,7 +117,7 @@ const structuredData = {
                 <label class="pick">
                   <input type="radio" name="app" />
                   <span class="title">{app.name}</span>
-                  <span class="brief">{app.result ? `${app.figure ?? ''} ${app.result}`.trim() : app.employer}</span>
+                  <span class="brief">{app.result ?? app.employer}</span>
                   <span class="year">{app.year}</span>
                 </label>
                 <Device mark={app.name[0]} picture>
@@ -126,11 +126,7 @@ const structuredData = {
                 </Device>
                 <div class="note">
                   <h3>{app.name}</h3>
-                  {app.result && (
-                    <p class="result">
-                      {app.figure && <b>{app.figure}</b>} {app.result}
-                    </p>
-                  )}
+                  {app.result && <p class="result">{app.result}</p>}
                   <p>{app.text}</p>
                   {app.source && <p class="meta">{app.source}</p>}
                   <p class="meta">
@@ -250,7 +246,7 @@ const structuredData = {
                 </label>
                 <div class="detail">
                   <h3>{app.name}</h3>
-                  {app.figure && <p class="claim">{app.figure} {app.result}</p>}
+                  {(app.figure || app.result) && <p class="claim">{[app.figure, app.result].filter(Boolean).join(' ')}</p>}
                   <p>{app.text}</p>
                   <p class="meta">
                     {app.year}. {app.meta}

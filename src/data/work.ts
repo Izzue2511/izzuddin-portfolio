@@ -26,11 +26,11 @@ export interface WorkApp {
   lead?: true;
   year: string;
   employer: string;
-  /** What to show large, if anything: a number or a few words. It reads as one line with the result. */
+  /** Under "More apps", a measured number or a few words that open the line with the result. Never an estimate. */
   figure?: string;
   /** A result, or what changed. */
   result?: string;
-  /** Where the figure comes from, or what the screen shows, for anyone who wonders. */
+  /** In the main list: where a number comes from, or what the screen shows, for anyone who wonders. */
   source?: string;
   text: string;
   icon: ImageMetadata;
@@ -46,8 +46,8 @@ export interface WorkApp {
 }
 
 /**
- * Apps from paid work, those in the main list first. Results are from Izzuddin's own work record, and XiMobile's was
- * read from the graphs in Google Play Console. Never add a figure that nobody measured.
+ * Apps from paid work, those in the main list first. Results are from Izzuddin's own work record. The numbers for Maju
+ * Home and XiMobile are estimates read from graphs in Google Play Console, so they stay in the text and say so.
  */
 export const workApps: WorkApp[] = [
   {
@@ -94,8 +94,7 @@ export const workApps: WorkApp[] = [
     name: 'Maju Home',
     year: '2024–25',
     employer: 'Xeersoft',
-    figure: '40%',
-    result: 'fewer data errors',
+    result: 'About 40% fewer data errors, by my own estimate',
     text: 'I fixed how the app saves customer details, connected it to e‑invoicing, and built a search for finding the right tradesperson.',
     icon: majuHomeIcon,
     image: majuHome,
@@ -113,7 +112,7 @@ export const workApps: WorkApp[] = [
     text: 'Staff attendance. I designed and built sign-in, the monthly record each person sees, and the admin side for phone and web.',
     icon: xiClockIcon,
     image: xiClock,
-    alt: 'A month of attendance in XiClock: hours and days at a glance, then a calendar.',
+    alt: 'The XiClock home screen: a clock-in button, then the last three days with the hours worked.',
     lightTop: true,
     tint: '#ffb347',
     url: play('com.xeersoft.xiclock'),
@@ -124,9 +123,8 @@ export const workApps: WorkApp[] = [
     lead: true,
     year: '2023–24',
     employer: 'Xeersoft',
-    figure: '20%',
-    result: 'fewer crashes',
-    source: 'Based on bug reports in Google Play Console, from when I started on the app until my fixes were out.',
+    result: 'Fewer crashes',
+    source: 'About 20% fewer, by my own estimate from the graph of bug reports in Google Play Console.',
     text: 'Sales reports for managers. I built the reporting, then fixed how the app handles sessions and loading.',
     icon: xiMobileIcon,
     image: xiMobile,
