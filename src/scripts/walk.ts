@@ -1,0 +1,136 @@
+/**
+ * "You" walks on after the street. The dot steps off the pavement into the evening, and the light it carries runs out
+ * as the time to check in goes by. Once the contact has heard that they're safe, it comes back: along the side of the
+ * page on large windows, and at the end to the free place for the visitor's app. With reduced motion nobody walks.
+ */
+
+const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+/** Wide enough for the dot to walk beside the words. */
+const roomy = matchMedia('(min-width: 861px)');
+
+/** How wide the dot is beside the page, in pixels. */
+const ASIDE = 22;
+/** How much of the free place it takes when it arrives there. */
+const HOME = 0.56;
+/** How much of the evening is over when the check-in is missed. The rest gives time to read that. */
+const MISSED = 0.84;
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+const mix = (from: number, to: number, share: number) => from + (to - from) * share;
+/** Starts and stops gently. */
+const ease = (share: number) => share * share * (3 - 2 * share);
+
+const find = <E extends HTMLElement>(selector: string) => document.querySelector<E>(selector);
+const walker = find('.walker');
+const street = find('.crossing .scene');
+const you = find('.crossing .you');
+const pavement = find('.crossing .far');
+const night = find('.night');
+const safe = find('[data-safe]');
+const footer = find('footer');
+
+if (walker && street && you && pavement && night && safe && footer) {
+  const sky = night.querySelector<HTMLElement>('.evening')!;
+  const words = night.querySelector<HTMLElement>('h2')!;
+  const path = night.querySelector<HTMLElement>('.path')!;
+  const ring = path.querySelector<HTMLElement>('i')!;
+  const clock = walker.querySelector<HTMLElement>('time')!;
+  const icon = footer.querySelector<HTMLElement>('.icon b')!;
+  let queued = 0;
+  let size = 0;
+  let stood = '';
+
+  const put = (x: number, y: number, width: number) => {
+    walker.style.transform = `translate(${(x - size / 2).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px) scale(${(width / size).toFixed(3)})`;
+  };
+
+  /** Off the pavement, and along the evening. Returns false once it's out of sight. */
+  const evening = (passed: number, stand: number) => {
+    const line = path.getBoundingClientRect();
+    if (line.bottom < -size) return false;
+    const due = ring.getBoundingClientRect();
+    // Where the dot would be if the street hadn't let go of it. After a flick it's not on the pavement yet, but by now
+    // it should be.
+    const from = { x: stand, y: street.offsetHeight - pavement.offsetHeight / 2 };
+    const end = { x: due.left + due.width / 2, y: due.top + due.height / 2 };
+    // It waits at its height in the window until the path comes up to it, then it goes along.
+    const caught = street.offsetHeight + (end.y - sky.getBoundingClientRect().top) - from.y;
+    const gone = clamp((passed - caught) / (night.offsetHeight - caught) / MISSED);
+    const x = mix(from.x, end.x, gone);
+    const y = Math.min(from.y, end.y);
+    put(x, y, size);
+
+    const minutes = Math.round(clamp((x - line.left) / (end.x - line.left)) * 120);
+    clock.textContent = minutes < 120 ? `${22 + Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}` : '00:00';
+    const missed = gone === 1;
+    walker.classList.toggle('out', missed);
+    night.classList.toggle('missed', missed);
+    const area = sky.getBoundingClientRect();
+    const box = words.getBoundingClientRect();
+    const reach = Math.hypot(area.width, area.height) * 1.5 * (1 - gone) ** 1.7;
+    for (const [element, corner] of [[sky, area], [words, box]] as const) {
+      element.style.setProperty('--x', `${(x - corner.left).toFixed(1)}px`);
+      element.style.setProperty('--y', `${(y - corner.top).toFixed(1)}px`);
+      element.style.setProperty('--reach', `${reach.toFixed(1)}px`);
+    }
+    return true;
+  };
+
+  /** Beside the page, then over the top of the last section and down into the free place. */
+  const back = () => {
+    const place = icon.getBoundingClientRect();
+    const x = place.left + place.width / 2;
+    const y = place.top + place.height / 2;
+    const end = footer.getBoundingClientRect();
+    const left = end.bottom - innerHeight;
+    const near = clamp(1 - left / (innerHeight * 0.45));
+    walker.classList.toggle('home', near > 0);
+    if (!roomy.matches) {
+      if (!near) return false;
+      put(x, y, place.width * HOME * ease(near));
+      walker.classList.toggle('aside', near < 0.4);
+      return true;
+    }
+    const over = end.top + parseFloat(getComputedStyle(footer).paddingTop) / 2;
+    const down = ease(clamp((near - 0.55) / 0.4));
+    put(
+      mix(parseFloat(getComputedStyle(footer).paddingLeft) / 2, x, ease(clamp((near - 0.12) / 0.5))),
+      mix(mix(innerHeight / 2, over, ease(clamp(near / 0.2))), y, down),
+      mix(ASIDE, place.width * HOME, down),
+    );
+    walker.classList.toggle('aside', down < 0.3);
+    return true;
+  };
+
+  const update = () => {
+    queued = 0;
+    const passed = quiet.matches ? 0 : -street.getBoundingClientRect().top;
+    const dot = you.getBoundingClientRect();
+    // Not the size in the window: after a jump over the street, its phone may not have opened yet.
+    if (passed > 0 && you.offsetWidth !== size) {
+      size = you.offsetWidth;
+      walker.style.fontSize = `${size / 2.8}px`;
+    }
+    const stand = dot.left + dot.width / 2;
+    // The street's dot may still be on its way, and after a jump the sections still find their heights. Keep up with them.
+    const now = `${stand.toFixed(1)} ${path.getBoundingClientRect().top.toFixed(1)} ${footer.getBoundingClientRect().top.toFixed(1)}`;
+    if (passed > 0 && now !== stood) queue();
+    stood = now;
+    const after = passed > 0 && safe.getBoundingClientRect().top < innerHeight * 0.6;
+    const seen = passed > 0 && (after ? back() : evening(passed, stand));
+    if (!after) walker.classList.remove('aside', 'home');
+    else walker.classList.remove('out');
+    you.classList.toggle('left', passed > 0);
+    walker.classList.toggle('seen', seen);
+  };
+  const queue = () => {
+    if (!queued) queued = requestAnimationFrame(update);
+  };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  quiet.addEventListener('change', queue);
+  walker.hidden = false;
+  update();
+}
+
+export {};

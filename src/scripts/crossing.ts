@@ -547,6 +547,8 @@ if (section && stage) {
     if (playing || now < settled) frame = requestAnimationFrame(tick);
   };
   const wake = () => {
+    // Scrolled before the road has been measured: it's drawn as soon as it is.
+    if (!lines.length) return;
     settled = performance.now() + 900;
     // With reduced motion the street stays still, unless the reader starts the traffic.
     if (!frame && (playing || !calmly.matches)) frame = requestAnimationFrame(tick);

@@ -32,6 +32,8 @@ export interface WorkApp {
   figure?: string;
   /** A result, or what changed. */
   result?: string;
+  /** Where the figure comes from, or what the screen shows, for anyone who wonders. */
+  source?: string;
   text: string;
   icon: ImageMetadata;
   image: ImageMetadata;
@@ -45,7 +47,10 @@ export interface WorkApp {
   downloads?: string;
 }
 
-/** Apps from paid work, strongest evidence first after the current one. Results are from Izzuddin's own work record. */
+/**
+ * Apps from paid work, strongest evidence first after the current one. Results are from Izzuddin's own work record,
+ * and the two in the main list were read from the graphs in Google Play Console.
+ */
 export const workApps: WorkApp[] = [
   {
     name: 'Zetrix Wallet+',
@@ -53,6 +58,7 @@ export const workApps: WorkApp[] = [
     year: 'Now',
     employer: 'ZETRIX',
     text: 'A crypto wallet for the Zetrix, Ethereum and Astron blockchains. It’s what I work on today.',
+    source: 'This is a test build with a test account, so the balance isn’t real money.',
     icon: zetrixWalletIcon,
     image: zetrixWallet,
     alt: 'The Zetrix Wallet+ home screen with a balance and a list of test assets.',
@@ -65,6 +71,7 @@ export const workApps: WorkApp[] = [
     employer: 'Xeersoft',
     figure: '18%',
     result: 'more renewals',
+    source: 'Based on user engagement in Google Play Console, from when I started on the app until my changes were out.',
     text: 'I built the membership system, which upgrades and renews by itself, and the QR codes members redeem in store.',
     icon: petsmoreIcon,
     image: petsmore,
@@ -118,6 +125,7 @@ export const workApps: WorkApp[] = [
     employer: 'Xeersoft',
     figure: '20%',
     result: 'fewer crashes',
+    source: 'Based on bug reports in Google Play Console, from when I started on the app until my fixes were out.',
     text: 'Sales reports for managers. I built the reporting, then fixed how the app handles sessions and loading.',
     icon: xiMobileIcon,
     image: xiMobile,

@@ -14,16 +14,20 @@ if (start) {
   const date = start.querySelector('.date')!;
   const say = start.querySelector('.say')!;
   const hint = document.querySelector<HTMLElement>('[data-again]')!;
+  const [first, again] = [hint.textContent!, hint.dataset.again!];
   const change = () => {
     const during = start.dataset.day === 'before';
     start.dataset.day = during ? 'during' : 'before';
-    [hint.textContent, hint.dataset.again] = [hint.dataset.again!, hint.textContent!];
     date.setAttribute(
       'aria-label',
       during ? 'Saigon, Tuesday 22 December. Go back to before the trip' : 'Hanoi, Friday 20 November. Go to day 9 of the trip',
     );
   };
-  date.addEventListener('click', change);
+  // Only a tap of the visitor's own changes the words beside the phone: the demo hasn't been tapped by anyone.
+  date.addEventListener('click', () => {
+    change();
+    hint.textContent = start.dataset.day === 'during' ? again : first;
+  });
 
   // The first screen shows once what it does. Anything the visitor does stops it.
   if (!still.matches && scrollY === 0) {

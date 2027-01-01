@@ -207,7 +207,7 @@ export const projects: Project[] = [
     text: 'A fitness tracker and diet planner that makes a game of staying healthy, for city people with diabetes or high blood pressure.',
     stack: 'Figma',
     image: xpFit,
-    alt: 'The XP Fit home screen, with a level and four quests to complete.',
+    alt: 'The XP Fit home screen, with an avatar at level 23, heart rate, calories and quests to complete.',
     tint: '#c96f7d',
   },
   {
@@ -216,7 +216,7 @@ export const projects: Project[] = [
     text: 'Music, reminders and a calendar for better sleep, guided by Don Norman’s design principles.',
     stack: 'Figma',
     image: sleepy,
-    alt: 'The Sleepy welcome screen: a night sky with gold stars and a crescent moon.',
+    alt: 'The Sleepy home screen, with the time to sleep, an alarm to set and a forest sound playing.',
     tint: '#7f8cf5',
   },
 ];

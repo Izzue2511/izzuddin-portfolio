@@ -12,6 +12,7 @@ Read the files each time. Do not rely on a remembered copy.
 | SoloSimple's six working screens (`SoloHome`, `Trip`, `Checklist`, `Health`, `Around`, `Halal`) | `src/components/pieces/`, `src/scripts/pieces.ts` |
 | What those screens show: the example trip, and the metro and bus lines | `src/data/trip.ts`, `src/data/rides.ts` |
 | The full-screen street, walked by scrolling | `src/components/Crossing.astro`, `src/scripts/crossing.ts` |
+| The dot that walks on after the street, to the end of the page | `src/scripts/walk.ts` |
 | Check-in messages arriving with the story | `src/components/Message.astro`, `src/components/pieces/Alert.astro`, `src/scripts/arrivals.ts` |
 | The note that is encrypted in the page | `src/scripts/seal.ts` for the page, `src/scripts/sealing.ts` for the encryption |
 | Naming the visitor's app at the end | `src/scripts/yours.ts` |
@@ -37,7 +38,10 @@ Live site: https://izzuddin-portfolio.web.app
 - On small windows the street's phone rises from below, lying down. `crossing.ts` tilts it with `--tilt`, and stands it up as it fills the screen. Its near end is then wider than the window, so `.crossing` clips it sideways. Without that, the whole page scrolls sideways on phones.
 - `part()` in `crossing.ts` moves the headline's words aside for the dot, and keeps them inside the page margin.
 - The note under the glass uses the browser's own encryption (HKDF-SHA256, then AES-256-GCM), which exists only on a secure address or on localhost. Anywhere else, and without JavaScript, the example from `src/data/projects.ts` stays. The page has its own salt and label: never copy the app's into this public repository.
-- The icons under "More apps" are checkboxes in labels, so they open without JavaScript and work with the keyboard.
+- The icons under "More apps" are radio buttons in labels, so picking one works without JavaScript and with the arrow keys. All eight phones and texts are in the same grid cells, and only the picked one is visible, so nothing moves when another is picked.
+- `walk.ts` draws one dot in front of the page, fixed to the window, and only reads the scroll position. At the end of the street it takes the place of the street's own dot in the same frame (`.you.left`), so the two must match in size and place. After a jump over the street, sections still find their heights, so it keeps measuring until they stand still. Under reduced motion and without JavaScript there is no dot, and the evening is a still picture.
+- The dark panel under "More apps" has a solid colour under its gradient. Keep it: contrast tools read only the solid colour, and text would otherwise count as white on cream.
+- `@keyframes` names are shared by the whole page, like class names. Search for a name before using it.
 - While the street opens, `crossing.ts` sets `--gone` on the stage. The words beside the phone and the clock on it fade with it, so that the street never cuts through them. The other app icons fade earlier, with `--flat`, while the phone lies down.
 - The pictures beside the list are drawn ahead in `load` in `stage.ts`, and shown together with the phone (`decoding = 'sync'`). Without that, a busy computer showed an empty phone for about half a second.
 - The phone's working screens have their own short class names, such as `.card` and `.big`, and `.tile` belongs to the wall of facts. Styles in `site.css` reach them all, so search `src` for a name before using it for something new.

@@ -1,6 +1,7 @@
 ---
 import '@fontsource/dm-serif-display/latin-400.css';
 import '@fontsource/dm-serif-display/latin-400-italic.css';
+import serifFont from '@fontsource/dm-serif-display/files/dm-serif-display-latin-400-italic.woff2?url';
 import mainFont from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
 import '../styles/site.css';
 
@@ -43,6 +44,7 @@ const previewAlt =
       )
     }
     <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

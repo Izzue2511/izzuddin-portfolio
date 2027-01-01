@@ -32,9 +32,8 @@ const sealed = await seal(example.note, await makeKey(example.code), Uint8Array.
 const screens = { home: SoloHome, trip: Trip, checklist: Checklist, health: Health, around: Around, halal: Halal };
 /** How wide a screen is drawn: beside the list on large windows, in a row to swipe on small ones. */
 const sizes = '(max-width: 860px) 264px, 26vw';
-/** On the phones further down, and opened from the icons below them. */
+/** On the phones further down. */
 const medium = '(max-width: 860px) 230px, 25vw';
-const small = '(max-width: 860px) 80vw, 21vw';
 
 const title = `${profile.name}, mobile app developer`;
 const description =
@@ -67,7 +66,7 @@ const structuredData = {
   <main>
     <div class="stage" id="apps">
       <div class="room" style={`--tint: ${pieces[0].tint}`} aria-hidden="true"></div>
-      <h1><span>Pick an app.</span> <em>Pick it up.</em></h1>
+      <h1><span>Pick&nbsp;an app.</span> <em>Pick it&nbsp;up.</em></h1>
       <div class="opening">
         <p>
           I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. This phone holds my apps, and parts of
@@ -132,6 +131,7 @@ const structuredData = {
                     </p>
                   )}
                   <p>{app.text}</p>
+                  {app.source && <p class="meta">{app.source}</p>}
                   <p class="meta">
                     {app.employer}
                     {app.url && (
@@ -172,8 +172,16 @@ const structuredData = {
     <Crossing />
 
     <section class="story" aria-labelledby="story">
+      <div class="night">
+        <div class="evening">
+          <div class="path" aria-hidden="true">
+            <i></i><span>22:00</span><span>23:00</span><span>00:00</span>
+            <b>No check-in.</b>
+          </div>
+          <h2 id="story"><span>Who <br />notices</span> <span>if you <br />don’t</span> <span>come <br />back?</span></h2>
+        </div>
+      </div>
       <div>
-        <h2 id="story">Who notices if you don’t come back?</h2>
         <p class="large">
           When you travel alone, nobody expects you at breakfast. So SoloSimple can check on you. Set a time, and if you
           don’t say you’re safe, someone you trust gets a message. Getting that message out was the hard part.
@@ -190,7 +198,7 @@ const structuredData = {
             ))
           }
         </ol>
-        <div class="step" data-step>
+        <div class="step" data-step data-safe>
           <h3>{rule.title}</h3>
           <p>{rule.text}</p>
           <div class="bubble"><Message message={rule.message} timed /></div>
@@ -266,38 +274,52 @@ const structuredData = {
               </div>
               <Device picture>
                 <Image src={app.image} alt={app.alt} widths={[240, 480, app.image.width].filter((width) => width <= app.image.width)} sizes={medium} />
-                {'icon' in app && <p class:list={['status', { dark: app.lightTop }]} aria-hidden="true"><span class="clock">9:41</span><i></i></p>}
+                {'employer' in app && <p class:list={['status', { dark: app.lightTop }]} aria-hidden="true"><span class="clock">9:41</span><i></i></p>}
               </Device>
             </article>
           ))
         }
       </div>
-      <p class="intro">Eight more, newest first. Pick an icon to open the app.</p>
-      <ul class="rest">
-        {
-          rest.map((app) => (
-            <li style={`--tint: ${app.tint}`}>
-              <label class="peek">
-                <input type="checkbox" aria-label={`Open ${app.name}`} />
-                {'icon' in app ? <Image src={app.icon} alt="" width={app.icon.width} /> : <b aria-hidden="true">{app.name[0]}</b>}
-                <Image class="shot" src={app.image} alt={app.alt} widths={[240, 480, app.image.width].filter((width) => width <= app.image.width)} sizes={small} />
-              </label>
-              <h3>{app.name}</h3>
-              <p class="year">{app.year}</p>
-              <p class="more">{app.text}</p>
-              <p class="more meta">
-                {app.meta}
-                {'url' in app && app.url && (
-                  <>
-                    <br />
-                    <a href={app.url} aria-label={`${app.name} on Google Play`}>Google Play</a>, {app.downloads} downloads
-                  </>
-                )}
-              </p>
-            </li>
-          ))
-        }
-      </ul>
+      <div class="rest">
+        <p class="intro">Eight more, newest first. Pick one to see it on the phone.</p>
+        <ul role="list">
+          {
+            rest.map((app, i) => (
+              <li style={`--tint: ${app.tint}`}>
+                <label class="peek">
+                  <input type="radio" name="more" checked={i === 0} />
+                  {'icon' in app ? <Image src={app.icon} alt="" width={app.icon.width} /> : <b aria-hidden="true">{app.name[0]}</b>}
+                  <span>
+                    {app.name.split(/(?<=[a-z])(?=[A-Z])/).map((part) => (
+                      <>
+                        <wbr />
+                        {part}
+                      </>
+                    ))}
+                  </span>
+                </label>
+                <div class="detail">
+                  <h3>{app.name}</h3>
+                  <p>{app.text}</p>
+                  <p class="meta">
+                    {app.year}. {app.meta}
+                    {'url' in app && app.url && (
+                      <>
+                        <br />
+                        <a href={app.url} aria-label={`${app.name} on Google Play`}>Google Play</a>, {app.downloads} downloads
+                      </>
+                    )}
+                  </p>
+                </div>
+                <Device picture>
+                  <Image src={app.image} alt={app.alt} widths={[240, 480, app.image.width].filter((width) => width <= app.image.width)} sizes={medium} />
+                  {'employer' in app && <p class:list={['status', { dark: app.lightTop }]} aria-hidden="true"><span class="clock">9:41</span><i></i></p>}
+                </Device>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </section>
 
     <section class="about" id="about" aria-labelledby="about-title">
@@ -336,6 +358,7 @@ const structuredData = {
         </ul>
       </div>
     </section>
+    <span class="walker" aria-hidden="true" hidden>You<time></time></span>
   </main>
 
   <footer id="contact">
@@ -359,6 +382,7 @@ const structuredData = {
     import '../scripts/stage';
     import '../scripts/crossing';
     import '../scripts/arrivals';
+    import '../scripts/walk';
     import '../scripts/nav';
     import '../scripts/pieces';
     import '../scripts/scrollers';

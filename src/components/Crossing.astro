@@ -64,6 +64,8 @@
   .bar i { transform: translateX(var(--back, 0)); }
   .you { position: absolute; z-index: 3; top: 0; left: 0; width: 2.8em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.3em #193f33, 0 0.3em 1.4em 0.3em #0006; color: #193f33; font-weight: 600; line-height: 2.8em; text-align: center; will-change: transform; pointer-events: none; }
   .you[hidden] { display: none; }
+  /* The dot in front of the page takes over, and walks on. */
+  .you.left { visibility: hidden; }
   button { position: relative; z-index: 4; padding: 12px 20px; border: 1px solid transparent; border-radius: 99px; background: var(--on-pavement); color: var(--pavement); font: 600 16px/1.2 'Onest Variable', 'Onest Fallback', system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
   button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 

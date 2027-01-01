@@ -7,8 +7,9 @@ health preparation, getting around by metro and bus, and halal places and mosque
 its ten places in order. After the last one, the same phone opens a street, grows until it fills the whole screen, and scrolling
 walks the visitor across. The last free place on the phone is for the
 visitor's app, and at the end they can name it. In "Under the glass", visitors can write a note and see it encrypted the way SoloSimple
-encrypts a trip. The other apps are further down, under "More apps": three large ones, then a home screen of icons to open. The page takes
-26 KB of JavaScript (11 KB compressed) and no library. Apps can be picked and
+encrypts a trip. The white dot that crossed the street walks on into the check-in story, and ends in the free place at the bottom. The other apps
+are further down, under "More apps": three large ones, then a home screen of icons with one phone that shows the app you pick. The page takes
+29 KB of JavaScript (12 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
 
 ## Run it
@@ -41,14 +42,18 @@ so an older Node on the computer still works.
 - **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
   screenshot is light, so that the clock drawn over it is dark. `lead: true` puts it in the main list. The others
   go under "More apps": `large: true` gives an app one of the large pictures there, and it then needs a `figure`,
-  a number or a few words. The rest are icons that open. The number of icons is written out in
+  a number or a few words. The rest are icons, and the phone beside them shows the one that's picked. The number of icons is written out in
   `src/pages/index.astro` ("Eight more"), so change it when you add or remove an app
 - **App icons on the last home screen and under "More apps":** `src/assets/icons/`, 200 × 200
 - **Everything else on the page:** `src/pages/index.astro`
 - **The phone:** `src/components/Device.astro`. How scrolling picks an app, and how the
   phone turns and opens it, is in `src/scripts/stage.ts`
+- **A note on where a figure comes from, or what a screen shows:** `source` in `src/data/work.ts`. Only the apps in
+  the main list show it
 - **The full-screen street:** `src/components/Crossing.astro` and `src/scripts/crossing.ts`. The timing of the phone
   turning into it is in `src/scripts/hand-over.ts`
+- **The dot that walks on after the street:** `src/scripts/walk.ts`. The evening it walks into is at the start of the
+  check-in story in `src/pages/index.astro`, and `--night` in `src/styles/site.css` sets how long it takes
 - **The check-in messages that arrive as you scroll:** `src/components/Message.astro`, shown beside each step
   on phones and by `src/components/pieces/Alert.astro` on larger screens, with `src/scripts/arrivals.ts`
 - **The note that gets encrypted:** `src/scripts/seal.ts` for the page, `src/scripts/sealing.ts` for the encryption.
@@ -62,9 +67,9 @@ so an older Node on the computer still works.
 - **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value
 
 SoloSimple's screens are built in code, so they have no screenshots to replace. In `src/assets/work/`, Petsmore, Hup Soon, Maju Home, XiClock, Apple Baby
-House and Zetrix Wallet+ are original screenshots, 900 wide except XiClock's at 647. The other three, and those in
-`src/assets/student/`, were cut from presentation banners at about 250 wide, then enlarged and sharpened. Replace them with original
-screenshots when you have them: keep the file names, and any size from 800 wide will do. Before adding a
+House and Zetrix Wallet+ are original screenshots, 900 wide except XiClock's at 647. The five in `src/assets/student/` are also 900
+wide. E-Leave, Stock Operation and XiMobile were cut from presentation banners at about 250 wide, then enlarged and sharpened. Replace
+them with original screenshots when you have them: keep the file names, and any size from 800 wide will do. Before adding a
 screenshot, remove the phone's own status bar, any test-build label and anyone's personal details.
 
 `public/preview.png` (1200 × 630) is the picture shown when someone shares the link.
