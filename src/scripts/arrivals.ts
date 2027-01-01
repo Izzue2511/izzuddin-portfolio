@@ -1,27 +1,27 @@
-/** The check-in story: each step, as it's read, sends its message to the contact. */
+/** SoloSimple's story: each question, as it's read, lights up and pushes its answer onto the phone. */
 const story = document.querySelector<HTMLElement>('.story');
-const quiet = matchMedia('(prefers-reduced-motion: reduce)');
-/** Just before the time the traveler chose. */
-const EARLY = '23:58';
 
 if (story) {
-  const steps = [...story.querySelectorAll('[data-step]')];
-  const messages = [...story.querySelectorAll<HTMLElement>('.alert li')];
-  const clock = story.querySelector('.alert .time')!;
+  const asked = [...story.querySelectorAll('.step')];
+  const answers = [...story.querySelectorAll('.told .answer')];
   let queued = 0;
 
   const update = () => {
     queued = 0;
-    const read = quiet.matches ? steps.length : steps.filter((step) => step.getBoundingClientRect().top < innerHeight * 0.6).length;
-    // Large windows show the message on the phone, small ones beside the step.
-    for (const list of [steps, messages]) list.forEach((item, i) => item.classList.toggle('waiting', i >= read));
-    clock.textContent = messages[read - 1]?.dataset.time ?? EARLY;
+    // Measuring a question makes the browser lay out the whole story, so wait until it's in the window.
+    const box = story.getBoundingClientRect();
+    const near = box.top < innerHeight && box.bottom > 0;
+    const read = near ? asked.filter((step) => step.getBoundingClientRect().top < innerHeight * 0.6).length : box.top > 0 ? 0 : asked.length;
+    asked.forEach((step, i) => step.classList.toggle('waiting', i >= read));
+    // The phone is never empty.
+    answers.forEach((answer, i) => answer.classList.toggle('waiting', i >= Math.max(read, 1)));
   };
   const queue = () => {
     if (!queued) queued = requestAnimationFrame(update);
   };
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
-  quiet.addEventListener('change', queue);
   update();
 }
+
+export {};

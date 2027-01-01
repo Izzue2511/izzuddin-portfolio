@@ -16,12 +16,27 @@ interface Rider {
   aim: number;
   /** How far they lean into a turn, as an angle. */
   turn: number;
+  load: Load;
+  /** As red, green and blue. */
+  colour: string;
+  helmet: string;
   /** Where the rider has just been, newest last. */
   trail: { x: number; y: number }[];
 }
 
+/** Who or what rides along. All of them fit in the same space. */
+type Load = 'none' | 'passenger' | 'parcel' | 'flowers' | 'hat';
+const LOADS: Load[] = ['none', 'passenger', 'hat', 'parcel', 'none', 'passenger', 'flowers', 'none', 'hat', 'passenger', 'parcel'];
+/** Lime rides one way and orange the other, in three shades each. */
+const COLOURS = {
+  '-1': ['217, 242, 139', '169, 219, 102', '240, 250, 205'],
+  '1': ['255, 178, 92', '255, 138, 76', '255, 211, 150'],
+};
+const HELMETS = ['#ffffff', '#ffd25e', '#ffffff', '#ef5b43', '#9fd3ee'];
+
 /** A scooter and its rider from above, riding to the right. It is 2.2 long and 0.9 wide. */
-const scooter = (c: CanvasRenderingContext2D, colour: string) => {
+const scooter = (c: CanvasRenderingContext2D, { colour: shade, helmet, load }: Rider) => {
+  const colour = `rgb(${shade})`;
   const shape = (fill: string, x: number, y: number, long: number, wide: number, round = Math.min(long, wide) / 2) => {
     c.fillStyle = fill;
     c.beginPath();
@@ -55,7 +70,24 @@ const scooter = (c: CanvasRenderingContext2D, colour: string) => {
   c.lineTo(0.44, 0.34);
   c.stroke();
   shape('#0c211a', -0.38, 0, 0.44, 0.74, 0.2);
-  shape('#ffffff', -0.36, 0, 0.5, 0.46);
+  if (load === 'passenger') {
+    shape('#37594c', -0.92, 0, 0.42, 0.7, 0.2);
+    shape(HELMETS[(HELMETS.indexOf(helmet) + 1) % HELMETS.length], -0.88, 0, 0.44, 0.42);
+  }
+  if (load === 'parcel') {
+    shape('#0c211a', -1.08, 0, 0.68, 0.82, 0.1);
+    shape(helmet, -1.02, 0, 0.56, 0.7, 0.07);
+    shape('#0c211a', -1.02, 0, 0.56, 0.1, 0);
+  }
+  if (load === 'flowers') {
+    for (const [x, y, fill] of [[-1.12, -0.24, '#ff8fb1'], [-1.14, 0.18, '#ffd25e'], [-0.84, 0.28, '#ff8fb1'], [-0.8, -0.16, '#ffffff'], [-0.98, 0, '#ef5b43']] as const) shape(fill, x, y, 0.38, 0.38);
+  }
+  if (load === 'hat') {
+    // A cone of palm leaf, lit from one side
+    shape('#e9cf98', -0.48, 0, 0.78, 0.78);
+    shape('#f8e8c2', -0.34, -0.06, 0.44, 0.44);
+    shape('#c9a765', -0.16, 0, 0.13, 0.13);
+  } else shape(helmet, -0.36, 0, 0.5, 0.46);
 };
 
 interface Letter {
@@ -78,9 +110,10 @@ interface Line {
   gap: { before: number; x: number };
 }
 
-const LANES = 8;
+/** How many ride in each lane, where 1 is a normal street. It fills up on the way, so the last steps are the hardest. */
+const BUSY = [0.45, 0.55, 0.7, 0.8, 0.9, 1, 1.1, 1.2];
 /** Lanes in one direction. */
-const SIDE = LANES / 2;
+const SIDE = BUSY.length / 2;
 const TRAIL = 26;
 const STEP = 1 / 60;
 /** How often at most the riders are moved off each other for one picture. */
@@ -95,6 +128,8 @@ const HOLE = 1.9;
 /** How far the line through a scooter keeps from the middle of the dot, and from the same line in another scooter. */
 const CLEAR = 1.72;
 const APART = 1;
+/** From how far away a rider makes room, in dot sizes. */
+const REACH = 5.6;
 /** A scooter is as good as three circles in a row. These are their places along it. */
 const CIRCLES = [-0.65, 0, 0.65];
 /** How high the phone's status bar is, in its own letter size. */
@@ -174,7 +209,7 @@ if (section && stage) {
         const rank = Math.max(0, rider.side < 0 ? above - 1 - lane : lane - above);
         const clear = dot.y + rider.side * (room + rank * gap);
         const wide = rider.side < 0 ? Math.max(top, Math.min(base, clear)) : Math.min(bottom, Math.max(base, clear));
-        rider.aim = base + (wide - base) * Math.exp(-(((ahead + 0.6) / 5.6) ** 2));
+        rider.aim = base + (wide - base) * Math.exp(-(((ahead + 0.6) / REACH) ** 2));
         if (Math.abs(ahead) < 14) near.push(rider);
       }
       // Side by side they keep apart from each other as well.
@@ -503,13 +538,15 @@ if (section && stage) {
     c.globalAlpha = 1;
 
     const half = size * 0.45;
-    for (const { x, y, way, turn, trail } of riders) {
-      const colour = way < 0 ? '217, 242, 139' : '255, 178, 92';
+    // The lights get brighter with the crowd.
+    const glow = (0.5 + walked * 0.3).toFixed(2);
+    for (const rider of riders) {
+      const { x, y, way, turn, trail, colour } = rider;
       const tail = trail[0];
       if (tail && Math.abs(x - tail.x) > 2) {
         const light = c.createLinearGradient(tail.x, 0, x, 0);
         light.addColorStop(0, `rgba(${colour}, 0)`);
-        light.addColorStop(1, `rgba(${colour}, 0.62)`);
+        light.addColorStop(1, `rgba(${colour}, ${glow})`);
         c.fillStyle = light;
         c.beginPath();
         c.moveTo(tail.x, tail.y);
@@ -523,7 +560,7 @@ if (section && stage) {
       c.translate(x, y);
       c.rotate(turn);
       c.scale(way * size, size);
-      scooter(c, `rgb(${colour})`);
+      scooter(c, rider);
       c.restore();
     }
 
@@ -591,12 +628,18 @@ if (section && stage) {
       [edge('.far .sign', 'right') + size * 1.2, edge('button', 'left') - size * 1.2],
     ];
     const beyond = size * 9;
-    const each = Math.max(3, Math.round((width + beyond * 2) / (size * 12)));
-    riders = Array.from({ length: LANES * each }, (_, i) => {
-      const lane = i % LANES;
-      const spot = (Math.floor(i / LANES) + ((lane * 37) % 100) / 100 + (((i * 61) % 100) / 100 - 0.5) * 0.35) / each;
-      const x = -beyond + (((spot % 1) + 1) % 1) * (width + beyond * 2);
-      return { lane, way: lane < SIDE ? -1 : 1, side: 1, speed: 7.5 + ((lane * 3) % 4) * 1.3, pace: 1, x, y: middle(lane), aim: middle(lane), turn: 0, trail: [] };
+    riders = BUSY.flatMap((busy, lane) => {
+      const each = Math.max(2, Math.round(((width + beyond * 2) / (size * 12)) * busy));
+      const way = lane < SIDE ? -1 : 1;
+      const y = middle(lane);
+      return Array.from({ length: each }, (_, i): Rider => {
+        const one = lane * 7 + i * 5;
+        // They ride in twos and threes, with gaps between them.
+        const spot = (i + ((lane * 37) % 100) / 100 + (i % 2 ? -0.1 : 0.1) + (((one * 61) % 100) / 100 - 0.5) * 0.2) / each;
+        const x = -beyond + (((spot % 1) + 1) % 1) * (width + beyond * 2);
+        const colour = COLOURS[way][(lane + i * 2) % 3];
+        return { lane, way, side: 1, speed: 7.5 + ((lane * 3) % 4) * 1.3, pace: 1, x, y, aim: y, turn: 0, load: LOADS[one % LOADS.length], colour, helmet: HELMETS[one % HELMETS.length], trail: [] };
+      });
     });
     steps = [];
     read();

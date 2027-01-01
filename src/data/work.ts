@@ -24,8 +24,6 @@ export interface WorkApp {
   name: string;
   /** In the main list. The others are further down the page. */
   lead?: true;
-  /** One of the large ones further down the page. The rest are icons that open. */
-  large?: true;
   year: string;
   employer: string;
   /** What to show large, if anything: a number or a few words. It reads as one line with the result. */
@@ -57,7 +55,9 @@ export const workApps: WorkApp[] = [
     lead: true,
     year: 'Now',
     employer: 'ZETRIX',
-    text: 'A crypto wallet for the Zetrix, Ethereum and Astron blockchains. It’s what I work on today.',
+    figure: '3',
+    result: 'blockchains in one wallet',
+    text: 'Zetrix, Ethereum and Astron. It’s what I work on today.',
     source: 'This is a test build with a test account, so the balance isn’t real money.',
     icon: zetrixWalletIcon,
     image: zetrixWallet,
@@ -107,7 +107,6 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'XiClock',
-    large: true,
     year: '2024–25',
     employer: 'Xeersoft',
     figure: 'Phone and web',
@@ -136,7 +135,6 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'Apple Baby House',
-    large: true,
     year: '2023–24',
     employer: 'Xeersoft',
     figure: '10,000+',

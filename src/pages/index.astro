@@ -1,10 +1,9 @@
 ---
 import { Image } from 'astro:assets';
+import Answer from '../components/Answer.astro';
 import Crossing from '../components/Crossing.astro';
 import Device from '../components/Device.astro';
-import Message from '../components/Message.astro';
 import Pager from '../components/Pager.astro';
-import Alert from '../components/pieces/Alert.astro';
 import Around from '../components/pieces/Around.astro';
 import Checklist from '../components/pieces/Checklist.astro';
 import Halal from '../components/pieces/Halal.astro';
@@ -14,7 +13,8 @@ import SoloHome from '../components/pieces/SoloHome.astro';
 import Trip from '../components/pieces/Trip.astro';
 import portrait from '../assets/profile/izzuddin.webp';
 import { profile } from '../data/profile';
-import { attempts, example, facts, pieces, projects, rule } from '../data/projects';
+import { example, facts, pieces, projects } from '../data/projects';
+import { questions } from '../data/story';
 import { history, workApps } from '../data/work';
 import Page from '../layouts/Page.astro';
 import { makeKey, seal } from '../scripts/sealing';
@@ -22,10 +22,9 @@ import { makeKey, seal } from '../scripts/sealing';
 /** The phone stays with the apps to try, the strongest from work and the visitor's. The rest are further down. */
 const lead = workApps.filter((app) => app.lead);
 const student = projects.map((project) => ({ ...project, meta: `Student work. ${project.stack}` }));
-const others = workApps.filter((app) => !app.lead).map((app) => ({ ...app, meta: app.employer }));
-/** The ones with something to show large. */
-const large = [...student.filter((project) => project.figure), ...others.filter((app) => app.large)];
-const rest = [...others.filter((app) => !app.large), ...student.filter((project) => !project.figure)];
+/** The ones with a result come first. */
+const others = [...student, ...workApps.filter((app) => !app.lead).map((app) => ({ ...app, meta: app.employer }))];
+const more = [...others.filter((app) => app.figure), ...others.filter((app) => !app.figure)];
 /** What the server would keep of the example. Always the same, so that the page is too. */
 const sealed = await seal(example.note, await makeKey(example.code), Uint8Array.from({ length: 12 }, (_, i) => i * 19 + 40));
 
@@ -75,10 +74,10 @@ const structuredData = {
       </div>
 
       <section class="group" aria-labelledby="solosimple">
-        <h2 id="solosimple">SoloSimple</h2>
+        <h2 id="solosimple"><label for={`pick-${pieces[0].piece}`}>SoloSimple</label></h2>
         <p class="about-group">
-          My own app, for a first solo trip to Vietnam. I designed and built the app, its API and its content
-          system. It’s now in Android beta.
+          My own app, to give people the confidence to travel solo, especially the first time. I designed and built the
+          app, its API and its content system. It starts with Vietnam, and it’s now in Android beta.
         </p>
         <Pager count={pieces.length} of="SoloSimple screens" />
         <div class="row" tabindex="0" role="group" aria-label="SoloSimple screens">
@@ -88,13 +87,18 @@ const structuredData = {
               return (
                 <article class="app" style={`--tint: ${entry.tint}`} data-app={entry.piece}>
                   <label class="pick">
-                    <input type="radio" name="app" checked={i === 0} />
+                    <input type="radio" name="app" id={`pick-${entry.piece}`} checked={i === 0} />
                     <span class="title">{entry.name}</span>
                     <span class="brief">{entry.brief}</span>
                   </label>
                   <Device mark="S"><Screen /></Device>
                   <div class="note">
                     <h3>{entry.name}</h3>
+                    {entry.figure && (
+                      <p class="result">
+                        <b>{entry.figure}</b> {entry.result}
+                      </p>
+                    )}
                     <p>{entry.text}</p>
                     <p class="hint" data-again={entry.again}>{entry.hint}</p>
                   </div>
@@ -175,48 +179,43 @@ const structuredData = {
       <div class="night">
         <div class="evening">
           <div class="path" aria-hidden="true">
-            <i></i><span>22:00</span><span>23:00</span><span>00:00</span>
-            <b>No check-in.</b>
+            <i></i><span>Hanoi</span><span>Hoi An</span><span>Saigon</span>
+            <b>Yes, I can.</b>
           </div>
-          <h2 id="story"><span>Who <br />notices</span> <span>if you <br />don’t</span> <span>come <br />back?</span></h2>
+          <h2 id="story"><span>Can I</span> <span>do this</span> <span>alone?</span></h2>
         </div>
       </div>
       <div>
         <p class="large">
-          When you travel alone, nobody expects you at breakfast. So SoloSimple can check on you. Set a time, and if you
-          don’t say you’re safe, someone you trust gets a message. Getting that message out was the hard part.
+          That’s the question before a first solo trip. I built SoloSimple so that more people can answer yes. It helps
+          before they fly, on the way, and when something feels wrong.
         </p>
-        <ol>
+        <ol data-safe>
           {
-            attempts.map(({ title, text, outcome, message }) => (
-              <li class="step" data-step>
-                <h3>{title}</h3>
-                <span class="outcome">{outcome}</span>
-                <p>{text}</p>
-                <div class="bubble"><Message message={message} timed /></div>
+            questions.map(({ ask, answer, card }) => (
+              <li class="step">
+                <h3>{ask}</h3>
+                <p>{answer}</p>
+                <Answer card={card} />
               </li>
             ))
           }
         </ol>
-        <div class="step" data-step data-safe>
-          <h3>{rule.title}</h3>
-          <p>{rule.text}</p>
-          <div class="bubble"><Message message={rule.message} timed /></div>
-        </div>
         <p class="aside">
-          Many Malaysians use WhatsApp instead, but it usually charges businesses for each message, which doesn’t fit a
-          free beta. The name, date and times here are examples. The words are what the server really sends.
+          The trip, names, dates and times here are examples. Ride prices are the app’s estimates from published fares,
+          not live prices.
         </p>
       </div>
-      <figure aria-label="The trusted contact’s phone">
-        <Device><Alert /></Device>
-      </figure>
+      {/* The answers again, one at a time. They're already in the list for a screen reader. */}
+      <div class="told" aria-hidden="true">
+        <Device>{questions.map(({ card }) => <Answer card={card} />)}</Device>
+      </div>
     </section>
 
     <section class="wall" aria-labelledby="glass">
       <div class="tile heading">
         <h2 id="glass">Under the glass</h2>
-        <p>What a SoloSimple traveler never sees. Flutter, Riverpod and go_router in the app, Dart and PostgreSQL on the server.</p>
+        <p>{facts.stack}</p>
         <div class="write-note">
           <label for="note">Write a note for your trip</label>
           <input id="note" type="text" maxlength="40" value={example.note} readonly autocomplete="off" spellcheck="false" enterkeyhint="done" />
@@ -231,64 +230,19 @@ const structuredData = {
         </div>
         <p>{facts.keys.text}</p>
       </div>
-      <div class="tile languages">
-        <h3>{facts.languages.title}</h3>
-        <div class="says">{facts.languages.spoken.map(({ lang, words }) => <p lang={lang}>{words}</p>)}</div>
-        <p>{facts.languages.text}</p>
-      </div>
-      <div class="tile tests">
-        <h3>{facts.tests.title}</h3>
-        <div aria-hidden="true"><div class="dots"><i></i></div></div>
-        <p>{facts.tests.text}</p>
-      </div>
-      <div class="tile signal">
-        <h3>{facts.signal.title}</h3>
-        <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <p>{facts.signal.text}</p>
-      </div>
     </section>
 
     <section class="archive" id="more" aria-labelledby="more-title">
       <h2 id="more-title">More apps</h2>
-      <Pager count={large.length} of="More apps" />
-      <div class="row tiles" tabindex="0" role="group" aria-label="More apps">
-        {
-          large.map((app) => (
-            <article class="feature" style={`--tint: ${app.tint}`}>
-              <h3>{app.name}</h3>
-              <p class="claim">
-                <b>{app.figure}</b> {app.result}
-              </p>
-              <div>
-                <p>{app.text}</p>
-                <p class="meta">
-                  {app.year}. {app.meta}
-                  {'url' in app && app.url && (
-                    <>
-                      <br />
-                      <a href={app.url} aria-label={`${app.name} on Google Play`}>Google Play</a>
-                      {app.downloads !== app.figure && <>, {app.downloads} downloads</>}
-                    </>
-                  )}
-                </p>
-              </div>
-              <Device picture>
-                <Image src={app.image} alt={app.alt} widths={[240, 480, app.image.width].filter((width) => width <= app.image.width)} sizes={medium} />
-                {'employer' in app && <p class:list={['status', { dark: app.lightTop }]} aria-hidden="true"><span class="clock">9:41</span><i></i></p>}
-              </Device>
-            </article>
-          ))
-        }
-      </div>
       <div class="rest">
-        <p class="intro">Eight more, newest first. Pick one to see it on the phone.</p>
+        <p class="intro">Eleven more. Pick one to see it on the phone.</p>
         <ul role="list">
           {
-            rest.map((app, i) => (
+            more.map((app, i) => (
               <li style={`--tint: ${app.tint}`}>
                 <label class="peek">
                   <input type="radio" name="more" checked={i === 0} />
-                  {'icon' in app ? <Image src={app.icon} alt="" width={app.icon.width} /> : <b aria-hidden="true">{app.name[0]}</b>}
+                  <Image src={app.icon} alt="" width={app.icon.width} />
                   <span>
                     {app.name.split(/(?<=[a-z])(?=[A-Z])/).map((part) => (
                       <>
@@ -300,13 +254,15 @@ const structuredData = {
                 </label>
                 <div class="detail">
                   <h3>{app.name}</h3>
+                  {app.figure && <p class="claim">{app.figure} {app.result}</p>}
                   <p>{app.text}</p>
                   <p class="meta">
                     {app.year}. {app.meta}
                     {'url' in app && app.url && (
                       <>
                         <br />
-                        <a href={app.url} aria-label={`${app.name} on Google Play`}>Google Play</a>, {app.downloads} downloads
+                        <a href={app.url} aria-label={`${app.name} on Google Play`}>Google Play</a>
+                        {app.downloads !== app.figure && <>, {app.downloads} downloads</>}
                       </>
                     )}
                   </p>
@@ -358,7 +314,7 @@ const structuredData = {
         </ul>
       </div>
     </section>
-    <span class="walker" aria-hidden="true" hidden>You<time></time></span>
+    <span class="walker" aria-hidden="true" hidden>You<b></b></span>
   </main>
 
   <footer id="contact">

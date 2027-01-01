@@ -7,9 +7,10 @@ health preparation, getting around by metro and bus, and halal places and mosque
 its ten places in order. After the last one, the same phone opens a street, grows until it fills the whole screen, and scrolling
 walks the visitor across. The last free place on the phone is for the
 visitor's app, and at the end they can name it. In "Under the glass", visitors can write a note and see it encrypted the way SoloSimple
-encrypts a trip. The white dot that crossed the street walks on into the check-in story, and ends in the free place at the bottom. The other apps
-are further down, under "More apps": three large ones, then a home screen of icons with one phone that shows the app you pick. The page takes
-29 KB of JavaScript (12 KB compressed) and no library. Apps can be picked and
+encrypts a trip. The white dot that crossed the street walks on into the story of why
+SoloSimple exists, told as eight questions of somebody about to travel alone, and ends in the free place at the bottom. The other eleven apps
+are further down, under "More apps": a home screen of icons, with one phone that shows the app you pick. The page takes
+30 KB of JavaScript (12 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
 
 ## Run it
@@ -33,18 +34,20 @@ so an older Node on the computer still works.
 ## Change the content
 
 - **Name, email and links:** `src/data/profile.ts`
-- **SoloSimple's six features in the list, its facts and check-in story, and student projects:** `src/data/projects.ts`.
-  A student project with a `figure` gets one of the large pictures under "More apps"
+- **SoloSimple's six features in the list, its facts, and student projects:** `src/data/projects.ts`
+- **The story of SoloSimple:** the eight questions, their answers and what the phone shows are in `src/data/story.ts`. The words before
+  them are in `src/pages/index.astro`. Fares, counts and phrases come from the app's content, so change both together. Two HCMC bus routes
+  are shown as free, which ends on 31 December 2027
 - **What SoloSimple's screens show:** the example trip, its checklist, health steps and halal places are in
   `src/data/trip.ts`. The metro line and the two bus routes are in `src/data/rides.ts`
 - **Your photo:** `src/assets/profile/izzuddin.webp`, shown across the whole "About" section. Its background
   was recoloured to the section's dark green in `src/styles/site.css`, so change both together
 - **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
   screenshot is light, so that the clock drawn over it is dark. `lead: true` puts it in the main list. The others
-  go under "More apps": `large: true` gives an app one of the large pictures there, and it then needs a `figure`,
-  a number or a few words. The rest are icons, and the phone beside them shows the one that's picked. The number of icons is written out in
-  `src/pages/index.astro` ("Eight more"), so change it when you add or remove an app
-- **App icons on the last home screen and under "More apps":** `src/assets/icons/`, 200 × 200
+  go under "More apps", as icons beside a phone that shows the one that's picked. Apps with a `figure`, a number or a few words,
+  come first there. The number of icons is written out in `src/pages/index.astro` ("Eleven more"), so change it when you add or remove an app
+- **App icons on the last home screen and under "More apps":** `src/assets/icons/`, 200 × 200. Those of MechanicPro,
+  Street Food, XP Fit and Sleepy were drawn for this page from the apps' screens. Replace them if the real ones turn up
 - **Everything else on the page:** `src/pages/index.astro`
 - **The phone:** `src/components/Device.astro`. How scrolling picks an app, and how the
   phone turns and opens it, is in `src/scripts/stage.ts`
@@ -53,9 +56,9 @@ so an older Node on the computer still works.
 - **The full-screen street:** `src/components/Crossing.astro` and `src/scripts/crossing.ts`. The timing of the phone
   turning into it is in `src/scripts/hand-over.ts`
 - **The dot that walks on after the street:** `src/scripts/walk.ts`. The evening it walks into is at the start of the
-  check-in story in `src/pages/index.astro`, and `--night` in `src/styles/site.css` sets how long it takes
-- **The check-in messages that arrive as you scroll:** `src/components/Message.astro`, shown beside each step
-  on phones and by `src/components/pieces/Alert.astro` on larger screens, with `src/scripts/arrivals.ts`
+  story in `src/pages/index.astro`, and `--night` in `src/styles/site.css` sets how long it takes
+- **The screens that answer the questions:** `src/components/Answer.astro`, shown below each question on phones and on one phone
+  beside them on larger screens. `src/scripts/arrivals.ts` changes that phone's screen as you scroll
 - **The note that gets encrypted:** `src/scripts/seal.ts` for the page, `src/scripts/sealing.ts` for the encryption.
   It all happens in the browser, and nothing is sent
 - **"1 of 4" and its arrows on phones:** `src/components/Pager.astro` and `src/scripts/scrollers.ts`

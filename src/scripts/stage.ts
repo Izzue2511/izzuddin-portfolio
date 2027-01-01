@@ -14,10 +14,14 @@ const wide = matchMedia('(min-width: 861px)');
 const PUSH = 420;
 /** The first app stays until the page has moved this far. */
 const START = 60;
+/** SoloSimple's screens need less of the way than an app each, but always more than one step of a mouse wheel. */
+const STEP = 125;
+const SHORT = 0.75;
 
 if (stage && street) {
   const inputs = [...stage.querySelectorAll<HTMLInputElement>('.pick input')];
   const apps = inputs.map((input) => input.closest<HTMLElement>('.app')!);
+  const own = apps.filter((app) => app.dataset.app).length;
   const room = stage.querySelector<HTMLElement>('.room')!;
   let current = inputs.findIndex((input) => input.checked);
   let [pushing, changed, waiting, resting] = [0, 0, 0, 0];
@@ -82,7 +86,7 @@ if (stage && street) {
   /** The name the pointer is on. */
   let over: Element | null = null;
 
-  /* By scrolling. Each app gets an equal part of the way, longer than one step of a mouse wheel, so that none is passed over. */
+  /* By scrolling. Each name gets more of the way than one step of a mouse wheel, so that none is passed over. */
   const follow = () => {
     if (!wide.matches) return;
     // The last app has to be open before the phone lies flat.
@@ -93,8 +97,11 @@ if (stage && street) {
       if (Math.abs(scrollY - held) < START) return;
     }
     held = null;
-    const share = Math.min(1, Math.max(0, (scrollY - START) / (end - START)));
-    const next = Math.min(inputs.length - 1, Math.floor(share * inputs.length));
+    const even = (end - START) / inputs.length;
+    const short = Math.min(even, Math.max(STEP, even * SHORT));
+    const long = (end - START - short * own) / (inputs.length - own);
+    const gone = Math.max(0, scrollY - START);
+    const next = Math.min(inputs.length - 1, Math.floor(gone < short * own ? gone / short : own + (gone - short * own) / long));
     // Scrolling fast skips some, so that each one that opens can be seen.
     const early = changed + PUSH * 0.62 - now;
     clearTimeout(waiting);
@@ -140,12 +147,13 @@ if (stage && street) {
     if (event.pointerType !== 'mouse' || (event.clientX === lastX && event.clientY === lastY)) return;
     [lastX, lastY] = [event.clientX, event.clientY];
     const target = event.target as Element;
-    const label = target.closest('.pick');
+    // The app's own name stands for its first screen.
+    const label = target.closest<HTMLLabelElement>('.pick, h2 label');
     if (label !== over) {
       over = label;
       clearTimeout(resting);
       // Wait a moment, so that crossing the list on the way to the phone changes nothing.
-      if (label && scrollY <= street.offsetTop - innerHeight * FLAT) resting = window.setTimeout(() => choose(inputs.indexOf(label.querySelector('input')!)), 110);
+      if (label && scrollY <= street.offsetTop - innerHeight * FLAT) resting = window.setTimeout(() => choose(inputs.indexOf(label.control as HTMLInputElement)), 110);
     }
     if (calm.matches) return;
     // Over the phone it lies flat and comes closer, so that it's easy to use.

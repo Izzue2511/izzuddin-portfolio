@@ -219,9 +219,13 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 }
 /* The street opens over the end of it. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 861px) { .stage { --tail: 148svh; } }
+/* The names are smaller here. Each still needs more of the way than one step of a mouse wheel. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 861px) and (max-width: 1100px) { .stage { --tail: calc(148svh + 120px); } }
 .group, .row, .app { display: contents; }
-/* Six parts of one app take less room than an app each. */
-.group:first-of-type { --row: clamp(76px, 10svh, 156px); --name: clamp(25px, min(2.4vw, 5svh), 64px); }
+/* One app, so one large name, in italics while one of its screens is on the phone. The screens are a short index under it. */
+.group:first-of-type { --row: clamp(46px, 5.8svh, 96px); --name: clamp(20px, min(1.9vw, 3.3svh), 50px); }
+/* Further apart here, or the open one would be scrolled out of the window before the next one opens. */
+@media (min-width: 861px) and (max-width: 1100px) { .group:first-of-type { --row: 64px; } }
 /* One line on each side of the phone */
 .stage > h1 { grid-area: 1 / 1 / auto / -1; display: grid; grid-template-columns: subgrid; padding-top: var(--top); font-size: var(--size); line-height: 0.9; letter-spacing: -0.06em; pointer-events: none; }
 .stage > h1 em { grid-column: 3; }
@@ -232,6 +236,12 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 /* The phone's colour shines behind the words, not over them. */
 .stage > h1, .opening, .group > h2, .about-group, .pick { position: relative; z-index: 1; }
 .group > h2 { margin-top: clamp(44px, 4.4vw, 100px); font-size: clamp(26px, 2.2vw, 56px); line-height: 1.1; letter-spacing: -0.035em; }
+@media (min-width: 861px) {
+  .stage h2 label { --size: clamp(44px, min(5.6vw, 9.6svh), 160px); display: block; width: max-content; height: calc(var(--size) * 1.06); font-size: var(--size); line-height: 1.06; letter-spacing: -0.06em; cursor: pointer; }
+  .group:has([data-app] :checked) h2 label { font: italic 400 calc(var(--size) * 1.14)/0.93 var(--serif); letter-spacing: -0.03em; }
+  [data-app] .brief { grid-area: 1 / 2; color: var(--soft); }
+  .group:has([data-app]) .about-group { margin-top: clamp(14px, 1.3vw, 34px); }
+}
 .about-group { max-width: 32em; margin-block: 6px 16px; color: var(--soft); }
 .pick {
   display: grid;
@@ -299,65 +309,36 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .note .meta { color: inherit; }
 .note a { display: inline-block; padding-block: 2px; }
 
-/* The other apps: three large ones, then icons as on a phone */
 .archive { --gap: clamp(12px, 1.4vw, 36px); --tile: calc((100vw - 2 * var(--gutter) - 2 * var(--gap)) / 3); padding: clamp(72px, 7vw, 160px) var(--gutter); }
-:is(.archive, .heading) h2 { font-size: clamp(44px, 6.4vw, 170px); line-height: 0.94; letter-spacing: -0.055em; }
-.tiles { display: grid; grid-template: auto auto auto auto / repeat(3, minmax(0, 1fr)); column-gap: var(--gap); margin-top: clamp(32px, 3.4vw, 76px); }
-.feature { display: grid; grid-template-rows: subgrid; grid-row: span 4; padding: calc(var(--tile) * 0.065) calc(var(--tile) * 0.07) 0; border-radius: clamp(24px, 2.4vw, 60px); overflow: clip; }
-.feature:nth-child(1) { background: #193f33; color: #d9f28b; }
-.feature:nth-child(2) { background: #ffb25c; color: #193f33; }
-.feature:nth-child(3) { background: #d9f28b; color: #193f33; }
-.feature h3 { font-size: clamp(22px, 1.75vw, 46px); line-height: 1.1; letter-spacing: -0.035em; }
-.claim { margin-top: calc(var(--tile) * 0.06); font-size: 1.15em; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
-.claim b { display: block; margin-bottom: 0.12em; font: italic 400 calc(var(--tile) * 0.235)/0.88 var(--serif); letter-spacing: -0.03em; }
-.feature > div > p { margin-top: 14px; }
-.feature .meta { color: inherit; }
 .archive a { display: inline-block; padding-block: 2px; }
-/* The phone is cut off below. */
-.feature .device { --w: calc(var(--tile) * 0.66); --shine: 58%; display: grid; justify-content: center; height: calc(var(--tile) * 0.98); margin-top: calc(var(--tile) * 0.1); }
-.feature .frame { transform: perspective(1500px) rotateY(-16deg) rotateX(7deg); }
-@media (min-width: 861px) and (hover: hover) { .feature:hover .body { transform: rotateY(16deg) rotateX(-7deg); } }
 
 /* One large home screen, and a phone in front of it for the app that's picked */
-.rest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; grid-template-rows: auto auto auto 1fr; gap: var(--gap); margin-top: calc(var(--gap) + var(--tile) * 0.14); padding: clamp(28px, 3.2vw, 80px); border-radius: clamp(24px, 2.4vw, 60px); background: #26654f linear-gradient(165deg, #26654f, #193f33 45%, #0c221b); color: var(--white); }
+.rest { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto; grid-template-rows: auto auto auto 1fr; gap: clamp(18px, 1.8vw, 46px) var(--gap); margin-top: calc(var(--gap) + var(--tile) * 0.14); padding: clamp(28px, 3.2vw, 80px); border-radius: clamp(24px, 2.4vw, 60px); background: #26654f linear-gradient(165deg, #26654f, #193f33 45%, #0c221b); color: var(--white); }
 .rest :is(ul, li) { display: contents; }
-.intro { grid-column: 1 / 5; max-width: 16em; margin-bottom: 0.3em; font-size: clamp(24px, 2.2vw, 56px); font-weight: 600; line-height: 1.15; letter-spacing: -0.035em; }
+.intro { grid-column: 1 / 7; max-width: 16em; margin-bottom: 0.3em; font-size: clamp(24px, 2.2vw, 56px); font-weight: 600; line-height: 1.15; letter-spacing: -0.035em; }
 .peek { --icon: min(68cqw, 11vw); container-type: inline-size; position: relative; display: grid; justify-items: center; align-content: start; gap: 0.6em; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
 .peek input { position: absolute; opacity: 0; }
-.peek > :is(img, b) { width: var(--icon); height: auto; aspect-ratio: 1; border-radius: 23%; box-shadow: 0 0.4em 1.6em #0005; }
-.peek b { background: var(--tint); color: #121214; font: italic 400 calc(var(--icon) * 0.74)/1.24 var(--serif); }
+.peek img { width: var(--icon); height: auto; aspect-ratio: 1; border-radius: 23%; box-shadow: 0 0.4em 1.6em #0005; }
 .peek span { padding: 0.15em 0.7em; border-radius: 99px; }
 .peek:has(:checked) span { background: var(--white); color: #193f33; }
 .peek:has(:focus-visible) { outline: 3px solid; outline-offset: 6px; }
 /* Everyone's words and phones are in the same place, so nothing moves when another app is picked. */
-.detail { grid-area: 4 / 1 / auto / 5; align-self: end; max-width: 36em; }
-.detail h3 { margin-bottom: 0.25em; font: italic 400 clamp(34px, 3.4vw, 88px)/1 var(--serif); letter-spacing: -0.02em; }
+.detail { grid-area: 4 / 1 / auto / 7; align-self: end; max-width: 36em; }
+.detail h3 { margin-bottom: 0.25em; font: italic 400 clamp(44px, 5.6vw, 150px)/0.95 var(--serif); letter-spacing: -0.03em; }
+.claim { margin-bottom: 0.5em; color: #d9f28b; font-size: 1.2em; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
 .detail .meta { margin-top: 10px; color: #c5d6ce; }
-.rest .device { --w: calc(var(--tile) * 0.7); --shine: 58%; grid-area: 1 / 5 / 5; align-self: center; margin: calc(var(--tile) * -0.22) 0 0 clamp(20px, 3.4vw, 88px); }
+.rest .device { --w: calc(var(--tile) * 0.8); --shine: 58%; grid-area: 1 / 7 / 5; align-self: center; margin: calc(var(--tile) * -0.22) 0 0 clamp(20px, 3.4vw, 88px); }
 .rest .frame { transform: perspective(1500px) rotateY(-14deg) rotateX(4deg); }
 .rest li:not(:has(:checked)) :is(.detail, .device) { visibility: hidden; }
-@media (prefers-reduced-motion: no-preference) {
-  .feature .body { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-}
 @media (min-width: 861px) and (max-width: 1100px) { .rest { font-size: 16px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .peek > :is(img, b) { transition: scale 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
-  .peek:active > :is(img, b) { scale: 0.9; }
+  .peek img { transition: scale 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  .peek:active img { scale: 0.9; }
   .rest li:has(:checked) .body { animation: nudge 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .rest li:has(:checked) .screen > img { animation: bloom 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes nudge { from { transform: rotateY(-24deg) rotateX(6deg); } }
 }
-@media (min-width: 861px) and (hover: hover) { .peek:hover > :is(img, b) { scale: 1.06; } }
-@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
-  /* Each phone lies on its tile and is picked up, like the first one on the page. */
-  @supports (animation-timeline: view()) {
-    .feature { view-timeline: --rise block; }
-    .feature .frame { animation: rise linear both; }
-    /* On its own, because the minifier would fold it into the line above, which browsers reject. */
-    .tiles .feature .frame { animation-timeline: --rise; animation-range: entry 45% cover 52%; }
-    @keyframes rise { from { transform: perspective(1500px) translateY(-6%) rotateX(66deg) rotateZ(-32deg); } }
-  }
-}
+@media (min-width: 861px) and (hover: hover) { .peek:hover img { scale: 1.06; } }
 
 @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
   /* First it lies on the table and is picked up. After that it turns around, and comes back as the next app. */
@@ -402,44 +383,45 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 }
 @media (forced-colors: active) {
   .pick:has(:checked), .peek:has(:checked) span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .peek b, .walker { forced-color-adjust: none; }
-  .walker time { forced-color-adjust: auto; }
+  .pick:has(:checked) .brief { color: inherit; }
+  .walker { forced-color-adjust: none; }
+  .walker b { forced-color-adjust: auto; }
   .write { border: 1px solid; }
 }
 
 /* Skip the work for what's below the screen until it's near. The sizes stand in until then. */
 .story, .wall, .archive, .about, footer { content-visibility: auto; contain-intrinsic-size: auto var(--likely); }
-.story { --likely: calc(860px + 52vw + var(--night, 100svh)); }
-.wall { --likely: calc(240px + 62vw); }
-.archive { --likely: calc(440px + 106vw); }
+.story { --likely: calc(420px + 320svh + var(--night, 100svh)); }
+.wall { --likely: calc(240px + 39vw); }
+.archive { --likely: calc(60px + 61vw); }
 .about { --likely: 1000px; }
 footer { --likely: calc(100svh - 12vw); }
 @media (max-width: 860px) {
-  .story { --likely: calc(2150px + var(--night, 100svh)); }
-  .wall { --likely: 2060px; }
-  .archive { --likely: 1920px; }
+  .story { --likely: calc(5800px + var(--night, 100svh)); }
+  .wall { --likely: 960px; }
+  .archive { --likely: 1380px; }
   .about { --likely: 1440px; }
   footer { --likely: 720px; }
 }
 /* A link to a part of the page needs the real sizes, or it lands in the wrong place. */
 :root:has(:target) :is(.group, .story, .wall, .archive, .about, footer) { content-visibility: visible; }
 
-/* One decision, told in full, at night. The phone beside it receives what each step sends. */
-.story { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 clamp(32px, 5.4vw, 130px); padding: 0 var(--gutter) clamp(88px, 8vw, 180px); background: #0d1f19; color: var(--white); overflow: clip; }
-/* The evening after the street. "You" walks along the top with the only light, until the time to check in has gone by. */
-.night { grid-column: 1 / -1; margin: 0 calc(var(--gutter) * -1) clamp(40px, 5vw, 110px); }
-.evening { --dim: #0d1f19; --you: clamp(34px, min(6vw, 6svh), 68px); display: grid; align-content: center; gap: clamp(64px, 9svh, 110px); min-height: min(100svh, 62vw); padding: clamp(72px, 9svh, 120px) var(--gutter) 24px; background: radial-gradient(circle at var(--x, 50%) var(--y, 0), #33755e, var(--dim) var(--reach, 200vmax)); }
+/* Why SoloSimple exists. Questions in the dark, each lit as it's read, with its answer on the phone. */
+.story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(32px, 5.4vw, 130px); padding: 0 var(--gutter) clamp(88px, 8vw, 180px); background: #0d1f19; color: var(--white); overflow: clip; }
+/* The night after the street. "You" walks along the top, and its light grows with every day of the trip. */
+.night { grid-column: 1 / -1; margin: 0 calc(var(--gutter) * -1) clamp(28px, 3vw, 70px); }
+.evening { --dim: #0d1f19; --you: clamp(34px, min(6vw, 6svh), 68px); display: grid; align-content: center; gap: clamp(64px, 9svh, 110px); min-height: min(100svh, 62vw); padding: clamp(72px, 9svh, 120px) var(--gutter) 24px; background: linear-gradient(#0d1f1900 60%, var(--dim)), radial-gradient(circle at var(--x, 50%) var(--y, 0), #33755e, var(--dim) var(--reach, 200vmax)); }
 .story h2 { font-size: min(15.2vw, 25svh); line-height: 0.9; letter-spacing: -0.06em; }
 .story h2 span { display: block; width: max-content; }
-@media (min-width: 861px) { .story h2 br { display: none; } }
-.path { position: relative; height: 0; margin-right: calc(var(--you) / 2); border-top: 3px dashed #ffffff6b; font-size: clamp(14px, 1.1vw, 21px); font-variant-numeric: tabular-nums; }
+.path { position: relative; height: 0; margin-right: calc(var(--you) / 2); border-top: 3px dashed #ffffff6b; font-size: clamp(14px, 1.1vw, 21px); }
+/* Where each city begins: days 1, 5 and 9 of 11 */
 .path span { position: absolute; top: calc(var(--you) / 2 + 6px); left: 0; color: #b3c6bd; }
-.path span:nth-child(3) { left: 50%; }
-.path span:nth-child(4) { left: 100%; }
+.path span:nth-child(3) { left: 40%; }
+.path span:nth-child(4) { left: 80%; }
 .path span + span { translate: -50%; }
-/* An empty place at the end, where the visitor should have said they're safe. */
-.path i { position: absolute; top: -1.5px; left: 100%; width: var(--you); aspect-ratio: 1; border: 2px dashed #ffffff80; border-radius: 50%; background: var(--dim); translate: -50% -50%; }
-.path b { position: absolute; right: calc(var(--you) * 0.5 + 14px); bottom: 0.6em; color: #ffb25c; font-size: 1.3em; font-weight: 600; white-space: nowrap; }
+.path i { position: absolute; top: -1.5px; left: 100%; width: var(--you); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #193f33; font-style: normal; font-weight: 600; translate: -50% -50%; }
+.path i::before { content: 'You'; }
+.path b { position: absolute; right: calc(var(--you) * 0.75 + 16px); bottom: 0.25em; color: #d9f28b; font: italic 400 clamp(34px, 3.9vw, 100px)/1 var(--serif); letter-spacing: -0.02em; white-space: nowrap; }
 .walker { display: none; }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .story { --night: 240svh; }
@@ -447,42 +429,48 @@ footer { --likely: calc(100svh - 12vw); }
   .evening { position: sticky; top: 0; min-height: 100svh; }
   /* Lit by the dot, and still readable without it. */
   .story h2 { background: radial-gradient(circle at var(--x, 50%) var(--y, 0), #fff calc(var(--reach, 200vmax) * 0.45), #668277 calc(var(--reach, 200vmax) * 0.95)) text; color: transparent; }
-  .path b { opacity: 0; transition: opacity 0.4s; }
-  .missed .path b { opacity: 1; }
-  .walker:not([hidden]) { position: fixed; z-index: 2; top: 0; left: 0; display: block; width: 2.8em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.3em #193f33, 0 0.3em 1.4em 0.3em #0006; color: #193f33; font-weight: 600; line-height: 2.8em; text-align: center; visibility: hidden; pointer-events: none; }
+  .path i { border: 2px dashed #ffffff80; background: var(--dim); }
+  .path i::before { content: none; }
+  .path b { opacity: 0; translate: 0 0.3em; transition: opacity 0.4s, translate 0.55s cubic-bezier(0.2, 1.3, 0.35, 1); }
+  .there .path b { opacity: 1; translate: 0; }
+  .walker:not([hidden]) { position: fixed; z-index: 2; top: 0; left: 0; display: block; width: 2.8em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.3em #193f33; color: #193f33; font-weight: 600; line-height: 2.8em; text-align: center; visibility: hidden; pointer-events: none; }
   .walker.seen { visibility: visible; }
-  .walker time { position: absolute; bottom: 100%; left: 50%; padding-bottom: 0.5em; color: var(--white); font-size: 1.15em; line-height: 1; font-variant-numeric: tabular-nums; translate: -50%; }
-  .walker:is(.out, .aside, .home) time { visibility: hidden; }
-  .walker.out { background: #16332a; box-shadow: 0 0 0 0.15em #668277; color: #9db3aa; transition: background-color 0.5s, color 0.5s; }
+  .walker b { position: absolute; bottom: 100%; left: 50%; padding-bottom: 0.5em; color: var(--white); font-size: 1.15em; font-weight: 600; line-height: 1; white-space: nowrap; translate: -50%; }
+  .walker:is(.aside, .home) b { visibility: hidden; }
   .walker.aside { color: transparent; }
   :root:has(.named) .walker.home { visibility: hidden; }
+  .step h3 { transition: color 0.4s; }
+  .waiting h3 { color: #668277; }
+  .told .answer { transition: translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 }
 .story .large, .step > p { font-size: 1.45em; line-height: 1.36; letter-spacing: -0.015em; }
 .story .large { max-width: 30em; margin-block: 30px clamp(36px, 4vw, 90px); }
 .story ol { margin: 0; padding: 0; list-style: none; }
-.step { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; gap: 14px 24px; padding-block: 30px; border-top: 1px solid #ffffff33; }
-.step h3 { font-size: clamp(42px, 5.4vw, 150px); line-height: 0.95; letter-spacing: -0.055em; }
-.step:first-child h3 { text-decoration: line-through; text-decoration-thickness: 0.05em; }
-.step > p { grid-column: 1 / -1; max-width: 27em; color: #c5d6ce; }
-.outcome { padding: 4px 14px; border: 1px solid; border-radius: 99px; font-weight: 600; }
-.bubble { display: none; }
+.step { display: grid; align-content: center; gap: 18px; padding-block: 34px; border-top: 1px solid #ffffff33; }
+.step h3 { font-size: clamp(42px, 5.4vw, 150px); line-height: 0.95; letter-spacing: -0.055em; text-wrap: balance; }
+.step > p { max-width: 27em; color: #c5d6ce; }
 .story .aside { max-width: 44em; padding-top: 24px; border-top: 1px solid #ffffff33; color: #b3c6bd; }
-.story figure { margin: 0; }
-/* Larger than the window is high. Everything that arrives is in its upper part. */
-.story .device { --w: min(34vw, (100svh - 60px) * 0.55); position: sticky; top: 56px; }
-@media (min-width: 861px) and (prefers-reduced-motion: no-preference) { .step { min-height: 33svh; } }
+.told { display: none; }
+@media (min-width: 861px) and (scripting: enabled) {
+  .story { grid-template-columns: minmax(0, 1fr) auto; }
+  .told { display: block; }
+  /* Larger than the window is high. What matters is in the upper part. */
+  .story .device { --w: min(34vw, (100svh - 60px) * 0.55); position: sticky; top: 56px; height: calc(100svh - 56px); }
+  /* Each one comes up over the one before. */
+  .told .waiting { translate: 0 101%; }
+  .step { min-height: 38svh; }
+  .step:last-child { min-height: 54svh; align-content: start; }
+  .story .step .answer { position: absolute; width: 1px; height: 1px; padding: 0; overflow: clip; clip-path: inset(50%); }
+}
 
-/* A wall of tiles, edge to edge, in SoloSimple's own green */
-.wall { --lime: #d9f28b; --green: #193f33; --tile: light-dark(var(--lime), var(--green)); --on: light-dark(var(--green), var(--lime)); display: grid; grid-template-columns: repeat(12, 1fr); gap: 1px; background: color-mix(in srgb, var(--on) 40%, var(--tile)); color: var(--on); }
-.tile { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(24px, 2.4vw, 60px); padding: clamp(24px, 2.4vw, 60px); background: var(--tile); }
+/* Edge to edge, in SoloSimple's own green: what the visitor writes, and beside it what the server would keep */
+.wall { --lime: #d9f28b; --green: #193f33; --tile: light-dark(var(--lime), var(--green)); --on: light-dark(var(--green), var(--lime)); display: grid; grid-template-columns: 5fr 7fr; background: var(--tile); color: var(--on); }
+.tile { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(32px, 4.4vw, 110px); padding: clamp(48px, 5.6vw, 140px) clamp(24px, 3.6vw, 90px); }
 .tile p { max-width: 28em; }
-.tile h3 { font-size: clamp(28px, 2.7vw, 72px); line-height: 1.02; letter-spacing: -0.045em; }
-/* Tiles at the sides line up with the rest of the page. */
-.heading, .languages { padding-left: var(--gutter); }
-.keys, .signal { padding-right: var(--gutter); }
-.heading { grid-column: span 5; }
+:is(.archive, .heading) h2, .tile h3 { font-size: clamp(44px, 6.4vw, 170px); line-height: 0.94; letter-spacing: -0.055em; text-wrap: balance; }
+/* The sides line up with the rest of the page. */
+.heading { padding-left: var(--gutter); }
 .heading > p { margin-bottom: auto; }
-/* What the visitor writes, and beside it what the server would keep */
 .write-note label { font-weight: 600; }
 :is(.write-note, .naming) input { width: 100%; padding: 6px 0; border: 0; border-bottom: 2px solid; border-radius: 0; background: none; color: inherit; }
 :is(.write-note, .naming) input:focus-visible { outline: 0; border-bottom-width: 5px; padding-bottom: 3px; }
@@ -490,40 +478,9 @@ footer { --likely: calc(100svh - 12vw); }
 .write-note p { margin-top: 14px; }
 .code, .bytes { font-family: ui-monospace, 'Cascadia Mono', Consolas, 'Roboto Mono', monospace; }
 .code { white-space: nowrap; }
-.keys, .languages { background: var(--on); color: var(--tile); }
-.keys { grid-column: span 7; }
+.keys { padding-right: var(--gutter); background: var(--on); color: var(--tile); }
 .tile .bytes { max-width: none; text-wrap: wrap; min-height: 7.2em; margin-top: 10px; font-size: clamp(18px, 2.15vw, 58px); line-height: 1.2; }
 .keys > p { max-width: 40em; }
-.languages { grid-column: span 4; }
-.says { display: grid; gap: 0.3em; font-size: clamp(24px, 2.5vw, 66px); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
-.says p { justify-self: start; padding: 0.42em 0.62em 0.5em; border-radius: 0.8em 0.8em 0.8em 0.14em; background: var(--tile); color: var(--on); }
-.says p + p { justify-self: end; border-radius: 0.8em 0.8em 0.14em; background: #ffb25c; color: #193f33; }
-/* One dot for each test: fifty across, thirty down. The large one takes the place of a few. */
-.tests { grid-column: span 5; }
-.dots { --dot: calc(100cqw / 50); position: relative; aspect-ratio: 50 / 30; background: radial-gradient(closest-side, var(--on) 62%, transparent 72%) 0 0 / 2% calc(100% / 30); }
-.tests > div { container-type: inline-size; }
-.dots i { position: absolute; top: calc(var(--dot) * 9); left: calc(var(--dot) * 33); width: calc(var(--dot) * 5); height: calc(var(--dot) * 5); background: radial-gradient(closest-side, #ff7a2f 86%, var(--tile) 89%); }
-/* The signal goes, one bar after the other. */
-.signal { grid-column: span 3; background: #ffb25c; color: #193f33; }
-.bars { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: 6%; aspect-ratio: 1.12; }
-.bars i { height: calc(25% * var(--bar)); border: clamp(3px, 0.28vw, 7px) solid; border-radius: clamp(8px, 0.9vw, 24px); }
-.bars i:nth-child(1) { --bar: 1; }
-.bars i:nth-child(2) { --bar: 2; }
-.bars i:nth-child(3) { --bar: 3; }
-.bars i:nth-child(4) { --bar: 4; }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .wall { view-timeline: --wall block; }
-    .bars { view-timeline: --bars block; }
-    .bars i { animation: lose linear both; }
-    /* On their own, because the minifier would fold them into the line above, which browsers reject. */
-    .signal .bars i { animation-timeline: --bars; animation-range: cover calc(64% - 9% * var(--bar)) cover calc(67% - 9% * var(--bar)); }
-    @keyframes lose { from { background: currentColor; } to { background: transparent; } }
-    .dots { animation: count linear both; }
-    .tests .dots { animation-timeline: view(); animation-range: cover 8% cover 46%; }
-    @keyframes count { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 0); } }
-  }
-}
 
 /* The room goes on where the photo ends, so the portrait has no edge. */
 .about { position: relative; display: grid; align-items: center; min-height: min(100svh, 62vw); padding: clamp(72px, 6vw, 130px) var(--gutter); background: #0e2b23 linear-gradient(#0c221b, #0e2b23 50%, #0f2e26); color: var(--white); overflow: clip; }
@@ -596,9 +553,9 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .peek { --icon: 62px; font-size: clamp(12px, 3.6vw, 14px); }
   .peek span { margin-inline: -6px; padding-inline: 6px; }
   /* Under the icons: the phone, so that it's in view when one is tapped, then the words. */
-  .rest .device { --w: min(236px, 62vw); grid-area: 4 / 1 / auto / -1; justify-self: center; margin: 12px 0 0; }
+  .rest .device { --w: min(236px, 62vw); grid-area: 5 / 1 / auto / -1; justify-self: center; margin: 12px 0 0; }
   .rest .frame { transform: none; }
-  .detail { grid-area: 5 / 1 / auto / -1; align-self: start; margin: 8px 4px 0; }
+  .detail { grid-area: 6 / 1 / auto / -1; align-self: start; margin: 8px 4px 0; }
   .row, .about-group { grid-column: 1 / -1; }
   .group + .group { content-visibility: auto; contain-intrinsic-size: auto 960px; }
   .group > h2, .archive h2 { margin: 0 0 0 var(--gutter); font-size: clamp(25px, 8.6vw, 60px); line-height: 1; letter-spacing: -0.05em; }
@@ -608,13 +565,6 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .pager button { width: 44px; height: 44px; padding: 0; border: 1px solid; border-radius: 50%; background: none; color: inherit; font: inherit; font-size: 20px; cursor: pointer; }
   .pager button:disabled { opacity: 0.35; cursor: default; }
   .row { display: flex; align-items: stretch; gap: 12px; padding: 4px var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); }
-  .tiles { --tile: min(80vw, 350px); margin-top: 0; }
-  .feature { flex: none; display: flex; flex-direction: column; width: var(--tile); padding: 24px 22px 0; border-radius: 34px; scroll-snap-align: start; }
-  .feature p { font-size: 16px; }
-  .feature .claim { font-size: 18px; }
-  /* The phones start on one line, whatever the words above them need. */
-  .feature .device { margin-top: auto; padding-top: 26px; height: calc(var(--tile) * 1.06); flex: none; }
-  .feature .frame { transform: none; perspective: 900px; }
   .app { position: relative; flex: none; display: flex; flex-direction: column; width: min(80vw, 350px); padding: 26px 0 24px; border-radius: 34px; background: color-mix(in oklab, var(--tint) var(--glow), var(--page)); scroll-snap-align: start; }
   /* The free place is at the end of the page as well. */
   .pick, .room, .last { display: none; }
@@ -631,24 +581,15 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .note { justify-content: flex-start; justify-self: auto; padding: 22px 22px 0; pointer-events: auto; }
   .note h3 { font-size: 26px; }
   .note p { font-size: 16px; }
-  .result b { display: block; font-size: 72px; }
+  .work .result b { display: block; font-size: 72px; }
 
-  .wall > * { grid-column: 1 / -1 !important; }
-  .tile { padding-inline: var(--gutter) !important; }
-  .tile { gap: 22px; padding-block: 34px; }
-  .tile h3 { font-size: 8.6vw; }
+  .wall { grid-template-columns: minmax(0, 1fr); }
+  .tile { gap: 28px; padding: 48px var(--gutter); }
   .tile .bytes { min-height: 8.4em; font-size: clamp(15px, 4.7vw, 24px); }
-  .says { font-size: 7vw; }
-  .bars { width: 62%; }
 
-  /* Beside each step, instead of on a phone further down */
-  .story { grid-template-columns: minmax(0, 1fr); }
-  .story h2 { font-size: min(25.4vw, 11.6svh); }
-  .story figure { display: none; }
-  .step { padding-block: 34px 26px; }
-  .step h3 { grid-column: 1 / -1; font-size: 12vw; }
-  .outcome { justify-self: start; }
-  .bubble { display: block; grid-column: 1 / -1; margin-top: 6px; font-size: 15px; }
+  .story h2 { font-size: min(26vw, 17svh); }
+  .step h3 { font-size: 12vw; }
+  .step > p { font-size: 1.25em; }
 
   .about { padding: 0 var(--gutter) 72px; }
   .about img { position: static; width: calc(100% + 2 * var(--gutter)); max-width: none; height: auto; margin-inline: calc(var(--gutter) * -1); aspect-ratio: 1; mask-image: linear-gradient(#000 62%, transparent); }
@@ -672,8 +613,8 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
 }
 @media (min-width: 861px) or (scripting: none) { .pager { display: none; } }
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
-  .bubble { transition: opacity 0.3s, translate 0.55s cubic-bezier(0.2, 1.3, 0.35, 1), scale 0.55s cubic-bezier(0.2, 1.3, 0.35, 1); }
-  .waiting > .bubble { opacity: 0; translate: 0 24px; scale: 0.92; }
+  .step .answer { margin-top: 10px; transition: opacity 0.3s, translate 0.55s cubic-bezier(0.2, 1.3, 0.35, 1), scale 0.55s cubic-bezier(0.2, 1.3, 0.35, 1); }
+  .waiting .answer { opacity: 0; translate: 0 24px; scale: 0.94; }
 }
 @media (max-width: 480px) {
   nav a:first-child { display: none; } /* The apps are the first thing on the page. */
@@ -684,9 +625,9 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
   /* Each phone turns to face the reader as it's swiped into place. */
   @supports (animation-timeline: view()) {
-    :is(.app, .feature) .body { animation: face linear both; }
+    .app .body { animation: face linear both; }
     /* On its own, because the minifier would fold it into the line above, which browsers reject. */
-    .row :is(.app, .feature) .body { animation-timeline: view(inline); }
+    .row .app .body { animation-timeline: view(inline); }
     @keyframes face {
       from { transform: rotateY(-46deg); }
       46%, 56% { transform: none; }
