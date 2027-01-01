@@ -22,9 +22,9 @@ export interface Piece {
   text: string;
   /** What to try. */
   hint: string;
-  /** The hint once they have tried it. */
+  /** The hint while it shows the other state, by the visitor or by the demo. It can't say that anyone has tapped. */
   again?: string;
-  /** The colour behind the phone. */
+  /** The colour that fills the window while it's open. */
   tint: string;
 }
 
@@ -36,7 +36,7 @@ export const pieces: Piece[] = [
     brief: 'Your next step',
     text: 'It opens on the one thing to do next. The weather, the prayer times and the guides follow the day of the trip.',
     hint: 'Tap the date to jump to day 9.',
-    again: 'Tap the date again to go back.',
+    again: 'Tap the date to go back.',
     tint: '#e6b04c',
   },
   {

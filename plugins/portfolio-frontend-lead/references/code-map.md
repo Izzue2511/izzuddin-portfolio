@@ -8,6 +8,7 @@ Read the files each time. Do not rely on a remembered copy.
 | Pages | `src/pages/` |
 | Shared head and page shell | `src/layouts/Page.astro` |
 | The phone, how scrolling picks an app and how it opens | `src/components/Device.astro`, `src/scripts/stage.ts` |
+| Dragging, turning over and throwing that phone with a mouse | `src/scripts/grab.ts`, used by `stage.ts` |
 | The phone beside the list turning into the street | `src/scripts/hand-over.ts`, used by `stage.ts` and `crossing.ts` |
 | SoloSimple's six working screens (`SoloHome`, `Trip`, `Checklist`, `Health`, `Around`, `Halal`) | `src/components/pieces/`, `src/scripts/pieces.ts` |
 | What those screens show: the example trip, and the metro and bus lines | `src/data/trip.ts`, `src/data/rides.ts` |

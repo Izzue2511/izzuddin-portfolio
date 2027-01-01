@@ -4,13 +4,13 @@ Portfolio website of Mohamad Izzuddin, mobile app developer. One static page, bu
 [Astro](https://astro.build). The idea: "Pick an app. Pick it up." One phone holds the apps,
 and SoloSimple's six main features work on its screen: home, trip planning, the pre-trip checklist,
 health preparation, getting around by metro and bus, and halal places and mosques. On larger screens, scrolling through the list opens
-its ten places in order. After the last one, the same phone opens a street, grows until it fills the whole screen, and scrolling
+its ten places in order, and each fills the window with its own colour. The phone can also be dragged with a mouse, turned over, and thrown to get the next app. After the last one, the same phone opens a street, grows until it fills the whole screen, and scrolling
 walks the visitor across. The last free place on the phone is for the
 visitor's app, and at the end they can name it. In "Under the glass", visitors can write a note and see it encrypted the way SoloSimple
 encrypts a trip. The white dot that crossed the street walks on into the story of why
 SoloSimple exists, told as three questions of somebody about to travel alone, and ends in the free place at the bottom. The other eleven apps
 are further down, under "More apps": a home screen of icons, with one phone that shows the app you pick. The page takes
-30 KB of JavaScript (12 KB compressed) and no library. Apps can be picked and
+32 KB of JavaScript (13 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
 
 ## Run it
@@ -43,13 +43,13 @@ so an older Node on the computer still works.
   was recoloured to the section's dark green in `src/styles/site.css`, so change both together
 - **Work apps, jobs and education:** `src/data/work.ts`. Give an app `lightTop: true` when the top of its
   screenshot is light, so that the clock drawn over it is dark. `lead: true` puts it in the main list. The others
-  go under "More apps", as icons beside a phone that shows the one that's picked. Apps with a `figure`, a number or a few words,
-  come first there. `url` links an app to Google Play, and a student project to its Figma file. The number of icons is written out in `src/pages/index.astro` ("Eleven more"), so change it when you add or remove an app
+  go under "More apps", as icons beside a phone that shows the one that's picked. Work apps come first there, those with the most downloads at the front. Student projects with a `figure`, a number or a few words,
+  come before the others. `url` links an app to Google Play, and a student project to its Figma file. The number of icons is written out in `src/pages/index.astro` ("Eleven more"), so change it when you add or remove an app
 - **App icons on the last home screen and under "More apps":** `src/assets/icons/`, 200 × 200. Those of MechanicPro,
   Street Food, XP Fit and Sleepy were drawn for this page from the apps' screens. Replace them if the real ones turn up
 - **Everything else on the page:** `src/pages/index.astro`
 - **The phone:** `src/components/Device.astro`. How scrolling picks an app, and how the
-  phone turns and opens it, is in `src/scripts/stage.ts`
+  phone turns and opens it, is in `src/scripts/stage.ts`. Dragging and throwing it is in `src/scripts/grab.ts`
 - **A note on where a figure comes from, or what a screen shows:** `source` in `src/data/work.ts`. Only the apps in
   the main list show it
 - **The full-screen street:** `src/components/Crossing.astro` and `src/scripts/crossing.ts`. The timing of the phone

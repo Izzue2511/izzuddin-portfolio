@@ -10,18 +10,20 @@ const widths = new ResizeObserver((entries) => {
 });
 for (const row of document.querySelectorAll('.row')) widths.observe(row);
 
-/** On small screens each row says how much more there is, and can be moved without swiping. */
+/** On small screens each row says how much more there is, and can be moved without swiping. Its part of the page takes the colour of the app in view. */
 for (const pager of document.querySelectorAll<HTMLElement>('.pager')) {
   const row = pager.nextElementSibling as HTMLElement;
   const cards = [...row.children] as HTMLElement[];
   const count = pager.querySelector('p')!;
   const [back, on] = pager.querySelectorAll('button');
+  const ground = row.closest<HTMLElement>('.work, .stage')!;
   let current = 0;
 
   const show = () => {
     count.textContent = `${current + 1} of ${cards.length}`;
     back.disabled = current === 0;
     on.disabled = current === cards.length - 1;
+    ground.style.setProperty('--now', cards[current].style.getPropertyValue('--tint'));
   };
   const move = (by: number) => {
     const card = cards[Math.min(cards.length - 1, Math.max(0, current + by))];

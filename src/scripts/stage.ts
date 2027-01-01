@@ -1,7 +1,8 @@
 /**
  * Picks the app on the phone. Scrolling goes down the list, and a pointer resting on a name, a click or the arrow
- * keys pick one directly. The phone also turns to face the pointer.
+ * keys pick one directly. Each app fills the window with its colour. The phone also turns to face the pointer.
  */
+import { grab } from './grab';
 import { FLAT, joined } from './hand-over';
 
 const stage = document.querySelector<HTMLElement>('.stage');
@@ -31,23 +32,32 @@ if (stage && street) {
     stage.querySelector('.leaving')?.classList.remove('leaving');
   };
 
-  /** Opens an app. Picked by hand, the phone turns all the way around. While scrolling, its screen is pushed on. */
-  const show = (next: number, scrolled = false) => {
+  /** The new colour spreads out from the phone, or comes in with the screen that's pushed on. */
+  const paint = (next: number, scrolled: boolean, way: number) => {
+    const before = room.style.getPropertyValue('--tint');
+    room.style.setProperty('--was', before);
+    room.style.setProperty('--tint', apps[next].style.getPropertyValue('--tint'));
+    if (calm.matches || !wide.matches) return;
+    room.animate(
+      { clipPath: scrolled ? [way > 0 ? 'inset(100% 0 0)' : 'inset(0 0 100%)', 'inset(0)'] : ['circle(0)', 'circle(120vmax)'] },
+      { duration: scrolled ? PUSH : 800, easing: scrolled ? 'cubic-bezier(0.2, 0.8, 0.2, 1)' : 'cubic-bezier(0.45, 0.05, 0.3, 1)', pseudoElement: '::before' },
+    );
+  };
+
+  /**
+   * Opens an app. Picked by hand, the phone turns all the way around. While scrolling, its screen is pushed on. Thrown,
+   * it's already turning.
+   */
+  const show = (next: number, how: 'turning' | 'sliding' | 'thrown', way = next > current ? 1 : -1) => {
     if (next === current) return;
     settle();
-    stage.style.setProperty('--way', next > current ? '1' : '-1');
-    stage.classList.toggle('turning', !scrolled);
-    stage.classList.toggle('sliding', scrolled);
+    const scrolled = how === 'sliding';
+    stage.style.setProperty('--way', `${way}`);
+    for (const name of ['turning', 'sliding', 'thrown']) stage.classList.toggle(name, name === how);
+    paint(next, scrolled, way);
     if (scrolled && !calm.matches) {
       apps[current].classList.add('leaving');
       pushing = window.setTimeout(settle, PUSH);
-    }
-    room.style.setProperty('--was', room.style.getPropertyValue('--tint'));
-    room.style.setProperty('--tint', apps[next].style.getPropertyValue('--tint'));
-    if (!calm.matches) {
-      const timing = { duration: 600, easing: 'ease' };
-      room.animate({ opacity: [0, 1] }, { ...timing, pseudoElement: '::before' });
-      room.animate({ opacity: [1, 0] }, { ...timing, pseudoElement: '::after' });
     }
     inputs[next].checked = true;
     current = next;
@@ -57,8 +67,8 @@ if (stage && street) {
   /* By hand. What's picked stays until the page has clearly moved on. */
   let held: number | null = null;
   let following = 0;
-  const choose = (next: number) => {
-    show(next);
+  const choose = (next: number, how: 'turning' | 'thrown' = 'turning', way?: number) => {
+    show(next, how, way);
     held = scrollY;
     // The arrow keys may scroll the page to the name they reach.
     following = inputs[next].matches(':focus-visible') ? performance.now() + 700 : 0;
@@ -106,7 +116,7 @@ if (stage && street) {
     const early = changed + PUSH * 0.62 - now;
     clearTimeout(waiting);
     if (early > 0 && scrollY < end) waiting = window.setTimeout(follow, early);
-    else show(next, true);
+    else show(next, 'sliding');
   };
 
   let ready = false;
@@ -139,12 +149,22 @@ if (stage && street) {
   // Coming back to the page, the browser may bring back the app that was picked.
   addEventListener('pageshow', () => {
     current = inputs.findIndex((input) => input.checked);
+    room.style.setProperty('--tint', apps[current].style.getPropertyValue('--tint'));
     follow();
+  });
+
+  /** Until the phone lies flat for the street. */
+  const free = () => wide.matches && scrollY <= street.offsetTop - innerHeight * FLAT;
+  grab(stage, {
+    frame: () => apps[current].querySelector<HTMLElement>('.frame')!,
+    next: (way) => choose((current + 1) % inputs.length, 'thrown', way),
+    free,
   });
 
   let [lastX, lastY] = [-1, -1];
   stage.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse' || (event.clientX === lastX && event.clientY === lastY)) return;
+    if (stage.classList.contains('in-hand')) return;
     [lastX, lastY] = [event.clientX, event.clientY];
     const target = event.target as Element;
     // The app's own name stands for its first screen.
@@ -153,7 +173,7 @@ if (stage && street) {
       over = label;
       clearTimeout(resting);
       // Wait a moment, so that crossing the list on the way to the phone changes nothing.
-      if (label && scrollY <= street.offsetTop - innerHeight * FLAT) resting = window.setTimeout(() => choose(inputs.indexOf(label.control as HTMLInputElement)), 110);
+      if (label && free()) resting = window.setTimeout(() => choose(inputs.indexOf(label.control as HTMLInputElement)), 110);
     }
     if (calm.matches) return;
     // Over the phone it lies flat and comes closer, so that it's easy to use.

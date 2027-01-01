@@ -22,9 +22,10 @@ import { makeKey, seal } from '../scripts/sealing';
 /** The phone stays with the apps to try, the strongest from work and the visitor's. The rest are further down. */
 const lead = workApps.filter((app) => app.lead);
 const student = projects.map((project) => ({ ...project, meta: `Student work. ${project.stack}` }));
-/** The ones with a result come first. */
-const others = [...student, ...workApps.filter((app) => !app.lead).map((app) => ({ ...app, meta: app.employer }))];
-const more = [...others.filter((app) => app.figure), ...others.filter((app) => !app.figure)];
+const count = (app: { downloads?: string }) => Number.parseInt((app.downloads ?? '0').replace(/\D/g, ''));
+const shipped = workApps.filter((app) => !app.lead).sort((a, b) => count(b) - count(a) || Number(!!b.figure) - Number(!!a.figure)).map((app) => ({ ...app, meta: app.employer }));
+/** What people use comes first, the most downloaded of it at the front. Then student work, the prize first. */
+const more = [...shipped, ...student.filter((app) => app.figure), ...student.filter((app) => !app.figure)];
 /** What the server would keep of the example. Always the same, so that the page is too. */
 const sealed = await seal(example.note, await makeKey(example.code), Uint8Array.from({ length: 12 }, (_, i) => i * 19 + 40));
 
@@ -63,13 +64,13 @@ const structuredData = {
   </header>
 
   <main>
-    <div class="stage" id="apps">
+    <div class="stage" id="apps" style={`--now: ${pieces[0].tint}`}>
       <div class="room" style={`--tint: ${pieces[0].tint}`} aria-hidden="true"></div>
       <h1><span>Pick&nbsp;an app.</span> <em>Pick it&nbsp;up.</em></h1>
       <div class="opening">
         <p>
           I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. This phone holds my apps, and parts of
-          them really work.
+          them really work.<span class="throw"> Drag it, turn it over, or throw it to get the next one.</span>
         </p>
       </div>
 
@@ -109,7 +110,7 @@ const structuredData = {
         </div>
       </section>
 
-      <section class="group work" aria-labelledby="work">
+      <section class="group work" aria-labelledby="work" style={`--now: ${lead[0].tint}`}>
         <h2 id="work">At work</h2>
         <p class="about-group">ZETRIX today, and Xeersoft before that, where I built apps for Malaysian shops and offices. <a href="#more">See the others</a></p>
         <Pager count={lead.length} of="Apps from work" />
@@ -182,7 +183,7 @@ const structuredData = {
             <i></i><span>Hanoi</span><span>Hoi An</span><span>Saigon</span>
             <b>Yes, I can.</b>
           </div>
-          <h2 id="story"><span>Can I</span> <span>do this</span> <span>alone?</span></h2>
+          <h2 id="story">Can I <br class="narrow" />do <br class="broad" />this <br class="narrow" />alone?</h2>
         </div>
       </div>
       <div>

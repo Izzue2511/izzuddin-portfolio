@@ -22,12 +22,10 @@ if (start) {
       'aria-label',
       during ? 'Saigon, Tuesday 22 December. Go back to before the trip' : 'Hanoi, Friday 20 November. Go to day 9 of the trip',
     );
+    // The words beside the phone always say what a tap does from here.
+    hint.textContent = during ? again : first;
   };
-  // Only a tap of the visitor's own changes the words beside the phone: the demo hasn't been tapped by anyone.
-  date.addEventListener('click', () => {
-    change();
-    hint.textContent = start.dataset.day === 'during' ? again : first;
-  });
+  date.addEventListener('click', change);
 
   // The first screen shows once what it does. Anything the visitor does stops it.
   if (!still.matches && scrollY === 0) {
