@@ -5,11 +5,12 @@
  */
 
 const quiet = matchMedia('(prefers-reduced-motion: reduce)');
-/** Wide enough for the dot to walk beside the words. */
-const roomy = matchMedia('(min-width: 861px)');
+/** Enough room at the side of the page for the dot and the word in it. */
+const roomy = matchMedia('(min-width: 1101px)');
 
-/** How wide the dot is beside the page, in pixels. */
-const ASIDE = 22;
+/** How much of the space beside the page the dot takes, and the most, in pixels. */
+const ASIDE = 0.7;
+const WIDEST = 46;
 /** How much of the free place it takes when it arrives there. */
 const HOME = 0.56;
 /** How much of the way is over when the trip is. The rest gives time to read the answer. */
@@ -84,24 +85,27 @@ if (walker && street && you && pavement && night && safe && footer) {
     const end = footer.getBoundingClientRect();
     const left = end.bottom - innerHeight;
     const near = clamp(1 - left / (innerHeight * 0.45));
+    walker.classList.add('aside');
     walker.classList.toggle('home', near > 0);
     // Next to the field for a note it would look like something to pick.
     const beside = field?.getBoundingClientRect();
-    if (!near && beside && Math.abs(innerHeight - beside.top - beside.bottom) < beside.height + 80) return false;
+    if (!near && beside && Math.abs(innerHeight - beside.top - beside.bottom) < beside.height + 110) return false;
     if (!roomy.matches) {
       if (!near) return false;
       put(x, y, place.width * HOME * ease(near));
-      walker.classList.toggle('aside', near < 0.4);
+      footer.classList.toggle('met', near > 0.15);
       return true;
     }
     const over = end.top + parseFloat(getComputedStyle(footer).paddingTop) / 2;
     const down = ease(clamp((near - 0.55) / 0.4));
+    const beyond = parseFloat(getComputedStyle(footer).paddingLeft);
     put(
-      mix(parseFloat(getComputedStyle(footer).paddingLeft) / 2, x, ease(clamp((near - 0.12) / 0.5))),
+      mix(beyond / 2, x, ease(clamp((near - 0.12) / 0.5))),
       mix(mix(innerHeight / 2, over, ease(clamp(near / 0.2))), y, down),
-      mix(ASIDE, place.width * HOME, down),
+      mix(Math.min(WIDEST, beyond * ASIDE), place.width * HOME, down),
     );
-    walker.classList.toggle('aside', down < 0.3);
+    // The plus in the free place makes way, or it would stick out behind the dot.
+    footer.classList.toggle('met', down > 0);
     return true;
   };
 

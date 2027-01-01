@@ -68,17 +68,17 @@ const structuredData = {
       <div class="room" style={`--tint: ${pieces[0].tint}`} aria-hidden="true"></div>
       <h1><span>Pick&nbsp;an app.</span> <em>Pick it&nbsp;up.</em></h1>
       <div class="opening">
+        <p class="me">I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}.</p>
         <p>
-          I’m Izzuddin, a Flutter and Kotlin developer in {profile.location}. This phone holds my apps, and parts of
-          them really work.<span class="throw"> Drag it, turn it over, or throw it to get the next one.</span>
+          This phone holds my apps, and parts of them really work.<span class="throw"> Throw it to get the next one.</span>
         </p>
       </div>
 
       <section class="group" aria-labelledby="solosimple">
         <h2 id="solosimple"><label for={`pick-${pieces[0].piece}`}>SoloSimple</label></h2>
         <p class="about-group">
-          My own app, to give people the confidence to travel solo, especially the first time. I designed and built the
-          app, its API and its content system. It starts with Vietnam, and it’s now in Android beta.
+          My own app, to give people the confidence to travel solo, especially the first time. I designed and built all of
+          it, server included. It’s in Android beta, with Vietnam first.
         </p>
         <Pager count={pieces.length} of="SoloSimple screens" />
         <div class="row" tabindex="0" role="group" aria-label="SoloSimple screens">
@@ -95,11 +95,7 @@ const structuredData = {
                   <Device mark="S"><Screen /></Device>
                   <div class="note">
                     <h3>{entry.name}</h3>
-                    {entry.figure && (
-                      <p class="result">
-                        <b>{entry.figure}</b> {entry.result}
-                      </p>
-                    )}
+                    <p class="result">{entry.result}</p>
                     <p>{entry.text}</p>
                     <p class="hint" data-again={entry.again}>{entry.hint}</p>
                   </div>
@@ -156,17 +152,17 @@ const structuredData = {
       <section class="group last" aria-labelledby="next">
         <h2 id="next">Next</h2>
         <div class="row">
-          <article class="app" style="--tint: #c4e070">
+          <article class="app" style="--tint: light-dark(#efedea, #0c0c0e)">
             <label class="pick">
               <input type="radio" name="app" />
               <span class="title" data-yours>Your app</span>
               <span class="brief">There’s one place left on the phone.</span>
-              <span class="year">Free</span>
             </label>
             <Device mark="?"><Home /></Device>
             <div class="note">
               <h3 data-yours>Your app</h3>
-              <p>From the first sketch to the server behind it. I work on site, hybrid or remote.</p>
+              <p class="result">From the first sketch to the server behind it</p>
+              <p>I work on site, hybrid or remote.</p>
               <p class="hint">Tap the empty place.</p>
             </div>
           </article>
@@ -174,7 +170,7 @@ const structuredData = {
       </section>
     </div>
 
-    <Crossing />
+    <Crossing now={lead[0].tint} />
 
     <section class="story" aria-labelledby="story">
       <div class="night">
@@ -232,7 +228,7 @@ const structuredData = {
       </div>
     </section>
 
-    <section class="archive" id="more" aria-labelledby="more-title">
+    <section class="archive" id="more" aria-labelledby="more-title" style={`--tint: ${more[0].tint}`}>
       <h2 id="more-title">More apps</h2>
       <div class="rest">
         <p class="intro">Eleven more. Pick one to see it on the phone.</p>

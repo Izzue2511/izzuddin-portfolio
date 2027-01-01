@@ -16,9 +16,8 @@ export interface Piece {
   name: string;
   /** Beside the name in the list. */
   brief: string;
-  /** Shown large, and read as one sentence with the result. */
-  figure?: string;
-  result?: string;
+  /** What it does, in a few words. */
+  result: string;
   text: string;
   /** What to try. */
   hint: string;
@@ -28,66 +27,65 @@ export interface Piece {
   tint: string;
 }
 
-/** SoloSimple's main features. Each is rebuilt for the page with the app's own words, fares and times. */
+/**
+ * SoloSimple's main features. Each is rebuilt for the page with the app's own words, fares and times. They belong to one
+ * app, so they share its colour, which goes from lime to green down the list. In the dark it's the app's own deep green.
+ */
 export const pieces: Piece[] = [
   {
     piece: 'home',
     name: 'Home',
     brief: 'Your next step',
-    text: 'It opens on the one thing to do next. The weather, the prayer times and the guides follow the day of the trip.',
+    result: 'SoloSimple opens on the one thing to do next',
+    text: 'The weather, the prayer times and the guides follow the day of the trip.',
     hint: 'Tap the date to jump to day 9.',
     again: 'Tap the date to go back.',
-    tint: '#e6b04c',
+    tint: 'light-dark(#d6ef82, #2c8f5f)',
   },
   {
     piece: 'trip',
     name: 'Trip planning',
     brief: 'Day by day',
-    figure: '11',
-    result: 'days, planned one at a time',
+    result: '11 days, planned one at a time',
     text: 'Two dates and a few cities become a plan for each day, with the usual weather, travel days and room to rest.',
     hint: 'Pick a day.',
-    tint: '#4fae8b',
+    tint: 'light-dark(#c5ea85, #2c8f66)',
   },
   {
     piece: 'checklist',
     name: 'Pre-trip checklist',
     brief: 'Before the airport',
-    figure: '32',
-    result: 'things to do at home',
+    result: '32 things to do at home',
     text: 'Phone, papers, people and bag, sorted out before the airport.',
     hint: 'Tick a few, then pick another part.',
-    tint: '#62b5dc',
+    tint: 'light-dark(#b2e38a, #2b8f6e)',
   },
   {
     piece: 'health',
     name: 'Health preparation',
     brief: 'Vaccines, medicines',
-    figure: '16',
-    result: 'things to arrange and pack',
+    result: '16 things to arrange and pack',
     text: 'What to ask a travel clinic and how early to go, then what to pack, from prescriptions to mosquito repellent.',
     hint: 'Tick a few, then try Medicines.',
-    tint: '#ee8e74',
+    tint: 'light-dark(#9fdb92, #298f76)',
   },
   {
     piece: 'around',
     name: 'Getting around',
     brief: 'Metro and bus',
-    figure: '14',
-    result: 'metro and bus lines, step by step',
+    result: '14 metro and bus lines, step by step',
     text: 'Each with the fare, the minutes, where to get on and off, and a sentence for the ticket counter.',
     hint: 'Slide along the line, then try a bus.',
-    tint: '#c3dc63',
+    tint: 'light-dark(#8cd29c, #278e7f)',
   },
   {
     piece: 'halal',
     name: 'Halal and mosques',
     brief: 'Where to eat and pray',
-    figure: '77',
-    result: 'places in 10 cities',
+    result: '77 places in 10 cities',
     text: 'Halal places to eat, mosques and prayer rooms, each with what we know about its status. Prayer times for every city.',
     hint: 'Change the city.',
-    tint: '#7d78e8',
+    tint: 'light-dark(#7bc8a6, #268d88)',
   },
 ];
 

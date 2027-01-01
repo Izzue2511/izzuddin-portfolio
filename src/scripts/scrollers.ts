@@ -17,13 +17,15 @@ for (const pager of document.querySelectorAll<HTMLElement>('.pager')) {
   const count = pager.querySelector('p')!;
   const [back, on] = pager.querySelectorAll('button');
   const ground = row.closest<HTMLElement>('.work, .stage')!;
+  // The street starts on the colour that the last row ends with.
+  const grounds = ground.matches('.work') ? [ground, document.querySelector<HTMLElement>('.crossing')!] : [ground];
   let current = 0;
 
   const show = () => {
     count.textContent = `${current + 1} of ${cards.length}`;
     back.disabled = current === 0;
     on.disabled = current === cards.length - 1;
-    ground.style.setProperty('--now', cards[current].style.getPropertyValue('--tint'));
+    for (const each of grounds) each.style.setProperty('--now', cards[current].style.getPropertyValue('--tint'));
   };
   const move = (by: number) => {
     const card = cards[Math.min(cards.length - 1, Math.max(0, current + by))];

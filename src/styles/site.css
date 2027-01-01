@@ -91,7 +91,7 @@ a:hover { text-decoration-thickness: 2px; }
 .year, .meta { color: var(--soft); font-size: 0.95em; font-variant-numeric: tabular-nums; }
 
 header { position: absolute; z-index: 3; inset: 0 0 auto; padding: 22px var(--gutter); }
-.who { display: inline-block; padding-block: 6px; font-weight: 600; text-decoration: none; }
+.who { display: inline-block; padding-block: 2px; font-size: clamp(19px, 1.5vw, 38px); font-weight: 600; letter-spacing: -0.03em; text-decoration: none; }
 nav {
   position: fixed;
   z-index: 5;
@@ -126,7 +126,8 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
   background: radial-gradient(closest-side, color-mix(in oklab, var(--tint) var(--glow), transparent), color-mix(in oklab, var(--tint) 14%, transparent) 60%, transparent);
   pointer-events: none;
 }
-.room::before, .room::after, .stage, .work { --ground: light-dark(color-mix(in oklab, var(--tint) 86%, #fff), color-mix(in oklab, var(--tint) 38%, #0c0c0e)); }
+/* An app's colour as a background: a little lighter than on the phone, and deep in the dark, with its own hue. */
+.room::before, .room::after, .stage, .work, .crossing, .archive, .rest li::before, footer::before { --ground: light-dark(color-mix(in oklab, var(--tint) 86%, #fff), oklch(from var(--tint) min(l, 0.37) min(c, 0.11) h)); }
 .frame { width: var(--w); transform-style: preserve-3d; }
 .body { --deep: calc(var(--w) * 0.052); position: relative; transform-style: preserve-3d; }
 .front, .back, .edge { border-radius: calc(var(--w) * 0.135); }
@@ -223,7 +224,7 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 /* The names are smaller here. Each still needs more of the way than one step of a mouse wheel. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 861px) and (max-width: 1100px) { .stage { --tail: calc(148svh + 120px); } }
 .group, .row, .app { display: contents; }
-/* One app, so one large name, in italics while one of its screens is on the phone. The screens are a short index under it. */
+/* One app, so one name, in italics while one of its screens is on the phone. The screens are a short index under it. */
 .group:first-of-type { --row: clamp(46px, 5.8svh, 96px); --name: clamp(20px, min(1.9vw, 3.3svh), 50px); }
 /* Further apart here, or the open one would be scrolled out of the window before the next one opens. */
 @media (min-width: 861px) and (max-width: 1100px) { .group:first-of-type { --row: 64px; } }
@@ -232,15 +233,17 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .stage > h1 em { grid-column: 3; }
 .stage > h1 > * { pointer-events: auto; }
 .opening { grid-column: 1; padding-bottom: 6px; }
-.opening p { max-width: 27em; margin-top: 26px; }
+.opening p { max-width: 27em; margin-top: 10px; }
+.opening .me { margin-top: min(24px, 2.6svh); font-size: 1.45em; font-weight: 600; line-height: 1.22; letter-spacing: -0.025em; text-wrap: balance; }
 .group > h2, .about-group, .pick { grid-column: 1; }
 .stage > h1, .opening, .group > h2, .about-group, .pick { position: relative; z-index: 1; }
 .group > h2 { margin-top: clamp(44px, 4.4vw, 100px); font-size: clamp(26px, 2.2vw, 56px); line-height: 1.1; letter-spacing: -0.035em; }
 @media (min-width: 861px) {
-  .stage h2 label { --size: clamp(44px, min(5.6vw, 9.6svh), 160px); display: block; width: max-content; height: calc(var(--size) * 1.06); font-size: var(--size); line-height: 1.06; letter-spacing: -0.06em; cursor: pointer; }
+  .stage h2 label { --size: clamp(34px, min(3.7vw, 7.4svh), 104px); display: block; width: max-content; height: calc(var(--size) * 1.06); font-size: var(--size); line-height: 1.06; letter-spacing: -0.06em; cursor: pointer; }
   .group:has([data-app] :checked) h2 label { font: italic 400 calc(var(--size) * 1.14)/0.93 var(--serif); letter-spacing: -0.03em; }
   [data-app] .brief { grid-area: 1 / 2; color: var(--soft); }
-  .group:has([data-app]) .about-group { margin-top: clamp(14px, 1.3vw, 34px); }
+  .group:has([data-app]) > h2 { margin-top: clamp(20px, min(2.6vw, 3.4svh), 70px); }
+  .group:has([data-app]) .about-group { margin-top: clamp(8px, 0.8vw, 22px); }
 }
 .about-group { max-width: 32em; margin-block: 6px 16px; color: var(--soft); }
 .pick {
@@ -261,6 +264,8 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .brief { grid-row: 2; }
 .pick:hover :is(.title, .brief) { translate: 8px 0; }
 .pick:has(:checked) .title { font: italic 400 calc(var(--name) * 1.18)/1.017 var(--serif); letter-spacing: -0.015em; }
+/* No colour around it yet. That comes with its name, at the end of the page. */
+.last .device { --tint: #c6c8c2; }
 /* The last name stays beside the phone until the street covers them both. */
 .last .pick { grid-row: -2 / -1; align-self: start; position: sticky; top: calc(50svh - var(--row) / 2); }
 .last .title { overflow-x: clip; text-overflow: ellipsis; }
@@ -276,8 +281,8 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
   /* So does the clock, before the street reaches it. The street brings its own. */
   .last .status { opacity: calc(1 - var(--gone, 0) * 6); }
   /* And the other apps, while the phone lies flat. The street then opens from SoloSimple, with nothing around it to cover. */
-  .last .home:not(:focus-within) :is(li:not(:first-child), .write), .last .hint { opacity: calc((1 - var(--flat, 0)) * 2.5); }
-  .last .home:not(:focus-within) li:first-child { color: rgb(255 255 255 / calc((1 - var(--flat, 0)) * 2.5)); }
+  .last .home:not(:focus-within) :is(li:not(:first-child), .write), .last .hint { opacity: calc(1 - var(--flat, 0) * 5); }
+  .last .home:not(:focus-within) li:first-child { color: rgb(255 255 255 / calc(1 - var(--flat, 0) * 5)); }
 }
 .pick:has(:focus-visible) { outline: 3px solid; outline-offset: -1px; }
 
@@ -306,7 +311,7 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .app:has(> .pick :checked) > .note { display: flex; }
 .note h3 { font-size: clamp(30px, 3.3vw, 84px); line-height: 1; letter-spacing: -0.045em; overflow-wrap: anywhere; }
 .note p { max-width: 25em; margin-top: 12px; }
-.note .result { font-size: 1.4em; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
+.note .result { font-size: clamp(22px, 1.9vw, 48px); font-weight: 600; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
 .result b { display: block; font: italic 400 clamp(84px, min(13vw, 21svh), 330px)/0.85 var(--serif); letter-spacing: -0.03em; }
 /* The list already names the app in large letters, so beside it the name is only read aloud. */
 @media (min-width: 861px) { .note h3 { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; } }
@@ -320,30 +325,36 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .note .meta { color: inherit; }
 .note a { display: inline-block; padding-block: 2px; }
 
-.archive { --gap: clamp(12px, 1.4vw, 36px); --tile: calc((100vw - 2 * var(--gutter) - 2 * var(--gap)) / 3); padding: clamp(72px, 7vw, 160px) var(--gutter); }
+.archive { --gap: clamp(12px, 1.4vw, 36px); --tile: calc((100vw - 2 * var(--gutter) - 2 * var(--gap)) / 3); --phone: calc(100% - var(--gutter) - var(--tile) * 0.4) 50%; position: relative; isolation: isolate; padding: clamp(40px, min(5.4vw, 7svh), 130px) var(--gutter); background: var(--ground); }
+/* Less high in a low window, so that everything fits under it */
+.archive h2 { --size: min(6.4vw, 10svh); }
 .archive a { display: inline-block; padding-block: 2px; }
 
-/* One large home screen, and a phone in front of it for the app that's picked */
-/* All of it fits in one window, so the phone changes in view of its icon. */
-.rest { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto; grid-template-rows: auto auto auto 1fr; gap: clamp(16px, min(1.8vw, 2.6svh), 46px) var(--gap); margin-top: calc(var(--gap) + min(var(--tile) * 0.1, 5svh)); padding: clamp(28px, min(3.2vw, 5svh), 80px) clamp(28px, 3.2vw, 80px); border-radius: clamp(24px, 2.4vw, 60px); background: #26654f linear-gradient(165deg, #26654f, #193f33 45%, #0c221b); color: var(--white); }
+/* A home screen as large as the window, and a phone for the app that's picked. All of it is in view at once. */
+.rest { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto; grid-template-rows: auto auto auto 1fr; gap: clamp(16px, min(1.8vw, 2.6svh), 46px) var(--gap); margin-top: clamp(14px, 1.4vw, 36px); }
+/* As at the top of the page, its colour spreads out from the phone, over the one before. */
+.rest li::before { content: ''; position: absolute; z-index: -2; inset: 0; background: var(--ground); clip-path: circle(0 at var(--phone)); pointer-events: none; }
+.rest li:has(:checked)::before { z-index: -1; clip-path: circle(150vmax at var(--phone)); }
 .rest :is(ul, li) { display: contents; }
-.intro { grid-column: 1 / 7; margin-bottom: 0.2em; font-size: clamp(22px, 2vw, 52px); font-weight: 600; line-height: 1.15; letter-spacing: -0.035em; }
+.intro { grid-column: 1 / 7; margin-bottom: 0.2em; font-size: clamp(20px, 1.6vw, 42px); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
 .peek { --icon: min(68cqw, 11vw, 11.5svh); container-type: inline-size; position: relative; display: grid; justify-items: center; align-content: start; gap: 0.6em; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
 .peek input { position: absolute; opacity: 0; }
 .peek img { width: var(--icon); height: auto; aspect-ratio: 1; border-radius: 23%; box-shadow: 0 0.4em 1.6em #0005; }
 .peek span { margin-inline: -0.3em; padding: 0.15em 0.6em; border-radius: 99px; }
-.peek:has(:checked) span { background: var(--white); color: #193f33; }
+.peek:has(:checked) span { background: var(--ink); color: var(--page); }
 .peek:has(:focus-visible) { outline: 3px solid; outline-offset: 6px; }
 /* Everyone's words and phones are in the same place, so nothing moves when another app is picked. */
-.detail { grid-area: 4 / 1 / auto / 7; align-self: end; max-width: 36em; }
+.detail { grid-area: 4 / 1 / auto / 7; align-self: end; max-width: 36em; margin-top: clamp(12px, 2.6svh, 50px); }
 .detail h3 { margin-bottom: 0.25em; font: italic 400 clamp(44px, min(5.6vw, 9.5svh), 150px)/0.95 var(--serif); letter-spacing: -0.03em; }
-.claim { margin-bottom: 0.5em; color: #d9f28b; font-size: 1.2em; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
-.detail .meta { margin-top: 10px; color: #c5d6ce; }
+.claim { margin-bottom: 0.5em; font-size: 1.2em; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+.detail .meta { margin-top: 10px; color: inherit; }
 .rest .device { --w: min(var(--tile) * 0.8, 39svh); --shine: 58%; grid-area: 1 / 7 / 5; align-self: center; margin: calc(var(--w) * -0.28) 0 0 clamp(20px, 3.4vw, 88px); }
 .rest .frame { transform: perspective(1500px) rotateY(-14deg) rotateX(4deg); }
 .rest li:not(:has(:checked)) :is(.detail, .device) { visibility: hidden; }
 @media (min-width: 861px) and (max-width: 1100px) { .rest { font-size: 16px; } }
 @media (prefers-reduced-motion: no-preference) {
+  .rest li::before { transition: clip-path 0s 0.8s; }
+  .rest li:has(:checked)::before { transition: clip-path 0.8s cubic-bezier(0.45, 0.05, 0.3, 1); }
   .peek img { transition: scale 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
   .peek:active img { scale: 0.9; }
   .rest li:has(:checked) .body { animation: nudge 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -404,15 +415,15 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 
 /* Skip the work for what's below the screen until it's near. The sizes stand in until then. */
 .story, .wall, .archive, .about, footer { content-visibility: auto; contain-intrinsic-size: auto var(--likely); }
-.story { --likely: calc(420px + 119svh + var(--night, 100svh)); }
+.story { --likely: calc(420px + 109svh + var(--night, 100svh)); }
 .wall { --likely: calc(240px + 39vw); }
-.archive { --likely: calc(60px + 61vw); }
+.archive { --likely: calc(300px + 35vw); }
 .about { --likely: 1000px; }
-footer { --likely: calc(100svh - 12vw); }
+footer { --likely: calc(120px + 40vw); }
 @media (max-width: 860px) {
   .story { --likely: calc(2340px + var(--night, 100svh)); }
   .wall { --likely: 960px; }
-  .archive { --likely: 1380px; }
+  .archive { --likely: 1255px; }
   .about { --likely: 1440px; }
   footer { --likely: 720px; }
 }
@@ -450,8 +461,8 @@ footer { --likely: calc(100svh - 12vw); }
   .walker:not([hidden]) { position: fixed; z-index: 2; top: 0; left: 0; display: block; width: 2.8em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.3em #193f33; color: #193f33; font-weight: 600; line-height: 2.8em; text-align: center; visibility: hidden; pointer-events: none; }
   .walker.seen { visibility: visible; }
   .walker b { position: absolute; bottom: 100%; left: 50%; padding-bottom: 0.5em; color: var(--white); font-size: 1.15em; font-weight: 600; line-height: 1; white-space: nowrap; translate: -50%; }
-  .walker:is(.aside, .home) b { visibility: hidden; }
-  .walker.aside { color: transparent; }
+  .walker.aside b { visibility: hidden; }
+  .met:not(.named) .icon b { color: transparent; }
   :root:has(.named) .walker.home { visibility: hidden; }
   .step h3 { transition: color 0.4s; }
   .waiting h3 { color: #668277; }
@@ -473,7 +484,7 @@ footer { --likely: calc(100svh - 12vw); }
   /* Each one comes up over the one before. */
   .told .waiting { translate: 0 101%; }
   .step { min-height: 38svh; }
-  .step:last-child { min-height: 54svh; align-content: start; }
+  .step:last-child { min-height: 44svh; }
   .story .step .answer { position: absolute; width: 1px; height: 1px; padding: 0; overflow: clip; clip-path: inset(50%); }
 }
 
@@ -481,7 +492,7 @@ footer { --likely: calc(100svh - 12vw); }
 .wall { --lime: #d9f28b; --green: #193f33; --tile: light-dark(var(--lime), var(--green)); --on: light-dark(var(--green), var(--lime)); display: grid; grid-template-columns: 5fr 7fr; background: var(--tile); color: var(--on); }
 .tile { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(32px, 4.4vw, 110px); padding: clamp(48px, 5.6vw, 140px) clamp(24px, 3.6vw, 90px); }
 .tile p { max-width: 28em; }
-:is(.archive, .heading) h2, .tile h3 { font-size: clamp(44px, 6.4vw, 170px); line-height: 0.94; letter-spacing: -0.055em; text-wrap: balance; }
+:is(.archive, .heading) h2, .tile h3 { font-size: clamp(44px, var(--size, 6.4vw), 170px); line-height: 0.94; letter-spacing: -0.055em; text-wrap: balance; }
 /* The sides line up with the rest of the page. */
 .heading { padding-left: var(--gutter); }
 .heading > p { margin-bottom: auto; }
@@ -509,25 +520,27 @@ footer { --likely: calc(100svh - 12vw); }
 .about li span { color: #b3c6bd; font-variant-numeric: tabular-nums; }
 .about li strong { display: block; font-size: 1.2em; font-weight: 600; letter-spacing: -0.02em; }
 
-/* The free place on the phone, waiting for the visitor's app. Their first letter picks the colour. */
-footer { --tint: #d9f28b; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: clamp(28px, 3vw, 70px) clamp(32px, 6vw, 150px); min-height: min(100svh, 62vw); padding: clamp(72px, 8vw, 170px) var(--gutter) clamp(36px, 4vw, 90px); background: var(--tint); color: #121214; }
+/* The free place on the phone, waiting for the visitor's app. It has no colour until the app has a name, whose first letter picks one. */
+footer { --tint: var(--page); position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: clamp(28px, 3vw, 70px) clamp(32px, 6vw, 150px); min-height: min(100svh, 62vw); padding: clamp(72px, 8vw, 170px) var(--gutter) clamp(36px, 4vw, 90px); background: var(--page); }
+footer::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--ground); clip-path: circle(0 at 80% 50%); }
+footer.named::before { clip-path: circle(150vmax at 80% 50%); }
 footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86; letter-spacing: -0.065em; }
 .naming:not([hidden]) { display: grid; gap: 4px; max-width: 26em; }
 .naming label { font-weight: 600; }
 .naming input { font: 600 clamp(30px, 3.4vw, 92px)/1.2 'Onest Variable', 'Onest Fallback', sans-serif; letter-spacing: -0.04em; }
-.naming input::placeholder { color: #121214a6; opacity: 1; }
+.naming input::placeholder { color: color-mix(in srgb, var(--ink) 66%, transparent); opacity: 1; }
 .icon { grid-area: 1 / 2 / -1; align-self: center; width: min(33vw, 62svh); text-align: center; }
-.icon b { display: grid; place-items: center; aspect-ratio: 1; border: max(3px, 0.3vw) dashed; border-radius: 23%; font-size: min(18vw, 34svh); font-weight: 400; line-height: 1; }
+.icon b { display: grid; place-items: center; aspect-ratio: 1; border: max(3px, 0.3vw) dashed var(--ink); border-radius: 23%; font-size: min(18vw, 34svh); font-weight: 400; line-height: 1; }
 .icon span { display: block; margin-top: 0.5em; font-size: clamp(20px, 1.9vw, 50px); font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.named .icon b { border-style: solid; border-color: #121214; background: #121214; color: var(--tint); font: italic 400 min(24vw, 45svh)/1 var(--serif); }
+.named .icon b { border-style: solid; background: var(--ink); color: var(--page); font: italic 400 min(24vw, 45svh)/1 var(--serif); }
 .reach { display: grid; align-content: end; justify-items: start; gap: 14px; }
-.reach .write { padding: 0.55em 1.1em; border-radius: 99px; background: #121214; color: var(--white); font-size: clamp(20px, 1.8vw, 46px); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; text-decoration: none; overflow-wrap: anywhere; }
-.reach .write:hover { background: #000; text-decoration: underline; }
+.reach .write { padding: 0.55em 1.1em; border-radius: 99px; background: var(--ink); color: var(--page); font-size: clamp(20px, 1.8vw, 46px); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; text-decoration: none; overflow-wrap: anywhere; }
+.reach .write:hover { text-decoration: underline; }
 .reach p { display: flex; flex-wrap: wrap; gap: 0 26px; }
 .reach p > * { padding-block: 8px; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .address { flex-basis: 100%; } }
 @media (prefers-reduced-motion: no-preference) {
-  footer { transition: background-color 0.35s; }
+  footer::before { transition: background-color 0.35s, clip-path 0.8s cubic-bezier(0.45, 0.05, 0.3, 1); }
   .named .icon b { animation: land 0.5s cubic-bezier(0.2, 1.4, 0.35, 1); }
   @keyframes land { from { scale: 0.86; } }
 }
@@ -554,27 +567,28 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   nav a { padding-inline: 13px; }
 
   /* No room for a list beside the phone, so swipe through the phones. */
-  .stage { display: block; padding: 0 0 40px; }
+  .stage { display: block; padding: 0; }
   /* As in larger windows, the app in view colours what's around it. */
   .stage, .work { --tint: var(--now); background: var(--ground); transition: background-color 0.45s; }
-  .group.work { margin-top: 32px; padding-top: 40px; }
+  .group.work { margin-top: 32px; padding-block: 40px; }
   .stage > h1 { padding: 82px var(--gutter) 0; font-size: 15.6vw; }
   .opening { padding: 0 var(--gutter); }
-  .opening p { margin-top: 12px; font-size: 16px; line-height: 1.4; }
+  .opening p { margin-top: 8px; font-size: 16px; line-height: 1.4; }
+  .opening .me { margin-top: clamp(14px, 3.6vw, 31px); font-size: 21px; line-height: 1.2; }
   /* The heading and its arrows share a line, and what's about the group goes below, so that the phones come first. */
   .group { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; margin-top: 48px; }
   .opening + .group { margin-top: 16px; }
-  .archive { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 72px 0 64px; }
-  .rest { grid-column: 1 / -1; grid-template: none / repeat(4, minmax(0, 1fr)); gap: 20px 8px; margin: 28px 12px 0; padding: 26px 16px 30px; border-radius: 34px; }
-  .intro { grid-column: 1 / -1; margin: 0 4px 4px; }
+  .archive { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; --phone: 50% 66%; padding: 64px 0; }
+  .rest { grid-column: 1 / -1; grid-template: none / repeat(4, minmax(0, 1fr)); gap: 20px 8px; margin: 12px var(--gutter) 0; }
+  .intro { grid-column: 1 / -1; margin-bottom: 4px; }
   .peek { --icon: 62px; font-size: clamp(12px, 3.6vw, 14px); }
   .peek span { margin-inline: -6px; padding-inline: 6px; }
   /* Under the icons: the phone, so that it's in view when one is tapped, then the words. */
   .rest .device { --w: min(236px, 62vw); grid-area: 5 / 1 / auto / -1; justify-self: center; margin: 12px 0 0; }
   .rest .frame { transform: none; }
-  .detail { grid-area: 6 / 1 / auto / -1; align-self: start; margin: 8px 4px 0; }
+  .detail { grid-area: 6 / 1 / auto / -1; align-self: start; margin-top: 8px; }
   .row, .about-group { grid-column: 1 / -1; }
-  .group + .group { content-visibility: auto; contain-intrinsic-size: auto 960px; }
+  .group + .group { content-visibility: auto; contain-intrinsic-size: auto 990px; }
   .group > h2, .archive h2 { margin: 0 0 0 var(--gutter); font-size: clamp(25px, 8.6vw, 60px); line-height: 1; letter-spacing: -0.05em; }
   .group > .about-group { order: 1; margin: 6px var(--gutter) 0; font-size: 16px; }
   .pager { display: flex; align-items: center; gap: 8px; margin-right: var(--gutter); }
@@ -626,7 +640,7 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
 /* The narrowest phones: the group's name and its arrows still fit on one line. */
 @media (max-width: 350px) {
   .group > h2, .archive h2 { font-size: 24px; }
-  .rest { column-gap: 4px; padding-inline: 12px; }
+  .rest { column-gap: 4px; }
   .pager { gap: 5px; }
   .pager p { margin-right: 0; font-size: 14px; }
 }
@@ -646,7 +660,14 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   @supports (animation-timeline: view()) {
     .app .body { animation: face linear both; }
     /* On its own, because the minifier would fold it into the line above, which browsers reject. */
-    .row .app .body { animation-timeline: view(inline); }
+    .row .app .body, .row .app .note { animation-timeline: view(inline); }
+    /* Only the words about the app in view, so that none are cut off at the edge. */
+    .app .note { animation: near linear both; }
+    @keyframes near {
+      from, 10% { opacity: 0; }
+      34%, 70% { opacity: 1; }
+      92%, to { opacity: 0; }
+    }
     @keyframes face {
       from { transform: rotateY(-46deg); }
       46%, 56% { transform: none; }

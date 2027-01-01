@@ -33,13 +33,14 @@ if (stage && street) {
   };
 
   /** The new colour spreads out from the phone, or comes in with the screen that's pushed on. */
+  // Pushed on, it goes past the edge. Slowing down just before it would leave a thin line of the old colour.
   const paint = (next: number, scrolled: boolean, way: number) => {
     const before = room.style.getPropertyValue('--tint');
     room.style.setProperty('--was', before);
     room.style.setProperty('--tint', apps[next].style.getPropertyValue('--tint'));
     if (calm.matches || !wide.matches) return;
     room.animate(
-      { clipPath: scrolled ? [way > 0 ? 'inset(100% 0 0)' : 'inset(0 0 100%)', 'inset(0)'] : ['circle(0)', 'circle(120vmax)'] },
+      { clipPath: scrolled ? way > 0 ? ['inset(100% 0 0)', 'inset(-12% 0 0)'] : ['inset(0 0 100%)', 'inset(0 0 -12%)'] : ['circle(0)', 'circle(120vmax)'] },
       { duration: scrolled ? PUSH : 800, easing: scrolled ? 'cubic-bezier(0.2, 0.8, 0.2, 1)' : 'cubic-bezier(0.45, 0.05, 0.3, 1)', pseudoElement: '::before' },
     );
   };

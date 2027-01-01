@@ -9,7 +9,7 @@ walks the visitor across. The last free place on the phone is for the
 visitor's app, and at the end they can name it. In "Under the glass", visitors can write a note and see it encrypted the way SoloSimple
 encrypts a trip. The white dot that crossed the street walks on into the story of why
 SoloSimple exists, told as three questions of somebody about to travel alone, and ends in the free place at the bottom. The other eleven apps
-are further down, under "More apps": a home screen of icons, with one phone that shows the app you pick. The page takes
+are further down, under "More apps": a home screen of icons, with one phone that shows the app you pick, and the section takes that app's colour. The page takes
 32 KB of JavaScript (13 KB compressed) and no library. Apps can be picked and
 everything can be read without it.
 
@@ -66,7 +66,8 @@ so an older Node on the computer still works.
 - **The working pieces:** `src/components/pieces/`, with their behaviour in `src/scripts/pieces.ts`. Their
   words, places, fares and times come from the SoloSimple app and its content, so change both together
 - **Page not found:** `src/pages/404.astro`
-- **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value
+- **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value. An app's own
+  colour is its `tint`, and `--ground` in the same file turns it into a background for both themes
 
 SoloSimple's screens are built in code, so they have no screenshots to replace. In `src/assets/work/`, Petsmore, Hup Soon, Maju Home, XiClock, Apple Baby
 House and Zetrix Wallet+ are original screenshots, 900 wide except XiClock's at 647. The five in `src/assets/student/` are also 900
