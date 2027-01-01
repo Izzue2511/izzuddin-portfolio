@@ -6,6 +6,7 @@ import Device from '../components/Device.astro';
 import Pager from '../components/Pager.astro';
 import Around from '../components/pieces/Around.astro';
 import Checklist from '../components/pieces/Checklist.astro';
+import ClockIn from '../components/pieces/ClockIn.astro';
 import Halal from '../components/pieces/Halal.astro';
 import Health from '../components/pieces/Health.astro';
 import Home from '../components/pieces/Home.astro';
@@ -23,8 +24,8 @@ import { makeKey, seal } from '../scripts/sealing';
 const lead = workApps.filter((app) => app.lead);
 const student = projects.map((project) => ({ ...project, meta: `Student work. ${project.stack}` }));
 const count = (app: { downloads?: string }) => Number.parseInt((app.downloads ?? '0').replace(/\D/g, ''));
-const shipped = workApps.filter((app) => !app.lead).sort((a, b) => count(b) - count(a) || Number(!!b.figure) - Number(!!a.figure)).map((app) => ({ ...app, meta: app.employer }));
-/** What people use comes first, the most downloaded of it at the front. Then student work, the prize first. */
+const shipped = workApps.filter((app) => !app.lead).sort((a, b) => Number(!!b.designed) - Number(!!a.designed) || count(b) - count(a) || Number(!!b.figure) - Number(!!a.figure)).map((app) => ({ ...app, meta: app.employer }));
+/** What people use comes first: the one of his own design, then the most downloaded. Then student work, the prize first. */
 const more = [...shipped, ...student.filter((app) => app.figure), ...student.filter((app) => !app.figure)];
 /** What the server would keep of the example. Always the same, so that the page is too. */
 const sealed = await seal(example.note, await makeKey(example.code), Uint8Array.from({ length: 12 }, (_, i) => i * 19 + 40));
@@ -85,6 +86,8 @@ const structuredData = {
           {
             pieces.map((entry, i) => {
               const Screen = screens[entry.piece];
+              // A number that opens the line is set large.
+              const [, figure, rest = entry.result] = entry.result.match(/^(\d+) (.+)/) ?? [];
               return (
                 <article class="app" style={`--tint: ${entry.tint}`} data-app={entry.piece}>
                   <label class="pick">
@@ -95,7 +98,7 @@ const structuredData = {
                   <Device mark="S"><Screen /></Device>
                   <div class="note">
                     <h3>{entry.name}</h3>
-                    <p class="result">{entry.result}</p>
+                    <p class="result">{figure && <><b>{figure}</b>{' '}</>}{rest}</p>
                     <p>{entry.text}</p>
                     <p class="hint" data-again={entry.again}>{entry.hint}</p>
                   </div>
@@ -128,6 +131,7 @@ const structuredData = {
                   <h3>{app.name}</h3>
                   {app.result && <p class="result">{app.result}</p>}
                   <p>{app.text}</p>
+                  {app.built && <ul>{app.built.map((part) => <li>{part}</li>)}</ul>}
                   {app.source && <p class="meta">{app.source}</p>}
                   <p class="meta">
                     {app.employer}
@@ -215,11 +219,11 @@ const structuredData = {
         </div>
       </div>
       <div class="tile keys">
-        <h3>{facts.keys.title}</h3>
         <div>
-          <p>All it would keep of your note:</p>
+          <p>All the server would keep of it:</p>
           <p class="bytes" role="img" aria-label="Encrypted bytes that can’t be read">{sealed}</p>
         </div>
+        <h3>{facts.keys.title}</h3>
         <p>{facts.keys.text}</p>
       </div>
     </section>
@@ -248,6 +252,7 @@ const structuredData = {
                   <h3>{app.name}</h3>
                   {(app.figure || app.result) && <p class="claim">{[app.figure, app.result].filter(Boolean).join(' ')}</p>}
                   <p>{app.text}</p>
+                  {'hint' in app && <p class="hint">{app.hint}</p>}
                   <p class="meta">
                     {app.year}. {app.meta}
                     {app.url && (
@@ -267,6 +272,7 @@ const structuredData = {
                 </div>
                 <Device picture>
                   <Image src={app.image} alt={app.alt} widths={[240, 480, app.image.width].filter((width) => width <= app.image.width)} sizes={medium} />
+                  {app.name === 'XiClock' && <ClockIn />}
                   {'employer' in app && <p class:list={['status', { dark: app.lightTop }]} aria-hidden="true"><span class="clock">9:41</span><i></i></p>}
                 </Device>
               </li>

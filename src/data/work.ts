@@ -24,6 +24,8 @@ export interface WorkApp {
   name: string;
   /** In the main list. The others are further down the page. */
   lead?: true;
+  /** Izzuddin's own design too. Such an app is the first under "More apps". */
+  designed?: true;
   year: string;
   employer: string;
   /** Under "More apps", a measured number or a few words that open the line with the result. Never an estimate. */
@@ -33,6 +35,10 @@ export interface WorkApp {
   /** In the main list: where a number comes from, or what the screen shows, for anyone who wonders. */
   source?: string;
   text: string;
+  /** In the main list: the parts Izzuddin built, one on a line. */
+  built?: string[];
+  /** What to try on the screen, if a part of it works. */
+  hint?: string;
   icon: ImageMetadata;
   image: ImageMetadata;
   alt: string;
@@ -57,12 +63,14 @@ export const workApps: WorkApp[] = [
     employer: 'ZETRIX',
     result: 'The chat between wallets',
     text: 'One wallet for Zetrix, Ethereum and Astron. I built its chat, where people message each other from their wallets. It’s the app I work on today.',
-    source: 'This is a test build, with test accounts and test chats.',
+    source: 'The screen is from a test build, with test accounts and test chats.',
     icon: zetrixWalletIcon,
     image: zetrixWallet,
     alt: 'The Zetrix Wallet+ chat screen: a search by name or wallet address, and a list of test chats.',
     lightTop: true,
     tint: '#e4558c',
+    url: play('com.zetrix.wallet.v3'),
+    downloads: '100+',
   },
   {
     name: 'Petsmore',
@@ -70,7 +78,8 @@ export const workApps: WorkApp[] = [
     year: '2024–25',
     employer: 'Xeersoft',
     result: 'Memberships that renew themselves',
-    text: 'I built the membership system, with several types of membership and automatic upgrades, and the QR codes members redeem in store.',
+    text: 'I built the membership system, with several types of membership.',
+    built: ['Automatic upgrades and renewals', 'QR codes to redeem in store', 'A warning when a code times out'],
     icon: petsmoreIcon,
     image: petsmore,
     alt: 'A Petsmore membership card with a QR code and a barcode to scan in store.',
@@ -106,15 +115,17 @@ export const workApps: WorkApp[] = [
   },
   {
     name: 'XiClock',
+    designed: true,
     year: '2024–25',
     employer: 'Xeersoft',
     figure: 'Phone and web',
     text: 'Staff attendance. I designed and built sign-in, the monthly record each person sees, and the admin side for phone and web.',
+    hint: 'Tap Clock In.',
     icon: xiClockIcon,
     image: xiClock,
     alt: 'The XiClock home screen: a clock-in button, then the last three days with the hours worked.',
     lightTop: true,
-    tint: '#ffb347',
+    tint: 'light-dark(#ffb347, #1e5aa0)',
     url: play('com.xeersoft.xiclock'),
     downloads: '500+',
   },
@@ -125,7 +136,8 @@ export const workApps: WorkApp[] = [
     employer: 'Xeersoft',
     result: 'Fewer crashes',
     source: 'About 20% fewer, by my own estimate from the graph of bug reports in Google Play Console.',
-    text: 'Sales reports for managers. I built the reporting, then fixed how the app handles sessions and loading.',
+    text: 'Sales reports for managers, by week and by company.',
+    built: ['The reports and their charts', 'Fixes for sessions and loading'],
     icon: xiMobileIcon,
     image: xiMobile,
     alt: 'A weekly XiMobile sales report with totals for each week.',

@@ -1,0 +1,23 @@
+---
+/** The button on XiClock's screen, which works: it writes down the visitor's own time. It lies over the picture of the screen. */
+---
+
+<div class="attendance">
+  <div aria-hidden="true"><span class="in"></span><span class="out"></span></div>
+  <button type="button">Clock In</button>
+  <p role="status"></p>
+</div>
+
+<style>
+  .attendance { display: none; position: absolute; inset: 0; container-type: inline-size; }
+  @media (scripting: enabled) { .attendance { display: block; } }
+  /* Everything is where the picture has it, in hundredths of the screen's width. */
+  span, button, p { position: absolute; }
+  span { top: 38.4cqw; left: 11.4cqw; width: 25.5cqw; background: #fff1d8; color: #8a4b00; font-size: 5cqw; font-weight: 600; line-height: 6.8cqw; letter-spacing: -0.02em; white-space: nowrap; }
+  span:empty { display: none; }
+  .out { left: 53.4cqw; }
+  /* The picture shows it until it has been pressed. */
+  button { top: 51.4cqw; left: 9.5cqw; width: 81cqw; height: 13.9cqw; padding: 0; border: 0; border-radius: 3.4cqw; background: none; color: transparent; font: inherit; font-size: 5cqw; font-weight: 700; cursor: pointer; }
+  :has(> .in:not(:empty)) + button { background: #8a4b00; color: #fff; }
+  p { width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+</style>

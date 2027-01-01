@@ -21,7 +21,7 @@ export interface Box {
 export const locate = (width: number, height: number): { screen: Box; icon: Box; rim: number } | null => {
   const device = document.querySelector<HTMLElement>('.stage .last .device');
   const frame = device?.querySelector<HTMLElement>('.frame');
-  const image = device?.querySelector<HTMLElement>('img');
+  const image = device?.querySelector<HTMLElement>('[data-street]');
   if (!device || !frame?.offsetWidth || !image) return null;
   const [wide, high] = [frame.offsetWidth, frame.offsetHeight];
   // The glass is a little nearer than the middle of the phone, so it looks a little larger.

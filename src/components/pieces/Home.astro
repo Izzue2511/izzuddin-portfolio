@@ -1,9 +1,9 @@
 ---
-/** The phone's home screen: the apps that are finished or in testing, and a free place for the visitor's. */
+/** The phone's home screen: the apps that are finished or in testing, and a free place for the visitor's. The street opens from SoloSimple, so it's in the middle. */
 import solosimple from '../../assets/icons/solosimple.webp';
 import { profile } from '../../data/profile';
 import { workApps } from '../../data/work';
-const icons = [{ name: 'SoloSimple', icon: solosimple }, ...workApps];
+const icons = [...workApps.slice(0, 4), { name: 'SoloSimple', icon: solosimple }, ...workApps.slice(4)];
 ---
 
 <div class="home">
@@ -12,7 +12,7 @@ const icons = [{ name: 'SoloSimple', icon: solosimple }, ...workApps];
     {
       icons.map(({ name, icon }) => (
         <li>
-          <img src={icon.src} width={icon.width} height={icon.height} alt="" loading="lazy" decoding="async" />
+          <img data-street={icon === solosimple || undefined} src={icon.src} width={icon.width} height={icon.height} alt="" loading="lazy" decoding="async" />
           {name}
         </li>
       ))
@@ -24,7 +24,7 @@ const icons = [{ name: 'SoloSimple', icon: solosimple }, ...workApps];
 
 <style>
   .home { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 4em 1.3em 1.4em; background: linear-gradient(170deg, #2f7a62, #193f33 55%, #0c221b); color: #fff; }
-  ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5em 0.4em; margin: 0; padding: 0; list-style: none; }
+  ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.9em 0.4em; margin: 0; padding: 0; list-style: none; }
   li { font-size: 0.86em; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
   img, .free { display: grid; place-items: center; box-sizing: border-box; width: 5.6em; height: 5.6em; margin: 0 auto 0.5em; border-radius: 1.35em; }
   .free { border: 2px dashed #ffffffb3; font: 400 3.2em/1 var(--serif); width: 1.75em; height: 1.75em; margin-bottom: 0.156em; border-radius: 0.42em; }

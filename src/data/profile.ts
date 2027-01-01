@@ -4,5 +4,5 @@ export const profile = {
   location: 'Malaysia',
   email: 'izzue5057@gmail.com',
   github: 'https://github.com/Izzue2511',
-  linkedin: 'https://linkedin.com/in/mohamadizzuddinibrahim',
+  linkedin: 'https://www.linkedin.com/in/mohamadizzueddin',
 };

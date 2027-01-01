@@ -127,7 +127,7 @@ const STEER = 20;
 const HOLE = 1.9;
 /** How far the line through a scooter keeps from the middle of the dot, and from the same line in another scooter. */
 const CLEAR = 1.72;
-const APART = 1;
+const APART = 1.2;
 /** From how far away a rider makes room, in dot sizes. */
 const REACH = 5.6;
 /** A scooter is as good as three circles in a row. These are their places along it. */
@@ -189,7 +189,7 @@ if (section && stage) {
   /** Decides where everyone wants to be: in their lane, or as far out of it as the reader needs. */
   const plan = () => {
     const room = size * 2.45;
-    const gap = size * 1.2;
+    const gap = size * 1.5;
     const rows = (space: number) => (space < 0 ? 0 : Math.floor(space / gap) + 1);
     for (const start of [0, SIDE]) {
       const [top, bottom] = bounds(start).map((edge, i) => edge + size * (i ? -0.65 : 0.65));
@@ -229,7 +229,7 @@ if (section && stage) {
         let pace = 1;
         for (const other of near) {
           const lead = ((other.x - rider.x) * rider.way) / size;
-          if (other === rider || lead < 0 || lead > 4.6 || Math.min(Math.abs(other.y - rider.y), Math.abs(other.aim - rider.aim)) > size * 1.5) continue;
+          if (other === rider || lead < 0 || lead > 4.6 || Math.min(Math.abs(other.y - rider.y), Math.abs(other.aim - rider.aim)) > size * 1.7) continue;
           pace = Math.min(pace, (other.speed / rider.speed) * (0.4 + 0.6 * clamp((lead - 2.8) / 1.8)));
         }
         rider.pace += (pace - rider.pace) * 0.12;
@@ -417,6 +417,8 @@ if (section && stage) {
     set('--seen', clamp(open * 6).toFixed(3));
     set('--grown', grown.toFixed(4));
     set('--tilt', wide ? '0deg' : `${(small * 58).toFixed(2)}deg`);
+    // Lying flat it looks shorter, which would leave a gap above it.
+    set('--raise', wide ? '0px' : `${(small * height * -0.18).toFixed(1)}px`);
     // The phone keeps its clock and its battery until the street outgrows it.
     em = ((width - screen.left - screen.right) / 393) * 16;
     bar = clamp(open * 3 - 2) * clamp(1 - grown * 5);
@@ -608,6 +610,7 @@ if (section && stage) {
     scene.style.setProperty('--fit', '1');
     scene.style.setProperty('--aside', '0px');
     scene.style.setProperty('--tilt', '0deg');
+    scene.style.setProperty('--raise', '0px');
     for (const letter of letters) letter.element.style.transform = '';
     const corner = road.getBoundingClientRect();
     for (const letter of letters) {

@@ -4,11 +4,11 @@ import type { Card } from '../data/story';
 interface Props {
   card: Card;
 }
-const { tone, dark, big, label, title, text, rows, offline } = Astro.props.card;
+const { tone, dark, big, label, title, text, rows, say, offline } = Astro.props.card;
 ---
 
 <div class:list={['answer', { dark, big }]} style={`--tone: ${tone}`}>
-  <p class="status" aria-hidden="true"><span>9:41</span>{offline ? <span>No signal</span> : <i></i>}</p>
+  <p class="status" aria-hidden="true"><span class="clock">9:41</span>{offline ? <span>No signal</span> : <i></i>}</p>
   <p class="label">{label}</p>
   <p class="title">{title}</p>
   {text && <p class="text">{text}</p>}
@@ -22,6 +22,7 @@ const { tone, dark, big, label, title, text, rows, offline } = Astro.props.card;
       ))
     }
   </ul>
+  {say && <p class="say">Say this <b lang="vi">{say}</b></p>}
 </div>
 
 <style>
@@ -36,10 +37,14 @@ const { tone, dark, big, label, title, text, rows, offline } = Astro.props.card;
   ul { display: grid; gap: 1px; margin: 1.5em 0 0; padding: 0; border-radius: 1.2em; background: #d9ded5; overflow: hidden; list-style: none; }
   li { display: flex; align-items: center; gap: 0.8em; min-height: 3.5em; padding: 0.6em 1em; background: #fff; color: #121214; }
   li > span { flex: 1; }
+  .say { margin: 0.7em 0 0; padding: 0.9em 1em 1em; border-radius: 1.2em; background: #121214; color: #fff; font-size: 0.95em; }
+  .say b { font-size: 1.75em; line-height: 1.1; letter-spacing: -0.035em; }
   b { display: block; font-weight: 600; }
   small { display: block; color: #55605a; font-size: 0.9em; }
   em { font-style: normal; font-weight: 600; white-space: nowrap; }
   /* On the phone */
-  :global(.screen) .answer { position: absolute; inset: 0; padding-top: 3.9em; border-radius: 0; font-size: 1.22em; }
+  :global(.screen) .answer { position: absolute; inset: 0; display: flex; flex-direction: column; padding-top: 3.9em; border-radius: 0; font-size: 1.22em; }
+  /* The rows share what's left of it. */
+  :global(.screen) ul { flex: 1; }
   :global(.screen) .status { display: flex; margin: 0; font-size: 0.82em; }
 </style>

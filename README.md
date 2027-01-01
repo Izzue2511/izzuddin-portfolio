@@ -69,10 +69,9 @@ so an older Node on the computer still works.
 - **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value. An app's own
   colour is its `tint`, and `--ground` in the same file turns it into a background for both themes
 
-SoloSimple's screens are built in code, so they have no screenshots to replace. In `src/assets/work/`, Petsmore, Hup Soon, Maju Home, XiClock, Apple Baby
-House and Zetrix Wallet+ are original screenshots, 900 wide except XiClock's at 647. The five in `src/assets/student/` are also 900
-wide. E-Leave, Stock Operation and XiMobile were cut from presentation banners at about 250 wide, then enlarged and sharpened. Replace
-them with original screenshots when you have them: keep the file names, and any size from 800 wide will do. Before adding a
+SoloSimple's screens are built in code, so they have no screenshots to replace. The screens in `src/assets/work/` are original
+screenshots, 900 wide. So are the five in `src/assets/student/`. To replace one, keep the file name. XiClock's has a working
+button drawn over its "Clock In" panel (`src/components/pieces/ClockIn.astro`), so move that too if the panel moves. Before adding a
 screenshot, remove the phone's own status bar, any test-build label and anyone's personal details.
 
 `public/preview.png` (1200 × 630) is the picture shown when someone shares the link.

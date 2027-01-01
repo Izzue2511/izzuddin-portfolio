@@ -22,6 +22,8 @@ export interface Card {
   title: string;
   text?: string;
   rows: Row[];
+  /** What to say, at the foot of the screen. */
+  say?: string;
   offline?: boolean;
 }
 
@@ -45,6 +47,7 @@ export const questions: Question[] = [
         { name: 'On to Hoi An', text: 'Friday 18 December', value: 'Day 5' },
         { name: 'Old town at lantern time', text: 'Saturday 19 December', value: 'Day 6' },
         { name: 'Bike to An Bang beach', text: 'Sunday 20 December', value: 'Day 7' },
+        { name: 'Explore at your own pace', text: 'Monday 21 December', value: 'Day 8' },
       ],
     },
   },
@@ -56,7 +59,12 @@ export const questions: Question[] = [
       label: 'Airport arrivals',
       title: 'Someone says “Grab”',
       text: 'Real Grab drivers never walk up to you. Your driver waits in the car, at the pin.',
-      rows: [{ name: 'Say no and keep walking.' }, { name: 'Open your ride app.' }, { name: 'Stay where staff can see you.' }],
+      rows: [
+        { name: 'Say no and keep walking.', text: 'No reason needed.' },
+        { name: 'Open your ride app.', text: 'Match the plate and the driver photo.' },
+        { name: 'Stay where staff can see you.', text: 'Unsure? Ask a uniformed airport worker.' },
+      ],
+      say: 'Không, cảm ơn.',
     },
   },
   {
@@ -71,6 +79,8 @@ export const questions: Question[] = [
         { name: 'Bao nhiêu tiền?', text: 'How much?' },
         { name: 'Ở đây có món halal không?', text: 'Do you have halal food?' },
         { name: 'Gần đây có nhà thờ Hồi giáo không?', text: 'Is there a mosque near here?' },
+        { name: 'Cho em xuống ở đây.', text: 'Let me off here, please.' },
+        { name: 'Em bị lạc đường.', text: 'I’m lost.' },
       ],
     },
   },

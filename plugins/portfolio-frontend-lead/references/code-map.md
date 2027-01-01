@@ -15,6 +15,7 @@ Read the files each time. Do not rely on a remembered copy.
 | The full-screen street, walked by scrolling | `src/components/Crossing.astro`, `src/scripts/crossing.ts` |
 | The dot that walks on after the street, to the end of the page | `src/scripts/walk.ts` |
 | The questions of the story, and the phone that answers them | `src/data/story.ts`, `src/components/Answer.astro`, `src/scripts/arrivals.ts` |
+| XiClock's working "Clock In" panel, drawn over its screenshot | `src/components/pieces/ClockIn.astro`, `src/scripts/pieces.ts` |
 | The note that is encrypted in the page | `src/scripts/seal.ts` for the page, `src/scripts/sealing.ts` for the encryption |
 | Naming the visitor's app at the end | `src/scripts/yours.ts` |
 | The menu: scrolls away with the headline, then hides going down and returns going up | `src/scripts/nav.ts` |
@@ -36,7 +37,7 @@ Live site: https://izzuddin-portfolio.web.app
 - Every place in the list gets a part of the scroll larger than one click of a mouse wheel (`STEP` in `stage.ts`), so that none is skipped. SoloSimple's six get a shorter part than the rest (`SHORT`), so that the work apps come sooner. The chosen row must also stay inside the window while its part lasts: check this at 1024 × 768, where the list is tallest. Test it with single wheel clicks of 100 px and more, never only with small steps.
 - In the full-size street, the dot passes only between whole words. Splitting a word made the headline look misspelled.
 - In the street, scooters are kept apart, and away from the dot, by `untangle` in `crossing.ts`. It limits how fast it may push and turn a scooter, because without those limits they jump. They also slow down behind others early enough not to bunch up, and the dot waits instead of stepping into a scooter beside it. After a change, measure overlaps, bunching and sudden moves over several minutes of traffic, never only in one picture.
-- On small windows the street's phone rises from below, lying down. `crossing.ts` tilts it with `--tilt`, and stands it up as it fills the screen. Its near end is then wider than the window, so `.crossing` clips it sideways. Without that, the whole page scrolls sideways on phones.
+- On small windows the street's phone rises from below, lying down. `crossing.ts` tilts it with `--tilt`, and stands it up as it fills the screen. Its near end is then wider than the window, so `.crossing` clips it sideways. Without that, the whole page scrolls sideways on phones. Lying down it also looks shorter, so `--raise` lifts it towards the text above.
 - `part()` in `crossing.ts` moves the headline's words aside for the dot, and keeps them inside the page margin.
 - The note under the glass uses the browser's own encryption (HKDF-SHA256, then AES-256-GCM), which exists only on a secure address or on localhost. Anywhere else, and without JavaScript, the example from `src/data/projects.ts` stays. The page has its own salt and label: never copy the app's into this public repository.
 - The icons under "More apps" are radio buttons in labels, so picking one works without JavaScript and with the arrow keys. All eleven phones and texts are in the same grid cells, and only the picked one is visible, so nothing moves when another is picked. The colour behind them is a layer of the picked `li` (`::before`), clipped to a circle that grows from the phone.

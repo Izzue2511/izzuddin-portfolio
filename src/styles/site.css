@@ -280,9 +280,8 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
   .last .pick:has(:focus-visible) { opacity: 1; }
   /* So does the clock, before the street reaches it. The street brings its own. */
   .last .status { opacity: calc(1 - var(--gone, 0) * 6); }
-  /* And the other apps, while the phone lies flat. The street then opens from SoloSimple, with nothing around it to cover. */
-  .last .home:not(:focus-within) :is(li:not(:first-child), .write), .last .hint { opacity: calc(1 - var(--flat, 0) * 5); }
-  .last .home:not(:focus-within) li:first-child { color: rgb(255 255 255 / calc(1 - var(--flat, 0) * 5)); }
+  /* The other apps make way for it, as on a real phone. */
+  .last .home ul { scale: calc(1 + var(--gone, 0) * 0.3); transform-origin: 50% 37%; }
 }
 .pick:has(:focus-visible) { outline: 3px solid; outline-offset: -1px; }
 
@@ -312,20 +311,29 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .note h3 { font-size: clamp(30px, 3.3vw, 84px); line-height: 1; letter-spacing: -0.045em; overflow-wrap: anywhere; }
 .note p { max-width: 25em; margin-top: 12px; }
 .note .result { font-size: clamp(22px, 1.9vw, 48px); font-weight: 600; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+.result b { display: block; margin: 0 0 0.1em -0.03em; font-size: min(12.5vw, 23svh); font-weight: 600; line-height: 0.8; letter-spacing: -0.075em; font-variant-numeric: lining-nums; }
+.note ul { margin: 14px 0 2px; padding: 0; list-style: none; }
+.note li { padding-block: 0.42em; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); font-weight: 600; line-height: 1.3; }
 /* The list already names the app in large letters, so beside it the name is only read aloud. */
 @media (min-width: 861px) { .note h3 { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; } }
-/* Short windows: everything still has to fit. The notes about work are longer, and the headline is gone by then. */
-@media (min-width: 1101px) { .work .note { padding-top: min(var(--top) + var(--size) * 2.34, 100svh - 460px); } }
+/* Short windows: everything still has to fit under the headline. The notes about work are longer. */
 @media (min-width: 1101px) and (max-height: 760px) {
   .note p { margin-top: 8px; }
 }
-.note .hint { font: italic 400 1.5em/1.1 var(--serif); letter-spacing: -0.01em; }
+@media (min-width: 861px) and (max-height: 680px), (min-width: 1101px) and (min-aspect-ratio: 23/10) {
+  .note ul { display: none; }
+}
+@media (min-width: 1101px) and (max-height: 640px) {
+  .result b { font-size: 18svh; }
+}
+:is(.note, .detail) .hint { font: italic 400 1.5em/1.1 var(--serif); letter-spacing: -0.01em; }
+.detail .hint { margin-block: 0.35em 0.15em; }
 .note .meta { color: inherit; }
 .note a { display: inline-block; padding-block: 2px; }
 
 .archive { --gap: clamp(12px, 1.4vw, 36px); --tile: calc((100vw - 2 * var(--gutter) - 2 * var(--gap)) / 3); --phone: calc(100% - var(--gutter) - var(--tile) * 0.4) 50%; position: relative; isolation: isolate; padding: clamp(40px, min(5.4vw, 7svh), 130px) var(--gutter); background: var(--ground); }
-/* Less high in a low window, so that everything fits under it */
-.archive h2 { --size: min(6.4vw, 10svh); }
+/* Smaller than the name of the app that's picked */
+.archive h2 { --size: min(3.9vw, 6.4svh); }
 .archive a { display: inline-block; padding-block: 2px; }
 
 /* A home screen as large as the window, and a phone for the app that's picked. All of it is in view at once. */
@@ -342,11 +350,12 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 .peek:has(:checked) span { background: var(--ink); color: var(--page); }
 .peek:has(:focus-visible) { outline: 3px solid; outline-offset: 6px; }
 /* Everyone's words and phones are in the same place, so nothing moves when another app is picked. */
-.detail { grid-area: 4 / 1 / auto / 7; align-self: end; max-width: 36em; margin-top: clamp(12px, 2.6svh, 50px); }
-.detail h3 { margin-bottom: 0.25em; font: italic 400 clamp(44px, min(5.6vw, 9.5svh), 150px)/0.95 var(--serif); letter-spacing: -0.03em; }
+.detail { grid-area: 4 / 1 / auto / 7; align-self: end; margin-top: clamp(4px, 1.2svh, 24px); }
+.detail h3 { margin: 0 0 0.16em -0.03em; font: italic 400 clamp(44px, min(8.6vw, 14.5svh), 250px)/0.95 var(--serif); letter-spacing: -0.035em; }
+.detail p { max-width: 36em; }
 .claim { margin-bottom: 0.5em; font-size: 1.2em; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
 .detail .meta { margin-top: 10px; color: inherit; }
-.rest .device { --w: min(var(--tile) * 0.8, 39svh); --shine: 58%; grid-area: 1 / 7 / 5; align-self: center; margin: calc(var(--w) * -0.28) 0 0 clamp(20px, 3.4vw, 88px); }
+.rest .device { --w: min(var(--tile) * 0.88, 41.5svh); --shine: 58%; grid-area: 1 / 7 / 5; align-self: center; margin: calc(var(--w) * -0.28) 0 0 clamp(20px, 3.4vw, 88px); }
 .rest .frame { transform: perspective(1500px) rotateY(-14deg) rotateX(4deg); }
 .rest li:not(:has(:checked)) :is(.detail, .device) { visibility: hidden; }
 @media (min-width: 861px) and (max-width: 1100px) { .rest { font-size: 16px; } }
@@ -413,17 +422,17 @@ nav.away:not(:focus-within) { translate: 0 -84px; }
 
 /* Skip the work for what's below the screen until it's near. The sizes stand in until then. */
 .story, .wall, .archive, .about, footer { content-visibility: auto; contain-intrinsic-size: auto var(--likely); }
-.story { --likely: calc(420px + 109svh + var(--night, 100svh)); }
-.wall { --likely: calc(240px + 39vw); }
-.archive { --likely: calc(300px + 35vw); }
-.about { --likely: 1000px; }
-footer { --likely: calc(120px + 40vw); }
+.story { --likely: calc(520px + 109svh + var(--night, 100svh)); }
+.wall { --likely: 83vw; }
+.archive { --likely: calc(290px + 42vw); }
+.about { --likely: 1070px; }
+footer { --likely: min(100svh, 62vw); }
 @media (max-width: 860px) {
-  .story { --likely: calc(2340px + var(--night, 100svh)); }
-  .wall { --likely: 960px; }
-  .archive { --likely: 1255px; }
-  .about { --likely: 1440px; }
-  footer { --likely: 720px; }
+  .story { --likely: calc(2520px + var(--night, 100svh)); }
+  .wall { --likely: calc(920px + 34vw); }
+  .archive { --likely: 1405px; }
+  .about { --likely: calc(1230px + 63vw); }
+  footer { --likely: calc(680px + 42.5vw); }
 }
 /* A link to a part of the page needs the real sizes, or it lands in the wrong place. */
 :root:has(:target) :is(.group, .story, .wall, .archive, .about, footer) { content-visibility: visible; }
@@ -477,8 +486,8 @@ footer { --likely: calc(120px + 40vw); }
 @media (min-width: 861px) and (scripting: enabled) {
   .story { grid-template-columns: minmax(0, 1fr) auto; }
   .told { display: block; }
-  /* Larger than the window is high. What matters is in the upper part. */
-  .story .device { --w: min(34vw, (100svh - 60px) * 0.55); position: sticky; top: 56px; height: calc(100svh - 56px); }
+  /* As large as the window lets the whole of it be. */
+  .story .device { --w: min(34vw, (100svh - 76px) * 0.47); position: sticky; top: 44px; height: calc(100svh - 44px); }
   /* Each one comes up over the one before. */
   .told .waiting { translate: 0 101%; }
   .step { min-height: 38svh; }
@@ -486,24 +495,21 @@ footer { --likely: calc(120px + 40vw); }
   .story .step .answer { position: absolute; width: 1px; height: 1px; padding: 0; overflow: clip; clip-path: inset(50%); }
 }
 
-/* Edge to edge, in SoloSimple's own green: what the visitor writes, and beside it what the server would keep */
-.wall { --lime: #d9f28b; --green: #193f33; --tile: light-dark(var(--lime), var(--green)); --on: light-dark(var(--green), var(--lime)); display: grid; grid-template-columns: 5fr 7fr; background: var(--tile); color: var(--on); }
-.tile { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(32px, 4.4vw, 110px); padding: clamp(48px, 5.6vw, 140px) clamp(24px, 3.6vw, 90px); }
-.tile p { max-width: 28em; }
+/* Edge to edge, in SoloSimple's own green: what the visitor writes, and below it what the server would keep, as large */
+.wall { --lime: #d9f28b; --green: #193f33; --tile: light-dark(var(--lime), var(--green)); --on: light-dark(var(--green), var(--lime)); background: var(--tile); color: var(--on); }
+.tile { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: clamp(32px, 3.6vw, 90px) clamp(32px, 5.4vw, 130px); padding: clamp(48px, 4.6vw, 116px) var(--gutter); }
+.tile > div { grid-column: 1 / -1; }
 :is(.archive, .heading) h2, .tile h3 { font-size: clamp(44px, var(--size, 6.4vw), 170px); line-height: 0.94; letter-spacing: -0.055em; text-wrap: balance; }
-/* The sides line up with the rest of the page. */
-.heading { padding-left: var(--gutter); }
-.heading > p { margin-bottom: auto; }
 .write-note label { font-weight: 600; }
 :is(.write-note, .naming) input { width: 100%; padding: 6px 0; border: 0; border-bottom: 2px solid; border-radius: 0; background: none; color: inherit; }
 :is(.write-note, .naming) input:focus-visible { outline: 0; border-bottom-width: 5px; padding-bottom: 3px; }
-.write-note input { font: italic 400 clamp(24px, 2.3vw, 60px)/1.25 var(--serif); letter-spacing: -0.01em; }
+.write-note input { font: italic 400 clamp(24px, 6.4vw, 180px)/1.2 var(--serif); letter-spacing: -0.02em; }
 .write-note p { margin-top: 14px; }
 .code, .bytes { font-family: ui-monospace, 'Cascadia Mono', Consolas, 'Roboto Mono', monospace; }
 .code { white-space: nowrap; }
-.keys { padding-right: var(--gutter); background: var(--on); color: var(--tile); }
-.tile .bytes { max-width: none; text-wrap: wrap; min-height: 7.2em; margin-top: 10px; font-size: clamp(18px, 2.15vw, 58px); line-height: 1.2; }
-.keys > p { max-width: 40em; }
+.keys { row-gap: clamp(16px, 1.4vw, 40px); background: var(--on); color: var(--tile); }
+/* Room for the longest note, or the page would move while it's written. */
+.tile .bytes { max-width: none; text-wrap: wrap; min-height: 6.9em; margin-top: 10px; font-size: clamp(18px, 3.85vw, 112px); line-height: 1.15; }
 
 /* The room goes on where the photo ends, so the portrait has no edge. */
 .about { position: relative; display: grid; align-items: center; min-height: min(100svh, 62vw); padding: clamp(72px, 6vw, 130px) var(--gutter); background: #0e2b23 linear-gradient(#0c221b, #0e2b23 50%, #0f2e26); color: var(--white); overflow: clip; }
@@ -558,6 +564,9 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .note { grid-column: 2; width: min(340px, 40vw); justify-self: center; justify-content: flex-end; padding: 0 0 4vh; pointer-events: none; }
   .note a { pointer-events: auto; }
   .note p { margin-top: 6px; font-size: 15px; }
+  .result b { display: inline; margin: 0; font-size: 1em; letter-spacing: inherit; }
+  .note ul { margin: 6px 0 0; font-size: 15px; }
+  .note li { padding-block: 0.2em; }
 }
 @media (max-width: 860px) {
   nav { font-size: 14px; }
@@ -585,7 +594,7 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .rest .frame { transform: none; }
   .detail { grid-area: 6 / 1 / auto / -1; align-self: start; margin-top: 8px; }
   .row, .about-group { grid-column: 1 / -1; }
-  .group + .group { content-visibility: auto; contain-intrinsic-size: auto 990px; }
+  .group + .group { content-visibility: auto; contain-intrinsic-size: auto 1050px; }
   .group > h2, .archive h2 { margin: 0 0 0 var(--gutter); font-size: clamp(25px, 8.6vw, 60px); line-height: 1; letter-spacing: -0.05em; }
   .group > .about-group { order: 1; margin: 6px var(--gutter) 0; font-size: 16px; }
   .pager { display: flex; align-items: center; gap: 8px; margin-right: var(--gutter); }
@@ -606,15 +615,20 @@ footer h2 { font-size: clamp(76px, min(12.6vw, 21svh), 380px); line-height: 0.86
   .stage .piece { content-visibility: auto; }
   .edge, .back { display: none; }
   .front { transform: none; }
-  .note { justify-content: flex-start; justify-self: auto; padding: 22px 22px 0; pointer-events: auto; }
+  .note { justify-content: flex-start; justify-self: auto; padding: 22px 12px 0 0; pointer-events: auto; }
   .note h3 { font-size: 26px; }
-  .note p { font-size: 16px; }
+  .note :is(p, ul) { font-size: 16px; }
+  .note li { padding-block: 0.42em; }
+  .result b { display: block; margin: 0.05em 0 0.12em -0.04em; font-size: 5.2rem; letter-spacing: -0.075em; }
 
-  .wall { grid-template-columns: minmax(0, 1fr); }
-  .tile { gap: 28px; padding: 48px var(--gutter); }
-  .tile .bytes { min-height: 8.4em; font-size: clamp(15px, 4.7vw, 24px); }
+  .tile { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 48px; }
+  .write-note input { font-size: clamp(20px, 6.2vw, 50px); }
+  .tile .bytes { min-height: 10.35em; font-size: clamp(15px, 6.2vw, 50px); }
 
-  .story h2 { font-size: min(26vw, 17svh); line-height: 0.9; }
+  .story h2 { font-size: min(30vw, 17svh); line-height: 0.9; }
+  /* What follows comes up under the headline, so that there's no screen of empty night between them. */
+  .night { margin-bottom: -12svh; }
+  .story .large { position: relative; }
   .narrow { display: inline; }
   .broad { display: none; }
   .step h3 { font-size: 12vw; }

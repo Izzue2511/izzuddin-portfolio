@@ -113,7 +113,7 @@ export const grab = (stage: HTMLElement, { frame, next, free }: Hooks) => {
     }
     state = 'loose';
     stage.classList.remove('in-hand');
-    // The button under it wasn't meant.
+    // The button or link under it wasn't meant.
     const swallow = (click: Event) => {
       click.preventDefault();
       click.stopPropagation();
@@ -132,7 +132,7 @@ export const grab = (stage: HTMLElement, { frame, next, free }: Hooks) => {
   stage.addEventListener('pointerdown', (event) => {
     const target = event.target as Element;
     if (event.pointerType !== 'mouse' || event.button || calm.matches || spin || !free()) return;
-    if (!target.closest('.frame') || target.closest('input, select, textarea, a')) return;
+    if (!target.closest('.frame') || target.closest('input, select, textarea')) return;
     // Taken again on its way back, it goes on from there.
     const loose = state === 'loose';
     fromX = event.clientX - at[0];

@@ -89,10 +89,10 @@ const { now } = Astro.props;
   }
   @media (max-width: 860px) {
     /* The phone lies flat as it rises, and is picked up on the way. */
-    .scene { transform: perspective(110svh) rotateX(var(--tilt, 0deg)); transform-origin: 50% 45%; }
+    .scene { transform: translateY(var(--raise, 0px)) perspective(110svh) rotateX(var(--tilt, 0deg)); transform-origin: 50% 45%; }
     /* Its near end is wider than the window then. */
     /* The phone lies on the colour that the apps above it end with. */
-    .crossing { --tint: var(--now); background: var(--ground); overflow-x: clip; transition: background-color 0.45s; }
+    .crossing { --tint: var(--now); margin-top: -1px; background: var(--ground); overflow-x: clip; transition: background-color 0.45s; }
     h2 { font-size: min(17.4vw, 12svh); }
     .crossing { --sign: min(6.4svh, 6.6vw); --from: clamp(13px, 1.9vw, 16px); --from-lines: 2; }
     .from span { display: block; }

@@ -100,7 +100,7 @@ if (walker && street && you && pavement && night && safe && footer) {
     const down = ease(clamp((near - 0.55) / 0.4));
     const beyond = parseFloat(getComputedStyle(footer).paddingLeft);
     put(
-      mix(beyond / 2, x, ease(clamp((near - 0.12) / 0.5))),
+      mix(beyond * 0.42, x, ease(clamp((near - 0.12) / 0.5))),
       mix(mix(innerHeight / 2, over, ease(clamp(near / 0.2))), y, down),
       mix(Math.min(WIDEST, beyond * ASIDE), place.width * HOME, down),
     );

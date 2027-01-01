@@ -8,6 +8,29 @@ for (const clock of document.querySelectorAll('.clock')) {
   clock.textContent = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
+/* XiClock: the visitor clocks in and out, at their own time. */
+const attendance = document.querySelector('.attendance');
+if (attendance) {
+  const [clockedIn, clockedOut] = attendance.querySelectorAll('span');
+  const button = attendance.querySelector('button')!;
+  const status = attendance.querySelector('[role=status]')!;
+  button.addEventListener('click', () => {
+    const now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    if (clockedOut.textContent) {
+      clockedIn.textContent = clockedOut.textContent = status.textContent = '';
+      button.textContent = 'Clock In';
+    } else if (clockedIn.textContent) {
+      clockedOut.textContent = now;
+      status.textContent = `Clocked out at ${now}`;
+      button.textContent = 'Start again';
+    } else {
+      clockedIn.textContent = now;
+      status.textContent = `Clocked in at ${now}`;
+      button.textContent = 'Clock Out';
+    }
+  });
+}
+
 /* Home: the date goes from before the trip to the middle of it, and back. */
 const start = document.querySelector<HTMLElement>('.start');
 if (start) {
