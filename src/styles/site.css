@@ -510,7 +510,7 @@ footer { --likely: min(100svh, 62vw); }
 .write-note label { font-weight: 600; }
 :is(.write-note, .naming) input { width: 100%; padding: 6px 0; border: 0; border-bottom: 2px solid; border-radius: 0; background: none; color: inherit; }
 :is(.write-note, .naming) input:focus-visible { outline: 0; border-bottom-width: 5px; padding-bottom: 3px; }
-.write-note input { font: italic 400 clamp(24px, 6.4vw, 180px)/1.2 var(--serif); letter-spacing: -0.02em; }
+.write-note input { min-height: 44px; font: italic 400 clamp(24px, 6.4vw, 180px)/1.2 var(--serif); letter-spacing: -0.02em; }
 .write-note p { margin-top: 14px; }
 .code, .bytes { font-family: ui-monospace, 'Cascadia Mono', Consolas, 'Roboto Mono', monospace; }
 .code { white-space: nowrap; }

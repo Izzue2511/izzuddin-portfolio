@@ -42,6 +42,7 @@ import Tick from './Tick.astro';
   /* At least 44px high to tap. The space between two rows belongs to both. Only on phones and tablets: in a low window on
      a computer, the phone is drawn too small to have room for it. */
   @media (max-width: 860px), (pointer: coarse) {
+    .checklist :global(.choice label) { min-width: min(44px, 23%); }
     section :global(label) { margin-bottom: max(0.5em, 44px - 3.6em); }
     section :global(label)::after { content: ''; position: absolute; inset: min(0px, 50% - 22px) 0; }
     .more { min-height: 44px; }

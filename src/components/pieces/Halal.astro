@@ -41,7 +41,8 @@ import Symbol from './Symbol.astro';
 <style>
   small { display: block; color: #5a665e; font-size: 0.86em; }
   .halal :global(.top) { padding-bottom: 4.6em; }
-  .halal :global(.choice) { margin-top: 0.9em; }
+  /* In front of the card below, which would cover the edge of where you can tap */
+  .halal :global(.choice) { position: relative; z-index: 1; margin-top: 0.9em; }
   .city { display: flex; flex-direction: column; }
   .halal .card { margin: 0 0.9em; padding: 0.35em 0; }
   .halal .times { position: relative; margin-top: -3.7em; padding: 0.9em 0.9em 0.8em; }
