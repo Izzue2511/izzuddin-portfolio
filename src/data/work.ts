@@ -189,8 +189,8 @@ export const workApps: WorkApp[] = [
 
 export const history = [
   { year: 'Now', what: 'ZETRIX', detail: 'Mobile app developer, since February 2026' },
+  { year: '2023–26', what: '18 certificates', detail: 'Kotlin, Android, UX design and project management, from Meta, Google and MyDIGITAL' },
   { year: '2023–25', what: 'Xeersoft', detail: 'Intern from September 2023, then developer from April 2024 to November 2025' },
   { year: '2024', what: 'Universiti Teknologi MARA', detail: 'Degree in information systems engineering' },
   { year: '2020', what: 'Universiti Teknologi MARA', detail: 'Diploma in mechanical engineering' },
-  { year: '2023–26', what: '18 certificates', detail: 'Kotlin, Android, UX design and project management, from Meta, Google and MyDIGITAL' },
 ];

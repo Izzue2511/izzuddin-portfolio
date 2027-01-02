@@ -139,7 +139,7 @@ const tools = [
   .line { display: flex; align-items: center; justify-content: space-between; }
   .date { position: relative; }
   /* Large enough to tap */
-  .date::after { content: ''; position: absolute; inset: -0.5em; }
+  .date::after { content: ''; position: absolute; inset: -0.6em; }
   .date > span { display: flex; align-items: center; gap: 0.7em; }
   .date small { font-size: 0.84em; }
   .date:focus-visible { outline-color: #fff; }
@@ -185,6 +185,9 @@ const tools = [
   .tabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0.55em 0.6em 0.9em; border-top: 1px solid #dfe4da; background: #fff; color: #4d5a52; text-align: center; }
   .tabs > * { font-size: 0.84em; text-align: center; }
   .tabs i { width: 3.6em; height: 2em; margin: 0 auto 0.15em; border-radius: 1em; }
+  /* As high as the bar it's in */
+  .tabs button { position: relative; }
+  .tabs button::after { content: ''; position: absolute; inset: -0.65em 0 -1.07em; }
   .on { color: #193f33; font-weight: 700; }
   .on i { background: #edf1e7; }
 
@@ -192,7 +195,10 @@ const tools = [
     /* One day leaves before the other arrives, so their words never lie on top of each other. */
     [data-when] { transition: opacity 0.3s 0.14s, visibility 0s 0.14s; }
     .start[data-day='before'] [data-when='during'], .start[data-day='during'] [data-when='before'] { transition: opacity 0.14s, visibility 0s 0.14s; }
-    .start .prayer[data-when] { transition: opacity 0.14s, visibility 0s 0.14s, grid-template-rows 0.45s cubic-bezier(0.3, 0, 0.2, 1), margin 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
-    .prayer .card { transition: padding 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+    .start .prayer[data-when] { transition: opacity 0.14s, visibility 0s 0.14s, grid-template-rows 0.45s var(--ease-move), margin 0.45s var(--ease-move); }
+    .prayer .card { transition: padding 0.45s var(--ease-move), scale 0.16s var(--ease-out); }
+    /* Pressed anywhere, the whole card gives way. */
+    .today { transition: scale 0.16s var(--ease-out); -webkit-tap-highlight-color: transparent; }
+    .today:has(.go:active) { scale: 0.98; }
   }
 </style>

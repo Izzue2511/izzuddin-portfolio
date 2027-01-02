@@ -13,11 +13,16 @@ const wide = matchMedia('(min-width: 861px)');
 
 /** How long one screen takes to push the other away. The stylesheet has the same. */
 const PUSH = 420;
+/** As in the stylesheet */
+const curve = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'ease-out';
 /** The first app stays until the page has moved this far. */
 const START = 60;
 /** SoloSimple's screens need less of the way than an app each, but always more than one step of a mouse wheel. */
 const STEP = 125;
 const SHORT = 0.75;
+
+/** How an app comes onto the phone */
+type How = 'turning' | 'sliding' | 'thrown' | 'swapped';
 
 if (stage && street) {
   const inputs = [...stage.querySelectorAll<HTMLInputElement>('.pick input')];
@@ -32,30 +37,35 @@ if (stage && street) {
     stage.querySelector('.leaving')?.classList.remove('leaving');
   };
 
-  /** The new colour spreads out from the phone, or comes in with the screen that's pushed on. */
+  const [spread, push] = [curve('--ease-spread'), curve('--ease-out')];
+  let spreading: Animation | undefined;
+  /** The new colour spreads out from the phone, or comes in with the screen that's pushed on. Swapped, it's there at once. */
   // Pushed on, it goes past the edge. Slowing down just before it would leave a thin line of the old colour.
-  const paint = (next: number, scrolled: boolean, way: number) => {
+  const paint = (next: number, how: How, way: number) => {
+    const scrolled = how === 'sliding';
     const before = room.style.getPropertyValue('--tint');
     room.style.setProperty('--was', before);
     room.style.setProperty('--tint', apps[next].style.getPropertyValue('--tint'));
-    if (calm.matches || !wide.matches) return;
-    room.animate(
+    spreading?.cancel();
+    if (how === 'swapped' || calm.matches || !wide.matches) return;
+    spreading = room.animate(
       { clipPath: scrolled ? way > 0 ? ['inset(100% 0 0)', 'inset(-12% 0 0)'] : ['inset(0 0 100%)', 'inset(0 0 -12%)'] : ['circle(0)', 'circle(120vmax)'] },
-      { duration: scrolled ? PUSH : 800, easing: scrolled ? 'cubic-bezier(0.2, 0.8, 0.2, 1)' : 'cubic-bezier(0.45, 0.05, 0.3, 1)', pseudoElement: '::before' },
+      { duration: scrolled ? PUSH : 800, easing: scrolled ? push : spread, pseudoElement: '::before' },
     );
   };
 
   /**
-   * Opens an app. Picked by hand, the phone turns all the way around. While scrolling, its screen is pushed on. Thrown,
-   * it's already turning.
+   * Opens an app. Clicked, the phone turns all the way around. While scrolling, or under a pointer that rests on its
+   * name, its screen is pushed on. Thrown, it's already turning. From the keyboard it's swapped at once, so that the
+   * arrow keys go down the list as fast as they're pressed.
    */
-  const show = (next: number, how: 'turning' | 'sliding' | 'thrown', way = next > current ? 1 : -1) => {
+  const show = (next: number, how: How, way = next > current ? 1 : -1) => {
     if (next === current) return;
     settle();
     const scrolled = how === 'sliding';
     stage.style.setProperty('--way', `${way}`);
-    for (const name of ['turning', 'sliding', 'thrown']) stage.classList.toggle(name, name === how);
-    paint(next, scrolled, way);
+    for (const name of ['turning', 'sliding', 'thrown', 'swapped']) stage.classList.toggle(name, name === how);
+    paint(next, how, way);
     if (scrolled && !calm.matches) {
       apps[current].classList.add('leaving');
       pushing = window.setTimeout(settle, PUSH);
@@ -68,7 +78,7 @@ if (stage && street) {
   /* By hand. What's picked stays until the page has clearly moved on. */
   let held: number | null = null;
   let following = 0;
-  const choose = (next: number, how: 'turning' | 'thrown' = 'turning', way?: number) => {
+  const choose = (next: number, how: How = 'turning', way?: number) => {
     show(next, how, way);
     held = scrollY;
     // The arrow keys may scroll the page to the name they reach.
@@ -76,7 +86,7 @@ if (stage && street) {
   };
   stage.addEventListener('change', (event) => {
     const next = inputs.indexOf(event.target as HTMLInputElement);
-    if (next >= 0) choose(next);
+    if (next >= 0) choose(next, inputs[next].matches(':focus-visible') ? 'swapped' : 'turning');
   });
 
   /* SoloSimple's own buttons open its other screens. */
@@ -174,7 +184,7 @@ if (stage && street) {
       over = label;
       clearTimeout(resting);
       // Wait a moment, so that crossing the list on the way to the phone changes nothing.
-      if (label && free()) resting = window.setTimeout(() => choose(inputs.indexOf(label.control as HTMLInputElement)), 110);
+      if (label && free()) resting = window.setTimeout(() => choose(inputs.indexOf(label.control as HTMLInputElement), 'sliding'), 110);
     }
     if (calm.matches) return;
     // Over the phone it lies flat and comes closer, so that it's easy to use.

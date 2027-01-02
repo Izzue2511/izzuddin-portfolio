@@ -67,7 +67,8 @@ so an older Node on the computer still works.
   words, places, fares and times come from the SoloSimple app and its content, so change both together
 - **Page not found:** `src/pages/404.astro`
 - **Colours:** the variables at the top of `src/styles/site.css`, most with a light and a dark value. An app's own
-  colour is its `tint`, and `--ground` in the same file turns it into a background for both themes
+  colour is its `tint`, and `--ground` in the same file turns it into a background for both themes. On phones the browser's own
+  bar has the first app's, written out as `top` in `src/pages/index.astro`, so change it when another app comes first
 
 SoloSimple's screens are built in code, so they have no screenshots to replace. The screens in `src/assets/work/` are original
 screenshots, 900 wide. So are the five in `src/assets/student/`. To replace one, keep the file name. XiClock's has a working

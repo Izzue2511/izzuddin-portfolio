@@ -1,6 +1,7 @@
 /**
  * The example trip on SoloSimple's screens: Hanoi, Hoi An and Saigon, 14 to 24 December 2026.
- * Every word, fare, time and place comes from the app and its content pack.
+ * Every word, fare, time and place comes from the app and its content pack. The weekdays and prayer times are those of
+ * 2026. The screens don't show the year, so that the trip isn't over once it has passed.
  */
 
 export type Sky = 'haze' | 'rain' | 'sun';

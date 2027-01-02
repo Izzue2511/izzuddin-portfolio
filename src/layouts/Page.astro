@@ -12,8 +12,10 @@ interface Props {
   unlisted?: boolean;
   /** Facts for search engines, in schema.org terms. Only what the page itself says. */
   structuredData?: Record<string, unknown>;
+  /** What's at the very top of the page, so that the browser's own bar can have the same colour. */
+  top?: { light: string; dark: string };
 }
-const { title, description, unlisted = false, structuredData } = Astro.props;
+const { title, description, unlisted = false, structuredData, top = { light: '#f1f0ed', dark: '#0c0c0e' } } = Astro.props;
 const site = unlisted ? undefined : Astro.site;
 const preview = site && new URL('/preview.png', site).href;
 const previewAlt =
@@ -27,8 +29,8 @@ const previewAlt =
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f1f0ed" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={top.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={top.dark} media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

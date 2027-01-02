@@ -29,7 +29,9 @@ const icons = [...workApps.slice(0, 4), { name: 'SoloSimple', icon: solosimple }
   img, .free { display: grid; place-items: center; box-sizing: border-box; width: 5.6em; height: 5.6em; margin: 0 auto 0.5em; border-radius: 1.35em; }
   .free { border: 2px dashed #ffffffb3; font: 400 3.2em/1 var(--serif); width: 1.75em; height: 1.75em; margin-bottom: 0.156em; border-radius: 0.42em; }
   li a { color: inherit; font-weight: 600; text-decoration: none; }
-  li a:hover .free { background: #ffffff33; }
   .write { display: block; margin-top: auto; padding: 1em; border-radius: 1.2em; background: #fff; color: #111; font-weight: 600; text-align: center; text-decoration: none; }
-  .write:hover { background: #d9f28b; }
+  @media (hover: hover) and (pointer: fine) {
+    li a:hover .free { background: #ffffff33; }
+    .write:hover { background: #d9f28b; }
+  }
 </style>

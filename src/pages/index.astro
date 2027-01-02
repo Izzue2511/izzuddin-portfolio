@@ -32,9 +32,12 @@ const sealed = await seal(example.note, await makeKey(example.code), Uint8Array.
 
 const screens = { home: SoloHome, trip: Trip, checklist: Checklist, health: Health, around: Around, halal: Halal };
 /** How wide a screen is drawn: beside the list on large windows, in a row to swipe on small ones. */
-const sizes = '(max-width: 860px) 264px, 26vw';
+const sizes = '(max-width: 860px) min(75vw, 297px), 26vw';
 /** On the phones further down. */
 const medium = '(max-width: 860px) 230px, 25vw';
+
+/** The first app's colour as it is behind the phone. It's --ground in site.css, which the browser's own bar can't read. */
+const top = { light: '#dbf296', dark: '#005028' };
 
 const title = `${profile.name}, mobile app developer`;
 const description =
@@ -53,8 +56,8 @@ const structuredData = {
 };
 ---
 
-<Page title={title} description={description} structuredData={structuredData}>
-  <a class="skip" href="#about">Skip to about</a>
+<Page title={title} description={description} structuredData={structuredData} top={top}>
+  <a class="skip" href="#apps">Skip to the apps</a>
   <header>
     <a class="who" href="/">{profile.name}</a>
     <nav aria-label="Main">
@@ -73,13 +76,19 @@ const structuredData = {
         <p>
           This phone holds my apps, and parts of them really work.<span class="throw"> Throw it to get the next one.</span>
         </p>
+        <p class="links">
+          <a class="button" href={`mailto:${profile.email}`}>Email me</a>
+          <a href={profile.linkedin}>LinkedIn</a>
+          <a href={profile.github}>GitHub</a>
+        </p>
       </div>
 
       <section class="group" aria-labelledby="solosimple">
         <h2 id="solosimple"><label for={`pick-${pieces[0].piece}`}>SoloSimple</label></h2>
         <p class="about-group">
           My own app, to give people the confidence to travel solo, especially the first time. I designed and built all of
-          it, server included. It’s in Android beta, with Vietnam first.
+          it, server included. It’s in Android beta, with Vietnam first.{' '}
+          <a href={`mailto:${profile.email}?subject=${encodeURIComponent('SoloSimple beta')}`}>Ask to join the beta</a>
         </p>
         <Pager count={pieces.length} of="SoloSimple screens" />
         <div class="row" tabindex="0" role="group" aria-label="SoloSimple screens">
