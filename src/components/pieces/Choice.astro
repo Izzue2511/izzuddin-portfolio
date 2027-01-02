@@ -46,6 +46,8 @@ const { name, label, options, chips } = Astro.props;
   /* Large enough to tap */
   label::after { content: ''; position: absolute; inset: min(-0.6em, 50% - 22px) 0; }
   @media (max-width: 860px), (pointer: coarse) { label::after { inset-inline: min(0px, 50% - 22px); } }
+  /* A little more where the phone is turned, which makes everything on it look smaller */
+  @media (min-width: 1101px) and (pointer: coarse) { label::after { inset-block: min(-0.6em, 50% - 23px); } }
   label:has(:checked) { background: #193f33; color: #fff; }
   label:has(:focus-visible) { outline: 3px solid #193f33; outline-offset: 2px; }
   label:has(:checked) :global(svg) { color: #d9f28b; }
