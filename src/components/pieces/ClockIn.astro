@@ -18,6 +18,8 @@
   .out { left: 53.4cqw; }
   /* The picture shows it until it has been pressed. */
   button { top: 51.4cqw; left: 9.5cqw; width: 81cqw; height: 13.9cqw; padding: 0; border: 0; border-radius: 3.4cqw; background: none; color: transparent; font: inherit; font-size: 5cqw; font-weight: 700; cursor: pointer; }
+  /* High enough to tap */
+  button::after { content: ''; position: absolute; inset: min(0px, 50% - 22px) 0; }
   :has(> .in:not(:empty)) + button { background: #8a4b00; color: #fff; }
   p { width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
 </style>

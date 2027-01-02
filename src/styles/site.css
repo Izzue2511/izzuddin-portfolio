@@ -569,6 +569,10 @@ nav a, .button, .write, .pager button, .piece button { touch-action: manipulatio
   :is(nav a, .button, .write, .pager button:not(:disabled), .piece button:not(.go, .more)):active { scale: 0.97; }
 }
 
+/* At least 44px high to tap. Only the area grows, so nothing is drawn larger or moves. */
+.who, nav a, .note a, .archive a, .piece .cta { position: relative; }
+:is(.who, nav a, .note a, .archive a, .piece .cta)::after { content: ''; position: absolute; inset: min(0px, 50% - 22px) 0; }
+
 /* Page not found */
 .lost { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; min-height: 100svh; padding-inline: var(--gutter); overflow: clip; }
 .lost h1 { font-size: clamp(56px, 9vw, 160px); }

@@ -73,6 +73,8 @@ const { now } = Astro.props;
   .you.left { visibility: hidden; }
   button { position: relative; z-index: 4; padding: 12px 20px; border: 1px solid transparent; border-radius: 99px; background: var(--on-pavement); color: var(--pavement); font: 600 16px/1.2 'Onest Variable', 'Onest Fallback', system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
   button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* High enough to tap */
+  button::after { content: ''; position: absolute; inset: min(0px, 50% - 22px) 0; }
   @media (hover: hover) and (pointer: fine) { button:hover { text-decoration: underline; text-underline-offset: 0.2em; } }
 
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {

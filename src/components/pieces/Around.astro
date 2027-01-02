@@ -59,7 +59,8 @@ const steps = [
   .ends p::before { content: ''; position: absolute; left: 0.1em; top: 1.5em; width: 1em; height: 1em; border: 0.28em solid var(--line); border-radius: 50%; }
   .ends p + p::before { border-radius: 50% 50% 50% 0; rotate: -45deg; }
   .ends p:first-child::after { content: ''; position: absolute; left: 0.55em; top: 2.7em; height: 1.5em; border-left: 2px dashed #a9b3ab; }
-  input { width: 100%; height: 2.6em; margin: 0.35em 0 -0.6em; font-size: 1em; accent-color: var(--line); cursor: grab; }
+  /* High enough to tap. The margins take back what's added, so the slider stays where it is. */
+  input { --tall: max(2.6em, 44px); display: block; position: relative; width: 100%; height: var(--tall); margin: calc(1.65em - var(--tall) / 2) 0; font-size: 1em; accent-color: var(--line); cursor: grab; }
 
   .route { display: flex; align-items: center; gap: 0.8em; }
   .badge { display: grid; place-items: center; flex: none; min-width: 2.5em; height: 2.5em; padding: 0 0.4em; border-radius: 0.65em; background: var(--line); color: #fff; }
