@@ -73,7 +73,8 @@ so an older Node on the computer still works.
 SoloSimple's screens are built in code, so they have no screenshots to replace. The screens in `src/assets/work/` are original
 screenshots, 900 wide. So are the five in `src/assets/student/`. To replace one, keep the file name. XiClock's has a working
 button drawn over its "Clock In" panel (`src/components/pieces/ClockIn.astro`), so move that too if the panel moves. Before adding a
-screenshot, remove the phone's own status bar, any test-build label and anyone's personal details.
+screenshot, remove the phone's own status bar, any test-build label, anyone's personal details and any real business figures.
+The sales on XiMobile's screen are samples, so a new screenshot needs samples too.
 
 `public/preview.png` (1200 × 630) is the picture shown when someone shares the link.
 

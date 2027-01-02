@@ -136,7 +136,7 @@ export const workApps: WorkApp[] = [
     employer: 'Xeersoft',
     result: 'Fewer crashes',
     source: 'About 20% fewer, by my own estimate from the graph of bug reports in Google Play Console.',
-    text: 'Sales reports for managers, by week and by company.',
+    text: 'Sales reports for managers, by week and by company. The sales on the screen are sample figures.',
     built: ['The reports and their charts', 'Fixes for sessions and loading'],
     icon: xiMobileIcon,
     image: xiMobile,
