@@ -32,9 +32,9 @@ const sealed = await seal(example.note, await makeKey(example.code), Uint8Array.
 
 const screens = { home: SoloHome, trip: Trip, checklist: Checklist, health: Health, around: Around, halal: Halal };
 /** How wide a screen is drawn: beside the list on large windows, in a row to swipe on small ones. */
-const sizes = '(max-width: 860px) min(75vw, 297px), 26vw';
+const sizes = '((max-width: 860px) or ((max-width: 1100px) and (pointer: coarse))) min(75vw, 297px), 26vw';
 /** On the phones further down. */
-const medium = '(max-width: 860px) 230px, 25vw';
+const medium = '((max-width: 860px) or ((max-width: 1100px) and (pointer: coarse))) 230px, 25vw';
 
 /** The first app's colour as it is behind the phone. It's --ground in site.css, which the browser's own bar can't read. */
 const top = { light: '#dbf296', dark: '#005028' };
@@ -296,7 +296,7 @@ const structuredData = {
         src={portrait}
         alt="Portrait of Mohamad Izzuddin in a black jacket, against a dark green background."
         widths={[480, 960, 1440]}
-        sizes="(max-width: 860px) 100vw, max(62vw, 100svh)"
+        sizes="((max-width: 860px) or ((max-width: 1100px) and (pointer: coarse))) 100vw, max(62vw, 100svh)"
       />
       <div>
         <h2 id="about-title">First machines, then mobile</h2>

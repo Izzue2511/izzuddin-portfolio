@@ -5,8 +5,14 @@ export const FLAT = 0.35;
 export const OPEN = 0.3;
 export const GROW = 0.6;
 
+/**
+ * Whether there is room for a list beside the phone. Tablets on their side have the width, but the phone would be too small
+ * to tap there. The stylesheets repeat this condition and its opposite, so change them together.
+ */
+export const WIDE = '((min-width: 1101px) or ((min-width: 861px) and (not (pointer: coarse))))';
+
 /** Whether the phone beside the list is the one that turns into the street. Small windows have a phone of their own for it. */
-export const joined = matchMedia('(min-width: 861px) and (prefers-reduced-motion: no-preference)');
+export const joined = matchMedia(`${WIDE} and (prefers-reduced-motion: no-preference)`);
 
 /** Distances from the sides of the window, and how round the corners are. */
 export interface Box {

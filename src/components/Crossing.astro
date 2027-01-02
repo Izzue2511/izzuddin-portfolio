@@ -88,11 +88,11 @@ const { now } = Astro.props;
     .far .sign { opacity: 0; translate: 0 0.3em; transition: opacity 0.35s, translate 0.35s var(--ease-out); }
     .made .far .sign { opacity: 1; translate: none; }
   }
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and ((min-width: 1101px) or ((min-width: 861px) and (not (pointer: coarse)))) {
     /* It starts over the end of the list, while the phone there is still in place. */
     .crossing { height: 300svh; margin-top: -130svh; }
   }
-  @media (max-width: 860px) {
+  @media (max-width: 860px), (max-width: 1100px) and (pointer: coarse) {
     /* The phone lies flat as it rises, and is picked up on the way. */
     .scene { transform: translateY(var(--raise, 0px)) perspective(110svh) rotateX(var(--tilt, 0deg)); transform-origin: 50% 45%; }
     /* Its near end is wider than the window then. */
@@ -113,7 +113,7 @@ const { now } = Astro.props;
     button { padding-inline: 10px; font-size: 13px; }
   }
   /* A phone on its side has room for one line. The smallest screens have none left for it. */
-  @media (max-width: 860px) and (orientation: landscape) {
+  @media ((max-width: 860px) or ((max-width: 1100px) and (pointer: coarse))) and (orientation: landscape) {
     .crossing { --from-lines: 1; }
     .from span { display: inline; }
   }

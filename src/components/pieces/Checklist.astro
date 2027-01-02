@@ -39,13 +39,13 @@ import Tick from './Tick.astro';
   .more:active { background: #dfe6d4; }
   .more span { flex: 1; color: #5a665e; font-size: 0.88em; }
   .more b { display: block; color: #193f33; font-size: 1.1em; }
-  /* At least 44px high to tap. The space between two rows belongs to both. Only on phones: in a low window on a computer,
-     the phone is drawn too small to have room for it. */
-  @media (max-width: 860px) {
+  /* At least 44px high to tap. The space between two rows belongs to both. Only on phones and tablets: in a low window on
+     a computer, the phone is drawn too small to have room for it. */
+  @media (max-width: 860px), (pointer: coarse) {
     section :global(label) { margin-bottom: max(0.5em, 44px - 3.6em); }
     section :global(label)::after { content: ''; position: absolute; inset: min(0px, 50% - 22px) 0; }
     .more { min-height: 44px; }
   }
   /* Room for all the rows of the longest part, as a finger can't scroll this list */
-  @media (max-width: 350px) { .say + p { display: none; } }
+  @media (max-width: 350px), (min-width: 1101px) and (max-height: 700px) and (pointer: coarse) { .say + p { display: none; } }
 </style>

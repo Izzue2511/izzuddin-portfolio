@@ -140,6 +140,7 @@ const tools = [
   .date { position: relative; }
   /* Large enough to tap */
   .date::after { content: ''; position: absolute; inset: -0.6em; }
+  @media (pointer: coarse) { .date::after { inset-block: min(-0.6em, 50% - 24px); } }
   .date > span { display: flex; align-items: center; gap: 0.7em; }
   .date small { font-size: 0.84em; }
   .date:focus-visible { outline-color: #fff; }

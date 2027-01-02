@@ -3,13 +3,13 @@
  * keys pick one directly. Each app fills the window with its colour. The phone also turns to face the pointer.
  */
 import { grab } from './grab';
-import { FLAT, joined } from './hand-over';
+import { FLAT, joined, WIDE } from './hand-over';
 
 const stage = document.querySelector<HTMLElement>('.stage');
 const street = document.querySelector<HTMLElement>('.crossing');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-/** Smaller windows show the phones in rows to swipe, with nothing to pick. */
-const wide = matchMedia('(min-width: 861px)');
+/** Smaller windows, and tablets on their side, show the phones in rows to swipe, with nothing to pick. */
+const wide = matchMedia(WIDE);
 
 /** How long one screen takes to push the other away. The stylesheet has the same. */
 const PUSH = 420;
