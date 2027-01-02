@@ -572,6 +572,8 @@ nav a, .button, .write, .pager button, .piece button { touch-action: manipulatio
 /* At least 44px high to tap. Only the area grows, so nothing is drawn larger or moves. */
 .who, nav a, .links a, .note a, .archive a, .piece .cta, .reach p a { position: relative; }
 :is(.who, nav a, .links a, .note a, .archive a, .piece .cta, .reach p a)::after { content: ''; position: absolute; inset: min(0px, 50% - 22px) 0; }
+/* Not over the button above it, where the phone is drawn small */
+.piece .cta::after { inset-block: max(-0.7em, min(0px, 50% - 22px)); }
 
 /* Page not found */
 .lost { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; min-height: 100svh; padding-inline: var(--gutter); overflow: clip; }

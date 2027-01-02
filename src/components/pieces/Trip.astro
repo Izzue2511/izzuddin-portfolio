@@ -69,8 +69,9 @@ const days = cities.flatMap(({ days, ...city }) => days.map((day) => ({ ...day, 
   .trip :global(.top) { padding-bottom: 5em; }
   .strip { position: relative; display: flex; gap: 0.4em; margin: 0.9em -1.2em 0; padding: 0 1.2em; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   label { position: relative; flex: none; width: 3.35em; padding: 0.55em 0 0.5em; border: 1px solid #ffffffa6; border-radius: 0.9em; cursor: pointer; text-align: center; }
-  /* Large enough to tap */
-  label::after { content: ''; position: absolute; inset: 0 -0.2em; }
+  /* Large enough to tap: over its border, and half of the space on each side. On phones that's at least 44px wide. */
+  label::after { content: ''; position: absolute; inset: -1px calc(-0.2em - 1px); }
+  @media (max-width: 860px) { label { width: max(3.35em, 44px - 0.4em); } }
   label:has(:checked) { border-color: #d9f28b; background: #d9f28b; color: #193f33; }
   label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: -5px; }
   label:has(:checked:focus-visible) { outline-color: #193f33; }

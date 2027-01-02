@@ -44,7 +44,8 @@ const { name, label, options, chips } = Astro.props;
     cursor: pointer;
   }
   /* Large enough to tap */
-  label::after { content: ''; position: absolute; inset: min(-0.6em, 50% - 22px) min(0px, 50% - 22px); }
+  label::after { content: ''; position: absolute; inset: min(-0.6em, 50% - 22px) 0; }
+  @media (max-width: 860px) { label::after { inset-inline: min(0px, 50% - 22px); } }
   label:has(:checked) { background: #193f33; color: #fff; }
   label:has(:focus-visible) { outline: 3px solid #193f33; outline-offset: 2px; }
   label:has(:checked) :global(svg) { color: #d9f28b; }

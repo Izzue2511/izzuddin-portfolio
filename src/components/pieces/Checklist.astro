@@ -10,7 +10,7 @@ import Tick from './Tick.astro';
 <div class="piece checklist">
   <Bar label="The week before · <span data-done>0</span> of 32 done">
     <p class="progress" aria-hidden="true"><i></i></p>
-    <p class="say">Ready for <br />takeoff?</p>
+    <p class="say">Ready for takeoff?</p>
     <p>Tick these off at home, so nothing waits for the airport.</p>
     <Choice name="group" label="Part of the checklist" options={checklist.map(({ name }) => ({ name }))} chips />
   </Bar>
@@ -32,16 +32,20 @@ import Tick from './Tick.astro';
   .checklist :global(.choice) { margin-top: 1em; }
   .list { position: relative; flex: 1; min-height: 0; padding: 0 0.9em; overflow: hidden; }
   h4 { margin: 0; padding: 0.95em 0 0.5em; font-size: 1.05em; }
-  section :global(label) { min-height: 3.6em; margin-bottom: max(0.5em, 44px - 3.6em); border-radius: 1.1em; background: #fff; }
-  /* At least 44px high to tap. The space between two rows belongs to both. */
-  section :global(label)::after { content: ''; position: absolute; inset: min(0px, 50% - 22px) 0; }
+  section :global(label) { min-height: 3.6em; margin-bottom: 0.5em; border-radius: 1.1em; background: #fff; }
   /* The last part can come all the way up too. */
   section:last-child { padding-bottom: 10em; }
-  .more { position: relative; display: flex; align-items: center; gap: 0.8em; min-height: 44px; margin: 0; padding: 0.75em 1.7em; border: 0; border-top: 1px solid #dfe4da; background: #edf1e7; color: #193f33; font: inherit; text-align: left; }
+  .more { position: relative; display: flex; align-items: center; gap: 0.8em; margin: 0; padding: 0.75em 1.7em; border: 0; border-top: 1px solid #dfe4da; background: #edf1e7; color: #193f33; font: inherit; text-align: left; }
   .more:active { background: #dfe6d4; }
   .more span { flex: 1; color: #5a665e; font-size: 0.88em; }
   .more b { display: block; color: #193f33; font-size: 1.1em; }
+  /* At least 44px high to tap. The space between two rows belongs to both. Only on phones: in a low window on a computer,
+     the phone is drawn too small to have room for it. */
+  @media (max-width: 860px) {
+    section :global(label) { margin-bottom: max(0.5em, 44px - 3.6em); }
+    section :global(label)::after { content: ''; position: absolute; inset: min(0px, 50% - 22px) 0; }
+    .more { min-height: 44px; }
+  }
   /* Room for all the rows of the longest part, as a finger can't scroll this list */
-  @media (max-width: 860px) { .say br { display: none; } }
   @media (max-width: 350px) { .say + p { display: none; } }
 </style>
